@@ -78,3 +78,11 @@ Quando uma ferramenta cliente (como o Maestro local) planeja ou executa a migra�
    - Garante paridade textual estrita entre `SPEC.md` e `specs/pt/SPEC.md`.
 3. `test_upgrade_template_presence`:
    - Valida a presença de um modelo oficial de `UPGRADE.md` em `upgrades/` ou `templates/` com o frontmatter normatizado.
+
+---
+
+## 5. Status e Resultados da Validação
+- Status: Aprovado no Quality Gate (Fase 8).
+- `SPEC.md`, `specs/pt/SPEC.md` e `specs/en/SPEC.md` atualizados em estrita paridade com o Princípio do Encadeamento Linear de Migração.
+- Template normativo criado em `upgrades/TEMPLATE.md` com validação de frontmatter YAML (`replaces`, `standard`, `tier`, `version`, `breaking`) e as 4 seções estruturadas de delta.
+- Suíte `test_upgrade_contract_spec.sh`, `test_fundamental_spec.sh` e `test_spec_conformance.sh` 100% verdes com testes de mutação aprovados.
