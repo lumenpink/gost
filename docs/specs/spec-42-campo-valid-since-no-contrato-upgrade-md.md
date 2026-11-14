@@ -60,3 +60,11 @@ Ao iniciar a resolução da migração:
    - Verifica presença de `valid_since` em `specs/pt/SPEC.md` e `specs/en/SPEC.md`.
 3. `test_valid_since_in_template`:
    - Valida que `upgrades/TEMPLATE.md` contém `valid_since:` no frontmatter.
+
+---
+
+## 5. Status e Resultados da Validação
+- Status: Aprovado no Quality Gate (Fase 8).
+- `SPEC.md`, `specs/pt/SPEC.md` e `specs/en/SPEC.md` atualizados em paridade estrita com o campo `valid_since` e regras de corte para versões anteriores à baseline.
+- Template normativo atualizado em `upgrades/TEMPLATE.md` contendo `valid_since:` no frontmatter YAML.
+- Suíte `test_upgrade_contract_spec.sh`, `test_fundamental_spec.sh` e `test_spec_conformance.sh` 100% aprovados, incluindo mutações contra ausência de `valid_since`.
