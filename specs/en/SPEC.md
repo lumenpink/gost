@@ -52,6 +52,7 @@ The regulatory framework of the ecosystem is structured into four subordinate an
   - `tier`: hierarchy tier.
   - `version`: immutable semantic version of current release.
   - `replaces`: immediately preceding version replaced (linear chain link).
+  - `valid_since`: minimum supported version for continuous migration trail.
   - `breaking`: boolean indicating presence of breaking contractual changes.
 * Normative evolution forms a strictly linear acyclic succession graph. Issuing a version without explicitly declaring the preceding link (`replaces`) is prohibited, except for the primordial version (`0.1.0` or `1.0.0` with `replaces: null`).
 * The body of `UPGRADE.md` MUST structure the transition delta into four standardized sections:
@@ -59,7 +60,7 @@ The regulatory framework of the ecosystem is structured into four subordinate an
   2. Declarative Rule Mutation (`.rules/rules.toml`);
   3. Required Manual Actions;
   4. Tool-Automated Actions.
-* The client resolver (Maestro) MUST recursively traverse the `replaces` chain from target to installed version, concatenating deltas in ascending chronological order to synthesize the local migration plan.
+* The client resolver (Maestro) MUST validate whether the locally installed version is equal to or greater than the target version's `valid_since`. If lower, recursive resolution is immediately aborted with diagnostics requiring manual alignment to the baseline `valid_since`. For compatible repositories, the resolver recursively traverses the `replaces` chain from target to installed version, concatenating deltas in ascending chronological order to synthesize the local migration plan.
 
 ### 2.3 Canonical Document Anatomy and Universal Frontmatter
 All normative documents MUST be authored in UTF-8 Markdown with mandatory YAML frontmatter in English declaring:
