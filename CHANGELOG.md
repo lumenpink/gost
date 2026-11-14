@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Documentation
+- **spec:** adicionar campo valid_since ao contrato upgrade.md (closes #42)
 - **spec:** principio do encadeamento linear de migracao e contrato upgrade.md (closes #41)
 - **spec:** formalizar papeis abstratos de cd e fronteira (closes #40)
 - **spec:** atualizar papéis abstratos e expurgar nomes de ferramentas (closes #39)
