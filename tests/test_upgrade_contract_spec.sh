@@ -90,6 +90,17 @@ mutant_body = """
 assert "Ações Automatizáveis" not in mutant_body, "Deveria identificar ausência de Ações Automatizáveis"
 '
 
+check "7. [MUTAÇÃO] Detectar mutante sem campo valid_since no frontmatter" python3 -c '
+mutant_fm = """---
+standard: "gost"
+tier: "fundamental"
+version: "3.2.0"
+replaces: "3.1.0"
+breaking: true
+---"""
+assert "valid_since:" not in mutant_fm, "Deveria identificar ausência do campo valid_since"
+'
+
 echo "================================================================="
 if [ "$FAIL" -gt 0 ]; then
     echo "💥 $FAIL TESTE(S) FALHARAM (Estado Red comprovado)."
