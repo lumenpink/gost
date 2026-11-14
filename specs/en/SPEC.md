@@ -45,7 +45,23 @@ The regulatory framework of the ecosystem is structured into four subordinate an
 * Binding to unstable channels (`-dev.XX`), floating tags (`latest`), or using the `v` prefix in version declarations is strictly prohibited.
 * Updating an upper tier requires issuing a new immutable version in corresponding lower tiers, guaranteeing historical determinism and perennial auditability.
 
-### 2.2 Canonical Document Anatomy and Universal Frontmatter
+### 2.2 Principle of Linear Migration Chaining (UPGRADE.md Contract)
+* Every immutable version of a standard or profile (`tier: fundamental`, `strategic`, `tactical`, or `operational`) MUST publish the canonical artifact `UPGRADE.md` in its public versioned root (`{base_url}/{version}/UPGRADE.md`).
+* The artifact MUST contain strict YAML Frontmatter declaring:
+  - `standard`: unique identifier of the standard or profile (e.g. `gost`, `lilya`, `kollontai`).
+  - `tier`: hierarchy tier.
+  - `version`: immutable semantic version of current release.
+  - `replaces`: immediately preceding version replaced (linear chain link).
+  - `breaking`: boolean indicating presence of breaking contractual changes.
+* Normative evolution forms a strictly linear acyclic succession graph. Issuing a version without explicitly declaring the preceding link (`replaces`) is prohibited, except for the primordial version (`0.1.0` or `1.0.0` with `replaces: null`).
+* The body of `UPGRADE.md` MUST structure the transition delta into four standardized sections:
+  1. Breaking Changes;
+  2. Declarative Rule Mutation (`.rules/rules.toml`);
+  3. Required Manual Actions;
+  4. Tool-Automated Actions.
+* The client resolver (Maestro) MUST recursively traverse the `replaces` chain from target to installed version, concatenating deltas in ascending chronological order to synthesize the local migration plan.
+
+### 2.3 Canonical Document Anatomy and Universal Frontmatter
 All normative documents MUST be authored in UTF-8 Markdown with mandatory YAML frontmatter in English declaring:
 `standard`, `tier`, `version`, `locale`, `authority`, `published_at`, and the `inherits_from` block with canonical `base_url` pointing to the public portal (`https://<standard>.2lp.in/<version>/`).
 
