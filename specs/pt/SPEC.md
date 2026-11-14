@@ -45,7 +45,23 @@ O ordenamento regulatório do ecossistema estrutura-se em quatro esferas subordi
 * É vedada a vinculação a versões instáveis (`-dev.XX`), tags flutuantes (`latest`) ou o uso do prefixo `v` nas declarações de versão.
 * A alteração de uma norma superior exige a emissão de nova versão imutável nas normas inferiores correspondentes, garantindo determinismo histórico e auditabilidade perene.
 
-### 2.2 Anatomia Documental e Frontmatter Canônico
+### 2.2 Princípio do Encadeamento Linear de Migração (Contrato UPGRADE.md)
+* Toda versão imutável de norma ou perfil (`tier: fundamental`, `strategic`, `tactical` ou `operational`) DEVE publicar o artefato canônico `UPGRADE.md` em sua raiz pública versionada (`{base_url}/{version}/UPGRADE.md`).
+* O artefato DEVE conter Frontmatter YAML estrito declarando:
+  - `standard`: identificador único da norma ou perfil (ex.: `gost`, `lilya`, `kollontai`).
+  - `tier`: camada da hierarquia normativa.
+  - `version`: versão semântica imutável da release atual.
+  - `replaces`: versão imediatamente anterior substituída (elo da cadeia linear).
+  - `breaking`: booleano indicando presença de quebras contratuais.
+* A evolução normativa forma um grafo acíclico estritamente linear de sucessão. É vedada a emissão de versão sem declarar explicitamente o elo anterior (`replaces`), ressalvada a versão primordial (`0.1.0` ou `1.0.0` com `replaces: null`).
+* O corpo do `UPGRADE.md` DEVE estruturar o delta de transição em quatro seções padronizadas:
+  1. Quebras de Contrato (*Breaking Changes*);
+  2. Mutação de Regras Declarativas (`.rules/rules.toml`);
+  3. Ações Manuais Necessárias;
+  4. Ações Automatizáveis via Ferramenta.
+* O resolvedor de cliente (Maestro) DEVE percorrer a cadeia de `replaces` recursivamente do alvo até a versão instalada, concatenando os deltas em ordem cronológica ascendente para gerar o roteiro consolidado de migração.
+
+### 2.3 Anatomia Documental e Frontmatter Canônico
 Todo documento normativo DEVE ser redigido em Markdown UTF-8 com Frontmatter YAML obrigatório em inglês declarando:
 `standard`, `tier`, `version`, `locale`, `authority`, `published_at` e o bloco `inherits_from` com `base_url` canônica apontando para o portal público (`https://<norma>.2lp.in/<versao>/`).
 
