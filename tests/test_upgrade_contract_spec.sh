@@ -35,6 +35,7 @@ with open("'$SPEC_FILE'", "r", encoding="utf-8") as f:
 assert "Princípio do Encadeamento Linear de Migração" in text, "Princípio do Encadeamento Linear de Migração não declarado"
 assert "UPGRADE.md" in text, "Menção ao artefato canônico UPGRADE.md ausente"
 assert "replaces" in text, "Menção ao elo causal de substituição (replaces) ausente"
+assert "valid_since" in text, "Menção ao piso normativo valid_since ausente"
 '
 
 check "2. Verificando paridade estrita entre SPEC.md e specs/pt/SPEC.md" diff -u "$SPEC_FILE" "$SPEC_PT_FILE"
@@ -52,6 +53,7 @@ assert "standard:" in fm, "Campo standard ausente no frontmatter"
 assert "tier:" in fm, "Campo tier ausente no frontmatter"
 assert "version:" in fm, "Campo version ausente no frontmatter"
 assert "replaces:" in fm, "Campo replaces ausente no frontmatter"
+assert "valid_since:" in fm, "Campo valid_since ausente no frontmatter"
 assert "breaking:" in fm, "Campo breaking ausente no frontmatter"
 assert "Quebras de Contrato" in content, "Seção Quebras de Contrato ausente no corpo"
 assert "Mutação de Regras" in content, "Seção Mutação de Regras ausente no corpo"
