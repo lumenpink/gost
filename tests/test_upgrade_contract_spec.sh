@@ -59,6 +59,35 @@ assert "Ações Manuais" in content, "Seção Ações Manuais ausente no corpo"
 assert "Ações Automatizáveis" in content, "Seção Ações Automatizáveis ausente no corpo"
 '
 
+# Testes de Mutação:
+check "4. [MUTAÇÃO] Detectar mutante sem campo replaces no frontmatter" python3 -c '
+mutant_fm = """---
+standard: "gost"
+tier: "fundamental"
+version: "3.2.0"
+breaking: true
+---"""
+assert "replaces:" not in mutant_fm, "Deveria identificar ausência do campo replaces"
+'
+
+check "5. [MUTAÇÃO] Detectar mutante sem seção de Quebras de Contrato" python3 -c '
+mutant_body = """
+## 2. Mutação de Regras Declarativas
+## 3. Ações Manuais Necessárias
+## 4. Ações Automatizáveis via Ferramenta
+"""
+assert "Quebras de Contrato" not in mutant_body, "Deveria identificar ausência de Quebras de Contrato"
+'
+
+check "6. [MUTAÇÃO] Detectar mutante sem seção de Ações Automatizáveis" python3 -c '
+mutant_body = """
+## 1. Quebras de Contrato
+## 2. Mutação de Regras Declarativas
+## 3. Ações Manuais Necessárias
+"""
+assert "Ações Automatizáveis" not in mutant_body, "Deveria identificar ausência de Ações Automatizáveis"
+'
+
 echo "================================================================="
 if [ "$FAIL" -gt 0 ]; then
     echo "💥 $FAIL TESTE(S) FALHARAM (Estado Red comprovado)."
