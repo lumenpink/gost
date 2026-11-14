@@ -52,6 +52,7 @@ O ordenamento regulatório do ecossistema estrutura-se em quatro esferas subordi
   - `tier`: camada da hierarquia normativa.
   - `version`: versão semântica imutável da release atual.
   - `replaces`: versão imediatamente anterior substituída (elo da cadeia linear).
+  - `valid_since`: versão mínima suportada para início da trilha contínua de migração.
   - `breaking`: booleano indicando presença de quebras contratuais.
 * A evolução normativa forma um grafo acíclico estritamente linear de sucessão. É vedada a emissão de versão sem declarar explicitamente o elo anterior (`replaces`), ressalvada a versão primordial (`0.1.0` ou `1.0.0` com `replaces: null`).
 * O corpo do `UPGRADE.md` DEVE estruturar o delta de transição em quatro seções padronizadas:
@@ -59,7 +60,7 @@ O ordenamento regulatório do ecossistema estrutura-se em quatro esferas subordi
   2. Mutação de Regras Declarativas (`.rules/rules.toml`);
   3. Ações Manuais Necessárias;
   4. Ações Automatizáveis via Ferramenta.
-* O resolvedor de cliente (Maestro) DEVE percorrer a cadeia de `replaces` recursivamente do alvo até a versão instalada, concatenando os deltas em ordem cronológica ascendente para gerar o roteiro consolidado de migração.
+* O resolvedor de cliente (Maestro) DEVE validar se a versão instalada no projeto é igual ou superior ao `valid_since` da versão alvo. Caso seja inferior, a resolução recursiva é interrompida imediatamente com diagnóstico indicando a necessidade de elevação manual prévia para a baseline `valid_since`. Em projetos compatíveis, o resolvedor percorre a cadeia de `replaces` recursivamente do alvo até a versão instalada, concatenando os deltas em ordem cronológica ascendente para gerar o roteiro consolidado de migração.
 
 ### 2.3 Anatomia Documental e Frontmatter Canônico
 Todo documento normativo DEVE ser redigido em Markdown UTF-8 com Frontmatter YAML obrigatório em inglês declarando:

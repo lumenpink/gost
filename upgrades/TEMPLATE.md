@@ -3,6 +3,7 @@ standard: "gost"
 tier: "fundamental"
 version: "X.Y.Z"
 replaces: "A.B.C"
+valid_since: "A.B.C"
 breaking: false
 ---
 
