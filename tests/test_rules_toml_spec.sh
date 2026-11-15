@@ -60,6 +60,7 @@ for expected_id, expected_name in expected_names.items():
 
 assert ".rules/profile.toml" in rules["GOST-001"]["script"], "GOST-001 deve inspecionar .rules/profile.toml"
 assert "GOSTVER" not in rules["GOST-001"]["script"], "GOST-001 não deve conter fallback para GOSTVER (postura fail-fast)"
+assert "has_gostver" not in rules["GOST-001"]["script"], "GOST-001 não deve declarar variável has_gostver"
 '
 
 check "4. Verificando paridade de chaves no catálogo de tradução pt-br.toml" python3 -c '
