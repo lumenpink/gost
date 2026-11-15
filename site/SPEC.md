@@ -45,7 +45,41 @@ O ordenamento regulatório do ecossistema estrutura-se em quatro esferas subordi
 * É vedada a vinculação a versões instáveis (`-dev.XX`), tags flutuantes (`latest`) ou o uso do prefixo `v` nas declarações de versão.
 * A alteração de uma norma superior exige a emissão de nova versão imutável nas normas inferiores correspondentes, garantindo determinismo histórico e auditabilidade perene.
 
-### 2.2 Anatomia Documental e Frontmatter Canônico
+### 2.2 Princípio do Encadeamento Linear de Migração (Contrato UPGRADE.md)
+* Toda versão imutável de norma ou perfil (`tier: fundamental`, `strategic`, `tactical` ou `operational`) DEVE publicar o artefato canônico `UPGRADE.md` em sua raiz pública versionada (`{base_url}/{version}/UPGRADE.md`).
+* O artefato DEVE conter Frontmatter YAML estrito declarando:
+  - `standard`: identificador único da norma ou perfil (ex.: `gost`, `lilya`, `kollontai`).
+  - `tier`: camada da hierarquia normativa.
+  - `version`: versão semântica imutável da release atual.
+  - `replaces`: versão imediatamente anterior substituída (elo da cadeia linear).
+  - `valid_since`: versão mínima suportada para início da trilha contínua de migração.
+  - `breaking`: booleano indicando presença de quebras contratuais.
+* A evolução normativa forma um grafo acíclico estritamente linear de sucessão. É vedada a emissão de versão sem declarar explicitamente o elo anterior (`replaces`), ressalvada a versão primordial (`0.1.0` ou `1.0.0` com `replaces: null`).
+* O corpo do `UPGRADE.md` DEVE estruturar o delta de transição em quatro seções padronizadas:
+  1. Quebras de Contrato (*Breaking Changes*);
+  2. Mutação de Regras Declarativas (`.rules/rules.toml`);
+  3. Ações Manuais Necessárias;
+  4. Ações Automatizáveis via Ferramenta.
+* O resolvedor de cliente (Maestro) DEVE validar se a versão instalada no projeto é igual ou superior ao `valid_since` da versão alvo. Caso seja inferior, a resolução recursiva é interrompida imediatamente com diagnóstico indicando a necessidade de elevação manual prévia para a baseline `valid_since`. Em projetos compatíveis, o resolvedor percorre a cadeia de `replaces` recursivamente do alvo até a versão instalada, concatenando os deltas em ordem cronológica ascendente para gerar o roteiro consolidado de migração.
+
+### 2.3 Princípio do Fail-Fast Estrito e Anti-Manumissão de Código Legado
+* O ecossistema GOST recusa terminantemente a manumissão (manutenção benevolente ou tolerância permissiva) de código, manifestos, esquemas ou configurações obsoletos e descontinuados.
+* Toda violação de contrato, ausência de manifesto mandatório ou divergência de esquema **DEVE** provocar interrupção imediata, determinística e ruidosa da execução (*hard fail*). É vedado implementar bifurcações de tolerância (*fallbacks ad-hoc*) em tempo de execução para manter compatibilidade opaca com padrões aposentados ("ou o projeto está em estrita conformidade, ou o processo é barrado no ato").
+* **Diretriz de Auto-Cura (*Self-Healing*):** Toda falha de conformidade deve emitir diagnóstico inteligível contendo código canônico de erro (`ERR_*`), identificar com precisão o caminho ou campo violado e indicar o ponteiro normativo (`docs_url` ou seção correspondente no `UPGRADE.md`) com passos claros para adequação imediata.
+* **Transições Exclusivamente Declarativas:** A evolução estrutural e migração de versões ocorrem exclusivamente através do grafo linear de `UPGRADE.md` e ferramentas de migração de manifesto, nunca através de camadas de retrocompatibilidade escondidas no runtime.
+
+### 2.4 Princípio da Unicidade Canônica de Interface (Rotas, Configurações e Flags)
+* Para cada responsabilidade técnica, caminho de API, manifesto de configuração ou opção de CLI, existe **exatamente um único padrão canônico** reconhecido pelo ecossistema. É proibido admitir variações redundantes concorrentes na mesma camada (ex.: proibir `.yaml` vs `.yml`, `rules.json` vs `rules.toml`, arquivos na raiz vs subdiretórios versionados).
+* **Exceções Canônicas Estritas e Delimitadas:**
+  1. **Hierarquia Escalar de Configuração:** Quando uma ferramenta suportar configurações em múltiplos escopos, a busca obedece à ordem estrita de precedência:
+     - **1º Local (Projeto):** Raiz ou diretório normativo do repositório (`.rules/`, `.cccprc`).
+     - **2º Usuário (XDG):** Diretório de configuração do usuário em `$XDG_CONFIG_HOME/<app>/` (ou `~/.config/<app>/`).
+     - **3º Sistema / Padrão de Fábrica:** Configuração global do host (`/etc/<app>/`) ou valores padrão embutidos (*built-in*).
+     *A busca é sequencial e exclusiva: a primeira camada encontrada encerra a resolução, sendo vedada a mesclagem arbitrária de estados entre camadas distintas.*
+  2. **Flags de Linha de Comando (CLI):** Toda opção DEVE possuir uma forma longa semântica em kebab-case (`--verbose`, `--output`) e PODE fornecer uma forma curta mnemônica de caractere único (`-v`, `-o`). É proibido ter duas formas longas distintas com a mesma finalidade (ex.: proibir `--dir` e `--folder`).
+  3. **Atalhos Canônicos de Primeiro Nível (Aliases de Alta Frequência):** Subcomandos compostos com frequência operacional muito alta podem expor um atalho direto no nível primário da CLI (ex.: `cccp divan` como atalho canônico de `cccp ticket divan`), desde que seja um despachante direto para a mesmíssima rotina interna, compartilhando contratos, parâmetros e documentação sem criar implementações paralelas.
+
+### 2.5 Anatomia Documental e Frontmatter Canônico
 Todo documento normativo DEVE ser redigido em Markdown UTF-8 com Frontmatter YAML obrigatório em inglês declarando:
 `standard`, `tier`, `version`, `locale`, `authority`, `published_at` e o bloco `inherits_from` com `base_url` canônica apontando para o portal público (`https://<norma>.2lp.in/<versao>/`).
 
@@ -159,6 +193,12 @@ O fluxo de trabalho em repositórios GOST **DEVE** seguir o ciclo rigoroso de **
    - `docs`: Isenção formal das Fases 4 a 7 (exige estritamente as Fases 1, 2, 3, 8 e 9).
    - `chore`: Isenção formal das Fases 4 e 7 para manutenções de infraestrutura (exige estritamente as Fases 1, 2, 3, 5, 8 e 9).
 7. **Proibição Absoluta de Commit Direto na `main`:** É estritamente proibido commitar diretamente na branch base `main`. Todo trabalho reside em branch de ticket isolada.
+8. **Atomicidade Estrita de Tickets:** Todo ticket de entrega (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) DEVE ser atômico, contemplando exatamente uma única funcionalidade, correção, refatoração ou escopo normativo indivisível. É vedado agrupar entregas desconexas sob o mesmo ID de ticket.
+9. **Tickets Macro (Metas / Épicos) e Proibição Absoluta de Commits Diretos:**
+   - Tickets macro destinam-se exclusivamente ao planejamento de alto nível, especificação de arquitetura ampla ou agrupamento temático de múltiplos tickets atômicos.
+   - **Proibição de Commits Diretos:** É terminantemente proibido abrir branches de desenvolvimento direto ou comitar fases do ciclo DD-TDD referenciando o ID de um ticket macro (`ref #<macro> - ph*` ou `closes #<macro> - ph9`). O histórico git permanece 100% atômico e vinculado exclusivamente aos subtickets de entrega.
+   - **Decomposição Compulsória:** O corpo do ticket macro DEVE relacionar explicitamente os subtickets atômicos criados para realizar cada etapa da meta.
+   - **Fechamento Exclusivo via Tracker:** O encerramento de um ticket macro ocorre apenas após a conclusão e fechamento de todos os subtickets vinculados, sendo efetuado diretamente na interface do tracker/forja (com laudo consolidado de auditoria no comentário de encerramento), sem qualquer commit de código vinculado.
 
 ### 5.2 Estratégia de Branches e Governança Local-First
 * **Branches de Trabalho:** Devem seguir o padrão `^(feat|fix|docs|refactor|test|chore)/([0-9]+)-([a-z0-9-]+)$`.
@@ -186,8 +226,15 @@ O fluxo de trabalho em repositórios GOST **DEVE** seguir o ciclo rigoroso de **
 
 ## 6. O Maestro de Governança
 
-### 6.1 Política de Ponto Único de Entrada (*Single Entrypoint*)
-O gerenciamento do ciclo de vida, git, tickets e conformidade deve ser operado exclusivamente através do Maestro de Governança CLI. É terminantemente proibido o uso de comandos manuais do Git (`git commit`, `git merge`, `git push`, `git pull`, `git tag`) ou ferramentas ad-hoc de terceiros (`tea`, `gh`, `glab`).
+### 6.1 Política de Ponto Único de Entrada (*Single Entrypoint*) e Papéis Abstratos
+O ecossistema divide as responsabilidades em cinco papéis abstratos cooperantes:
+1. **Maestro Local:** Orquestra o ciclo de vida local do repositório, execução das fases DD-TDD, interceptação de convenções de commit, higiene e integração de branches.
+2. **Autoridade de Forja e Abastecimento:** Gerencia a comunicação com forjas remotas, consulta e ciclo de vida de tickets, triagem assistida, inventário e operações de catálogo multi-repositório.
+3. **Motor de Avaliação Normativa:** Avalia regras declarativas (`rules.toml`), laudos de conformidade e testes de sanidade em tempo de execução.
+4. **Agente de Entrega e Orquestração Contínua (CD):** Valida artefatos compilados, orquestra o despacho para storages de distribuição, purga estágios efêmeros, comanda o deploy de serviços conteinerizados e propaga atualizações de versão em cascata.
+5. **Controlador de Fronteira e Quarentena:** Gerencia a sincronização de espelhos públicos externos, reconciliação de webhooks multi-forja e o isolamento de contribuições externas no namespace de quarentena `refs/heads/inbox/*`.
+
+O gerenciamento do ciclo de vida, git, tickets e conformidade deve ser operado exclusivamente através das ferramentas normatizadas do ecossistema. É terminantemente proibido o uso de comandos manuais do Git (`git commit`, `git merge`, `git push`, `git pull`, `git tag`) ou ferramentas ad-hoc de terceiros sem respaldo normativo (`tea`, `gh`, `glab`).
 
 ### 6.2 Contrato Universal de Subcomandos do Maestro
 Qualquer implementação do Maestro de Governança compatível com a GOST deve expor a seguinte interface determinística:
@@ -250,7 +297,7 @@ Todo projeto deve adotar um formatador oficial determinístico verificado com fl
 Todo repositório deve declarar sua natureza estrutural através do metadado `APP_TYPE` (ou `site_type`) no `GOSTVER` ou frontmatter de projeto, categorizado sob quatro arquétipos canônicos:
 1. **`web` (Webapps Autônomas e Autorais):** O componente principal é uma aplicação gráfica interativa web (*ex.: Navalha, Lírica*). A frontpage é a própria aplicação ou manifesto vivo, com liberdade estética e de design absoluta. Documentação técnica e de apoio é embutida sob rota `/docs` ou diretório `docs/`.
 2. **`hybrid` (Aplicações Híbridas):** O foco principal reside no utilitário binário ou serviço compilado, acompanhado de uma interface web por conveniência (*ex.: Lacraia, Lauda*). A frontpage apresenta o produto e documentação de usuário (`docs/user/`), reservando subdiretório dedicado (`web/` ou subrota `/app/`) para a webapp interativa.
-3. **`binary` (Utilitários Binários Puros):** Ferramentas de linha de comando (CLI) ou daemons sem interface web interativa (*ex.: CCCP, Kombinat, Lunokhod*). O site institucional é 100% voltado à apresentação, manuais de usuário, documentação técnica e notas de versão, gerado de forma determinística por motor SSG padronizado.
+3. **`binary` (Utilitários Binários Puros):** Ferramentas de linha de comando (CLI) ou daemons sem interface web interativa (*ex.: compiladores, utilitários de sistema e motores de auditoria*). O site institucional é 100% voltado à apresentação, manuais de usuário, documentação técnica e notas de versão, gerado de forma determinística por motor SSG padronizado.
 4. **`manifesto` (Documentações e Manifestos Puros):** Projetos estritamente textuais, normativos ou literários sem compilação binária (*ex.: GOST, Travesti*). O site é uma publicação editorial de alta legibilidade, índice remissivo e preservação integral dos textos.
 
 ### 9.2 SSOT em Markdown e README Enxuto
@@ -358,15 +405,15 @@ Contribuições externas e Pull Requests vindos de espelhos são recebidos sob i
 As regras e verificações declaradas em toda a hierarquia normativa (`rules.toml`) operam sob escopos canônicos de avaliação que delimitam estritamente o momento do ciclo de vida, o alvo inspecionado e o contexto dos dados injetados:
 
 1. **Escopo `commit-msg` (Interceptação Atômica de Commit):**
-   - **Gatilho de Execução:** Hook de interceptação `commit-msg` ou comando do Maestro (`cccp commit`).
+   - **Gatilho de Execução:** Hook de interceptação `commit-msg` ou comando do Maestro Local.
    - **Alvo:** Mensagem e corpo do commit em preparação (`.git/COMMIT_EDITMSG`).
    - **Responsabilidade:** Validação de convenções sintáticas de Conventional Commits, referências obrigatórias a tickets, declaração explícita de fase DD-TDD e completude do laudo estruturado de fechamento na Fase 9.
 2. **Escopo `project` (Auditoria Estática de Repositório):**
-   - **Gatilho de Execução:** Auditoria local (`cccp check`) e esteiras de integração contínua (CI).
+   - **Gatilho de Execução:** Auditoria local pelo Motor de Avaliação Normativa e esteiras de integração contínua (CI).
    - **Alvo:** Sistema de arquivos da árvore de trabalho do projeto.
-   - **Responsabilidade:** Validação da anatomia mínima da raiz, metadados (`VERSION`, `CHANGELOG.md`, `.cccprc`), manifestos de contêineres OCI, contratos OpenAPI e higiene documental permanente.
+   - **Responsabilidade:** Validação da anatomia mínima da raiz, metadados (`VERSION`, `CHANGELOG.md`, arquivos de configuração de perfil), manifestos de contêineres OCI, contratos OpenAPI e higiene documental permanente.
 3. **Escopo `pre-push` (Interceptação de Envio Remoto):**
-   - **Gatilho de Execução:** Hook `pre-push` ou comando do Maestro (`cccp push`).
+   - **Gatilho de Execução:** Hook `pre-push` ou comando de envio do Maestro Local.
    - **Alvo:** Branches locais contra referências remotas.
    - **Responsabilidade:** Prevenção de commits diretos na branch principal, confirmação de fechamento de tickets associados e checagens rápidas de integridade pré-publicação.
 4. **Escopo `git-history` (Integridade Retroativa):**
@@ -374,7 +421,7 @@ As regras e verificações declaradas em toda a hierarquia normativa (`rules.tom
    - **Alvo:** Grafo e cadeia de commits da branch contra a base canônica.
    - **Responsabilidade:** Garantia de que a sequência de fases DD-TDD e laudos históricos não foram alterados ou corrompidos.
 5. **Escopo `post-build` (Sanidade e Conformidade de Artefatos Compilados):**
-   - **Gatilho de Execução:** Pós-compilação em auditorias locais (`cccp check --scope post-build`), rotinas de build e esteiras de integração contínua (CI/CD).
+   - **Gatilho de Execução:** Pós-compilação em auditorias locais pelo Motor de Avaliação Normativa, rotinas de build e esteiras de integração contínua (CI/CD).
    - **Alvo:** Artefatos executáveis ou empacotados gerados em `target/debug`, `target/release` ou `dist/`.
    - **Responsabilidade:** Verificação funcional dinâmica (*smoke tests*), prevenção de falhas de segmentação (`SIGSEGV`) ou *panics* imediatos de inicialização, integridade de ligação dinâmica (*dynamic linking* / bibliotecas compartilhadas ausentes) e conformidade das interfaces mínimas (`--help`, `--version` idêntico à versão canônica e subcomandos de ciclo de vida).
 
