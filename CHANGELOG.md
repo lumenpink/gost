@@ -13,6 +13,7 @@
 - **rules:** atualizar GOST-001 para validar .rules/profile.toml (closes #38)
 
 ### Features
+- **spec:** normatizar fail-fast, unicidade de interface e tickets atomicos (closes #44)
 - **spec:** sanear catálogo de regras fundamentais GOST 3.0 com 5 axiomas (closes #37)
 - **spec:** formalizar escopo post-build e 4 arquétipos de aplicação (closes #36)
 - **spec:** formalizar taxonomia de escopos de regras (commit-msg, project, pre-push) (closes #35)
