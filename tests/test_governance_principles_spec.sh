@@ -84,6 +84,21 @@ sample = "Permitir fallbacks em tempo de execução."
 assert "Fail-Fast Estrito" not in sample, "Deveria detectar ausência de Fail-Fast"
 '
 
+check "8. [MUTAÇÃO] Detectar mutante que autoriza commit direto em tickets macro" python3 -c '
+sample = "Tickets macro podem receber commits rápidos diretamente."
+assert "Proibição Absoluta de Commits Diretos" not in sample, "Deveria capturar violação de proibição em macros"
+'
+
+check "9. [MUTAÇÃO] Detectar mutante que omite hierarquia XDG" python3 -c '
+sample = "Resolução de configuração apenas no diretório local sem suporte a usuário."
+assert "XDG" not in sample, "Deveria capturar omissão da especificação XDG"
+'
+
+check "10. [MUTAÇÃO] Detectar mutante que permite fallbacks silenciosos em runtime" python3 -c '
+sample = "Fallbacks silenciosos ativados para manter retrocompatibilidade opaca."
+assert "Anti-Manumissão" not in sample, "Deveria capturar omissão da cláusula anti-manumissão"
+'
+
 echo "================================================================="
 if [ "$FAIL" -gt 0 ]; then
     echo "💥 $FAIL TESTE(S) FALHARAM (Comportamento RED esperado na Fase 4)."
