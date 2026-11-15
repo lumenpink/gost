@@ -62,7 +62,24 @@ The regulatory framework of the ecosystem is structured into four subordinate an
   4. Tool-Automated Actions.
 * The client resolver (Maestro) MUST validate whether the locally installed version is equal to or greater than the target version's `valid_since`. If lower, recursive resolution is immediately aborted with diagnostics requiring manual alignment to the baseline `valid_since`. For compatible repositories, the resolver recursively traverses the `replaces` chain from target to installed version, concatenating deltas in ascending chronological order to synthesize the local migration plan.
 
-### 2.3 Canonical Document Anatomy and Universal Frontmatter
+### 2.3 Strict Fail-Fast Principle and Anti-Manumission of Legacy Code
+* The GOST ecosystem categorically rejects the manumission (benevolent maintenance or permissive tolerance) of deprecated and obsolete code, schemas, or configurations.
+* Any contract violation, missing mandatory manifest, or schema drift **MUST** trigger an immediate, deterministic, and noisy execution abort (*hard fail*). Implementing runtime tolerance forks (*ad-hoc fallbacks*) to preserve opaque backwards-compatibility with retired standards is strictly prohibited ("either the repository is strictly conforming, or execution is halted immediately").
+* **Self-Healing Diagnostics:** Every conformance failure MUST produce an intelligible diagnostic containing a canonical error code (`ERR_*`), accurately identify the violated path or field, and provide a direct normative pointer (`docs_url` or corresponding section in `UPGRADE.md`) with actionable resolution steps.
+* **Exclusively Declarative Transitions:** Structural evolution and version migrations occur exclusively via the linear graph of `UPGRADE.md` and automated manifest migration tooling, never via hidden runtime compatibility branches.
+
+### 2.4 Single Canonical Interface Principle (Routes, Configs and Flags)
+* For each technical concern, API route, configuration manifest, or CLI option, there is **exactly one canonical standard** recognized by the ecosystem. Redundant variations on the same tier are prohibited (e.g., rejecting `.yaml` vs `.yml`, `rules.json` vs `rules.toml`, unversioned root files vs versioned subdirectories).
+* **Strict Canonical Exceptions:**
+  1. **Tiered Configuration Hierarchy:** When a tool supports multi-scope configuration, discovery follows strict precedence:
+     - **1st Project Local:** Repository root or normative directory (`.rules/`, `.cccprc`).
+     - **2nd User Level (XDG):** User configuration directory at `$XDG_CONFIG_HOME/<app>/` (or `~/.config/<app>/`).
+     - **3rd Host System / Built-in Default:** Host-wide configuration (`/etc/<app>/`) or built-in defaults.
+     *Discovery is sequential and exclusive: the first tier found concludes resolution without cross-tier state merging.*
+  2. **CLI Flags:** Every option MUST provide a semantic long form in kebab-case (`--verbose`, `--output`) and MAY provide a single-character mnemonic short form (`-v`, `-o`). Multiple competing long forms for the same option are prohibited (e.g., accepting both `--dir` and `--folder`).
+  3. **Canonical First-Level Aliases:** High-frequency composite subcommands may expose a direct root alias (e.g., `cccp divan` as a canonical alias for `cccp ticket divan`), provided it is a deterministic dispatcher to the exact same internal routine, sharing contracts, parameters, and documentation without code duplication.
+
+### 2.5 Canonical Document Anatomy and Universal Frontmatter
 All normative documents MUST be authored in UTF-8 Markdown with mandatory YAML frontmatter in English declaring:
 `standard`, `tier`, `version`, `locale`, `authority`, `published_at`, and the `inherits_from` block with canonical `base_url` pointing to the public portal (`https://<standard>.2lp.in/<version>/`).
 
@@ -150,6 +167,12 @@ The workflow in GOST repositories **MUST** follow a strict **Documentation-Drive
    - Commit hooks (`commit-msg`) and CI/CD **MUST** reject commits lacking explicit ticket references.
 5. **No Direct Commits to Base Branch:** Direct commits to `main` or `develop` are strictly **FORBIDDEN**. All work resides on dedicated ticket branches until approved.
 6. **CCCP Ticket Management Authority:** All issue lifecycle operations (creation, consultation, Divan triage, and closure) **MUST** be performed exclusively via the official `cccp` CLI (`cccp ticket`, `cccp divan`). Manipulating issues directly via ad-hoc third-party tooling (`tea`, `gh`, `glab`) or manual web UI actions is strictly **PROHIBITED**.
+7. **Strict Ticket Atomicity:** Every delivery ticket (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) MUST be atomic, addressing exactly one indivisible feature, bugfix, refactoring, or normative scope. Bundling disparate concerns under the same ticket ID is prohibited.
+8. **Macro Tickets (Epics / Goals) and Prohibition of Direct Commits:**
+   - Macro tickets are reserved exclusively for high-level planning, broad architecture specifications, or grouping multiple atomic tickets.
+   - **Prohibition of Direct Commits:** Opening direct work branches or committing DD-TDD phases referencing a macro ticket ID (`ref #<macro>` or `closes #<macro>`) is strictly **FORBIDDEN**. The git history remains 100% atomic and linked solely to delivery subtickets.
+   - **Mandatory Decomposition:** The body of a macro ticket MUST explicitly enumerate and link the atomic delivery subtickets created to implement each milestone.
+   - **Tracker-Only Closure:** A macro ticket is closed only after all linked subtickets are resolved, executed directly via the tracker interface (with a consolidated audit report in the closing comment), with zero code commits attached.
 
 #### 5.2 Branch Strategy and Local-First Governance
 * Work branches: `feat/<id>-<slug>`, `fix/<id>-<slug>`, `docs/<id>-<slug>`, `refactor/<id>-<slug>`, `test/<id>-<slug>`, `chore/<id>-<slug>`.

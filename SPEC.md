@@ -62,7 +62,24 @@ O ordenamento regulatório do ecossistema estrutura-se em quatro esferas subordi
   4. Ações Automatizáveis via Ferramenta.
 * O resolvedor de cliente (Maestro) DEVE validar se a versão instalada no projeto é igual ou superior ao `valid_since` da versão alvo. Caso seja inferior, a resolução recursiva é interrompida imediatamente com diagnóstico indicando a necessidade de elevação manual prévia para a baseline `valid_since`. Em projetos compatíveis, o resolvedor percorre a cadeia de `replaces` recursivamente do alvo até a versão instalada, concatenando os deltas em ordem cronológica ascendente para gerar o roteiro consolidado de migração.
 
-### 2.3 Anatomia Documental e Frontmatter Canônico
+### 2.3 Princípio do Fail-Fast Estrito e Anti-Manumissão de Código Legado
+* O ecossistema GOST recusa terminantemente a manumissão (manutenção benevolente ou tolerância permissiva) de código, manifestos, esquemas ou configurações obsoletos e descontinuados.
+* Toda violação de contrato, ausência de manifesto mandatório ou divergência de esquema **DEVE** provocar interrupção imediata, determinística e ruidosa da execução (*hard fail*). É vedado implementar bifurcações de tolerância (*fallbacks ad-hoc*) em tempo de execução para manter compatibilidade opaca com padrões aposentados ("ou o projeto está em estrita conformidade, ou o processo é barrado no ato").
+* **Diretriz de Auto-Cura (*Self-Healing*):** Toda falha de conformidade deve emitir diagnóstico inteligível contendo código canônico de erro (`ERR_*`), identificar com precisão o caminho ou campo violado e indicar o ponteiro normativo (`docs_url` ou seção correspondente no `UPGRADE.md`) com passos claros para adequação imediata.
+* **Transições Exclusivamente Declarativas:** A evolução estrutural e migração de versões ocorrem exclusivamente através do grafo linear de `UPGRADE.md` e ferramentas de migração de manifesto, nunca através de camadas de retrocompatibilidade escondidas no runtime.
+
+### 2.4 Princípio da Unicidade Canônica de Interface (Rotas, Configurações e Flags)
+* Para cada responsabilidade técnica, caminho de API, manifesto de configuração ou opção de CLI, existe **exatamente um único padrão canônico** reconhecido pelo ecossistema. É proibido admitir variações redundantes concorrentes na mesma camada (ex.: proibir `.yaml` vs `.yml`, `rules.json` vs `rules.toml`, arquivos na raiz vs subdiretórios versionados).
+* **Exceções Canônicas Estritas e Delimitadas:**
+  1. **Hierarquia Escalar de Configuração:** Quando uma ferramenta suportar configurações em múltiplos escopos, a busca obedece à ordem estrita de precedência:
+     - **1º Local (Projeto):** Raiz ou diretório normativo do repositório (`.rules/`, `.cccprc`).
+     - **2º Usuário (XDG):** Diretório de configuração do usuário em `$XDG_CONFIG_HOME/<app>/` (ou `~/.config/<app>/`).
+     - **3º Sistema / Padrão de Fábrica:** Configuração global do host (`/etc/<app>/`) ou valores padrão embutidos (*built-in*).
+     *A busca é sequencial e exclusiva: a primeira camada encontrada encerra a resolução, sendo vedada a mesclagem arbitrária de estados entre camadas distintas.*
+  2. **Flags de Linha de Comando (CLI):** Toda opção DEVE possuir uma forma longa semântica em kebab-case (`--verbose`, `--output`) e PODE fornecer uma forma curta mnemônica de caractere único (`-v`, `-o`). É proibido ter duas formas longas distintas com a mesma finalidade (ex.: proibir `--dir` e `--folder`).
+  3. **Atalhos Canônicos de Primeiro Nível (Aliases de Alta Frequência):** Subcomandos compostos com frequência operacional muito alta podem expor um atalho direto no nível primário da CLI (ex.: `cccp divan` como atalho canônico de `cccp ticket divan`), desde que seja um despachante direto para a mesmíssima rotina interna, compartilhando contratos, parâmetros e documentação sem criar implementações paralelas.
+
+### 2.5 Anatomia Documental e Frontmatter Canônico
 Todo documento normativo DEVE ser redigido em Markdown UTF-8 com Frontmatter YAML obrigatório em inglês declarando:
 `standard`, `tier`, `version`, `locale`, `authority`, `published_at` e o bloco `inherits_from` com `base_url` canônica apontando para o portal público (`https://<norma>.2lp.in/<versao>/`).
 
@@ -176,6 +193,12 @@ O fluxo de trabalho em repositórios GOST **DEVE** seguir o ciclo rigoroso de **
    - `docs`: Isenção formal das Fases 4 a 7 (exige estritamente as Fases 1, 2, 3, 8 e 9).
    - `chore`: Isenção formal das Fases 4 e 7 para manutenções de infraestrutura (exige estritamente as Fases 1, 2, 3, 5, 8 e 9).
 7. **Proibição Absoluta de Commit Direto na `main`:** É estritamente proibido commitar diretamente na branch base `main`. Todo trabalho reside em branch de ticket isolada.
+8. **Atomicidade Estrita de Tickets:** Todo ticket de entrega (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) DEVE ser atômico, contemplando exatamente uma única funcionalidade, correção, refatoração ou escopo normativo indivisível. É vedado agrupar entregas desconexas sob o mesmo ID de ticket.
+9. **Tickets Macro (Metas / Épicos) e Proibição Absoluta de Commits Diretos:**
+   - Tickets macro destinam-se exclusivamente ao planejamento de alto nível, especificação de arquitetura ampla ou agrupamento temático de múltiplos tickets atômicos.
+   - **Proibição de Commits Diretos:** É terminantemente proibido abrir branches de desenvolvimento direto ou comitar fases do ciclo DD-TDD referenciando o ID de um ticket macro (`ref #<macro> - ph*` ou `closes #<macro> - ph9`). O histórico git permanece 100% atômico e vinculado exclusivamente aos subtickets de entrega.
+   - **Decomposição Compulsória:** O corpo do ticket macro DEVE relacionar explicitamente os subtickets atômicos criados para realizar cada etapa da meta.
+   - **Fechamento Exclusivo via Tracker:** O encerramento de um ticket macro ocorre apenas após a conclusão e fechamento de todos os subtickets vinculados, sendo efetuado diretamente na interface do tracker/forja (com laudo consolidado de auditoria no comentário de encerramento), sem qualquer commit de código vinculado.
 
 ### 5.2 Estratégia de Branches e Governança Local-First
 * **Branches de Trabalho:** Devem seguir o padrão `^(feat|fix|docs|refactor|test|chore)/([0-9]+)-([a-z0-9-]+)$`.
