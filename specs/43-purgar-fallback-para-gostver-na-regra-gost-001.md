@@ -53,3 +53,10 @@ return true
    - O script deve chamar `gost.file_exists(".rules/profile.toml")` e `gost.read_file(".rules/profile.toml")`.
 3. `test_mutation_fail_on_gostver_reintroduction`:
    - Um mutante que reintroduz `gost.file_exists("GOSTVER")` deve ser sumariamente capturado e rejeitado pelos testes.
+
+---
+
+## 5. Resultados de Validação (Quality Gate)
+- **Suíte Normativa:** Todas as 6 suítes de testes em `tests/*.sh` executadas com 100% de sucesso.
+- **Auditoria de Regras:** 9 verificações e testes de mutação aprovados em `tests/test_rules_toml_spec.sh`.
+- **Pureza da Regra:** GOST-001 opera com fail-fast absoluto para `.rules/profile.toml`.
