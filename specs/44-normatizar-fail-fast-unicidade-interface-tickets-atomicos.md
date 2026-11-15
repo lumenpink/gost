@@ -66,3 +66,10 @@ A governança do ecossistema GOST v3.0.0 repousa sobre determinismo e auditabili
    - Valida as cláusulas pétreas de atomicidade de tickets e proibição de commits diretos em tickets macro na Seção 5.1.
 4. `test_mutants_coverage`:
    - Testes de mutação cobrindo a omissão de qualquer uma dessas seções ou diretivas.
+
+---
+
+## 5. Resultados de Validação (Quality Gate)
+- **Suítes Normativas:** Todas as 7 suítes em `tests/*.sh` executadas com 100% de sucesso.
+- **Paridade Tridimensional:** `SPEC.md`, `specs/pt/SPEC.md` e `specs/en/SPEC.md` atualizados em estrita equivalência.
+- **Cobertura de Mutações:** 5 mutantes de governança eliminados no teste `test_governance_principles_spec.sh`.
