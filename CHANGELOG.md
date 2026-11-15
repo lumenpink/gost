@@ -9,6 +9,7 @@
 - **spec:** atualizar papéis abstratos e expurgar nomes de ferramentas (closes #39)
 
 ### Fixes
+- **rules:** purgar fallback para GOSTVER na regra GOST-001 impondo fail-fast (closes #43)
 - **rules:** atualizar GOST-001 para validar .rules/profile.toml (closes #38)
 
 ### Features
