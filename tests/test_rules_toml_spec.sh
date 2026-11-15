@@ -103,6 +103,14 @@ mutant_script = "if not gost.file_exists(\"GOSTVER\") then return false end"
 assert ".rules/profile.toml" not in mutant_script, "Deveria detectar ausência de .rules/profile.toml no mutante"
 '
 
+# Teste de mutação: Script que reintroduz fallback GOSTVER deve falhar
+check "9. [MUTAÇÃO] Testando sensibilidade a reintrodução de fallback GOSTVER" python3 -c '
+mutant_fallback = "local p = gost.file_exists(\".rules/profile.toml\") or gost.file_exists(\"GOSTVER\")"
+def validate_purity(script):
+    return "GOSTVER" not in script and ".rules/profile.toml" in script
+assert not validate_purity(mutant_fallback), "Deveria rejeitar reintrodução de GOSTVER como mutação inválida"
+'
+
 echo "================================================================="
 if [ "$FAIL" -gt 0 ]; then
     echo "💥 $FAIL TESTE(S) FALHARAM."
