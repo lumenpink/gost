@@ -16,7 +16,7 @@ jobs:
       - name: "Verify Essential Files"
         run: |
           test -f SPEC.md || { echo "SPEC.md missing"; exit 1; }
-          test -f GOSTVER || { echo "GOSTVER missing"; exit 1; }
+          test -f .gost/delivery.toml || { echo ".gost/delivery.toml missing"; exit 1; }
           test -f README.md || { echo "README.md missing"; exit 1; }
           test -f LICENSE || { echo "LICENSE missing"; exit 1; }
           test -f VERSION || { echo "VERSION missing"; exit 1; }
@@ -32,6 +32,20 @@ jobs:
           test -f specs/languages/r.md || { echo "specs/languages/r.md missing"; exit 1; }
           test -f upgrades/from-0.1-to-1.0.md || { echo "upgrades/from-0.1-to-1.0.md missing"; exit 1; }
           echo "All essential GOST baseline files, language modules and specifications are present."
+
+      - name: "Run Normative Spec Audits & Tests"
+        run: |
+          for test_script in tests/*.sh; do
+            echo "Running $test_script..."
+            bash "$test_script"
+          done
+
+      - name: "Run CCCP Conformance Gate"
+        run: |
+          if command -v cccp >/dev/null 2>&1; then
+            cccp check --strict
+          fi
+          echo "All normative technical specifications and tests passed."
 
   deploy-site:
     name: "Deploy Documentation Site"
@@ -50,4 +64,3 @@ jobs:
           else
             echo "CLOUDFLARE_API_TOKEN not set, skipping Cloudflare deploy."
           fi
-

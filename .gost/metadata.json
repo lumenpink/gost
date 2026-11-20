@@ -1,4 +1,5 @@
 {
+  "schema_version": "1.0.0",
   "slug": "gost",
   "title": "GOST",
   "site_type": "doc",

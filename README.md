@@ -31,3 +31,7 @@ O **GOST** (General Open Source Standard) é uma especificação aberta que esta
 * **Especificação Técnica e Textos Normativos:** [CC-BY-SA-4.0](./LICENSE).
 * **Esquemas JSON, Metadados e Templates:** [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 * **Identidade Visual, Insígnias e Marcas (`site/assets/`, `LICENSE-LOGO`):** [CC-BY-ND-4.0](./LICENSE-LOGO).
+
+---
+
+Feito com amor travesti.

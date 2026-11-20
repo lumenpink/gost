@@ -7,10 +7,6 @@
 .antigravity/*
 !.antigravity/rules.md
 
-# Compiled GOST cache
-.gost/*
-!.gost/metadata.json
-
 # Cloudflare Wrangler
 .wrangler/
 
