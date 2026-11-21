@@ -37,13 +37,13 @@ else
     echo "OK: Nenhuma etapa de deploy no Codeberg Pages encontrada."
 fi
 
-# 4. Validar deploy no Cloudflare Workers
-echo -n "-> Verificando presença de deploy no Cloudflare Workers... "
-if ! grep -q "npx wrangler deploy" "$WORKFLOW"; then
-    echo "FALHA: Etapa de deploy via wrangler ausente em $WORKFLOW."
+# 4. Validar publicação via Generic Packages (delegado ao Kombinat) e ausência de wrangler direto
+echo -n "-> Verificando publicação via cccp package upload site e ausência de wrangler... "
+if ! grep -q "cccp package upload site" "$WORKFLOW" || grep -q "wrangler" "$WORKFLOW"; then
+    echo "FALHA: Workflow deve usar 'cccp package upload site' e não pode invocar wrangler diretamente."
     FAILED=1
 else
-    echo "OK: Deploy no Cloudflare Workers configurado."
+    echo "OK: Publicação delegada ao Kombinat via Generic Packages configurada."
 fi
 
 # 5. Testes de Mutação (Fase 7 GOST)
@@ -70,13 +70,13 @@ else
     FAILED=1
 fi
 
-# Mutação 2: Rejeitar omissão de deploy no Cloudflare Workers
-echo -n "-> [MUTAÇÃO] Omitindo deploy via wrangler em workflow simulado... "
+# Mutação 2: Rejeitar omissão de cccp package upload site
+echo -n "-> [MUTAÇÃO] Omitindo cccp package upload site em workflow simulado... "
 TMP_WF2=$(mktemp)
-grep -v "npx wrangler deploy" "$WORKFLOW" > "$TMP_WF2"
+grep -v "cccp package upload site" "$WORKFLOW" > "$TMP_WF2"
 
-if ! grep -q "npx wrangler deploy" "$TMP_WF2"; then
-    echo "OK: Mutante de ausência de deploy Cloudflare detectado com precisão."
+if ! grep -q "cccp package upload site" "$TMP_WF2"; then
+    echo "OK: Mutante de ausência de upload para Generic Packages detectado com precisão."
 else
     echo "FALHA: Mutação 2 falhou."
     FAILED=1
