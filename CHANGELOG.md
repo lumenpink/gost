@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Features
+- **spec:** formalizar `.gost/profile.toml` como SSOT na GOST `3.1.0`, publicar `site/3.1.0/` e arquivar `3.0.0` (closes #48)
+
 ### Documentation
 - **spec:** adicionar campo valid_since ao contrato upgrade.md (closes #42)
 - **spec:** principio do encadeamento linear de migracao e contrato upgrade.md (closes #41)
