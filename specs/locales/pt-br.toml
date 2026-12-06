@@ -1,11 +1,11 @@
-# GOST v3.0.0 — Catálogo de Tradução das Regras Fundamentais (pt-BR)
+# GOST v3.1.0 — Catálogo de Tradução das Regras Fundamentais (pt-BR)
 # Tier 1: Axiomas Fundamentais
 
 [rules.GOST-001]
-description = "O repositório deve conter um arquivo .rules/profile.toml não vazio declarando seu perfil normativo"
+description = "O repositório deve conter um arquivo .gost/profile.toml não vazio declarando seu perfil normativo"
 [rules.GOST-001.messages]
-ERR_RULES_PROFILE_MISSING = "Configuração de perfil normativo '.rules/profile.toml' não encontrada"
-ERR_RULES_PROFILE_EMPTY = "Configuração de perfil normativo '.rules/profile.toml' está vazia"
+ERR_RULES_PROFILE_MISSING = "Configuração de perfil normativo '.gost/profile.toml' não encontrada"
+ERR_RULES_PROFILE_EMPTY = "Configuração de perfil normativo '.gost/profile.toml' está vazia"
 
 [rules.GOST-002]
 description = "O repositório deve conter um arquivo LICENSE não vazio no diretório raiz"

@@ -15,9 +15,9 @@ vjson = os.path.join(root, "site", "versions.json")
 assert os.path.isfile(vjson), "site/versions.json ausente"
 with open(vjson, "r", encoding="utf-8") as f:
     cat = json.load(f)
-assert cat.get("standard") == "gost", f"standard inesperado: {cat.get(\"standard\")}"
-assert cat.get("tier") == "fundamental", f"tier inesperado: {cat.get(\"tier\")}"
-assert cat.get("latest") == "3.1.0", f"latest esperado 3.1.0, obtido {cat.get(\"latest\")}"
+assert cat.get("standard") == "gost", f"standard inesperado: {cat}"
+assert cat.get("tier") == "fundamental", f"tier inesperado: {cat}"
+assert cat.get("latest") == "3.1.0", f"latest esperado 3.1.0, obtido {cat}"
 assert "3.0.0" in cat.get("versions", []) and "3.1.0" in cat.get("versions", []), "versions deve conter 3.0.0 e 3.1.0"
 
 for legacy in ["SPEC.md", "RULES.md", "RULES.toml", "rules.toml"]:

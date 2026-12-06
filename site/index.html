@@ -11,7 +11,7 @@
   <meta property="og:title" content="GOST — Especificação Padrão de Repositórios">
   <meta property="og:description" content="Norma técnica aberta e perfil de infraestrutura para criação de repositórios confiáveis, livres e sustentáveis.">
   <meta property="og:image" content="https://gost.2lp.in/assets/og_preview.png">
-  <meta property="og:url" content="https://gost.2lp.in">
+  <meta property="og:url" content="https://gost.2lp.in/3.1.0/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="GOST — Especificação Padrão de Repositórios">
   <meta name="twitter:description" content="Norma técnica aberta e perfil de infraestrutura para criação de repositórios confiáveis, livres e sustentáveis.">
@@ -262,9 +262,15 @@
 <body>
   <div class="container">
     <header>
-      <span class="badge">Norma Técnica • GOST v2.0.0</span>
-      <h1>ГОСТ — Especificação de Repositórios</h1>
-      <p class="subtitle">Padrão universal para arquitetura de repositórios, ciclo de desenvolvimento e documentação pública.</p>
+      <span class="badge">Norma Técnica • GOST 3.1.0</span>
+      <h1>ГОСТ — Metanorma Fundamental para Repositórios Abertos</h1>
+      <p class="subtitle">Padrão universal para arquitetura de repositórios, hierarquia normativa em cascata, ciclo DD-TDD e documentação pública.</p>
+      <p style="margin-top: 0.75rem; font-size: 0.9rem;">
+        <a href="https://gost.2lp.in/3.1.0/RULES.md">3.1.0/RULES.md</a> ·
+        <a href="https://gost.2lp.in/3.1.0/RULES.toml">3.1.0/RULES.toml</a> ·
+        <a href="https://gost.2lp.in/3.1.0/UPGRADE.md">3.1.0/UPGRADE.md</a> ·
+        <a href="https://gost.2lp.in/versions.json">versions.json</a>
+      </p>
     </header>
 
     <nav class="toc">
@@ -300,37 +306,34 @@
     </section>
 
     <section id="anatomia">
-      <h2>2. Anatomia Mínima da Raiz & Declaração GOSTVER</h2>
+      <h2>2. Anatomia Mínima da Raiz &amp; SSOT <code>.gost/profile.toml</code></h2>
       <p>Todo repositório aderente à especificação mantém uma base uniforme previsível:</p>
       <pre><code>.
-├── GOSTVER                     # Declaração da norma e perfil (ex: GOST_VERSION="1.0.0")
-├── LICENSE                     # Licença declarada (CC0-1.0 como padrão)
+├── .gost/
+│   ├── profile.toml            # Declaração SSOT de perfil, versão e linguagens (GOST-001)
+│   ├── GOST.md                 # Especificação compilada em cascata
+│   ├── rules.toml              # Catálogo compilado de regras declarativas
+│   ├── metadata.json           # Manifesto SSOT de metadados (GOST-26)
+│   └── delivery.toml           # Manifesto declarativo de entrega contínua
+├── LICENSE                     # Licença declarada
 ├── VERSION                     # Versão SemVer pura em texto simples (ex: 0.1.0-dev.1)
 ├── CHANGELOG.md                # Histórico no padrão Keep a Changelog
-├── README.md                   # Resumo executivo e instrução de partida
+├── README.md                   # Resumo executivo (máximo 50 linhas)
 ├── .gitignore                  # Regras de higiene de arquivos
 ├── .editorconfig               # Configuração canônica de formatação
 ├── site/                       # Portal estático de documentação pública
 │   ├── index.html              # Interface de visualização da documentação
 │   └── _headers                # Cabeçalhos HTTP de segurança obrigatórios
-└── .forgejo/ / .github/        # Workflows declarativos de CI/CD
-    └── workflows/ci.yml</code></pre>
+└── .forgejo/workflows/ci.yml   # Esteira hermética de CI/CD em arquivo único</code></pre>
 
       <div class="card" style="margin-top: 1rem;">
-        <h4>🏷️ Separação: Meta-Norma (GOSTVER) vs. Especificação de Domínio (SPEC.md)</h4>
-        <p>Aplicações que adotam o GOST não copiam a norma técnica. Elas utilizam seu próprio <code>SPEC.md</code> para descrever as regras de negócio e interfaces do projeto (criado na Etapa 2 do DD-TDD), enquanto declaram conformidade com o GOST através do arquivo <code>GOSTVER</code> na raiz.</p>
+        <h4>🏷️ Separação: Meta-Norma (<code>.gost/profile.toml</code>) vs. Especificação de Domínio (<code>SPEC.md</code>)</h4>
+        <p>Aplicações que adotam o GOST declaram sua camada operacional em <code>.gost/profile.toml</code> (<code>url</code>, <code>version</code>, <code>languages</code>) e utilizam seu próprio <code>SPEC.md</code> para regras de negócio. Arquivos legados (<code>GOSTVER</code> e <code>.rules/</code>) são proibidos.</p>
       </div>
 
       <div class="card" style="margin-top: 1rem;">
-        <h4>📦 Módulos Especializados por Linguagem (Anti-Bloat)</h4>
-        <p>Para não poluir o repositório nem sobrecarregar o contexto de agentes de IA com regras de stacks não utilizadas, o GOST provê especificações técnicas modulares isoladas em <code>specs/languages/</code>:</p>
-        <ul style="margin-left: 1.25rem; margin-top: 0.5rem; font-size: 0.95rem;">
-          <li><strong>PHP (<code>php.md</code>):</strong> PHP 8.5+ com suporte reverso a 8.2, Pest (&gt;90%), PHPStan max, Pint, Infection (MSI&gt;80%), Composer lock e Docker alpine non-root.</li>
-          <li><strong>Rust (<code>rust.md</code>):</strong> Rust 1.99 (Edição 2024), Cargo test, Clippy (<code>-D warnings</code>), rustfmt, cargo-mutants, llvm-cov e Docker scratch estático.</li>
-          <li><strong>POSIX Shell (<code>shell.md</code>):</strong> POSIX /bin/sh e Bash 5.2+, ShellSpec com kcov (&gt;90%), ShellCheck zero warnings, shfmt determinístico e XDG.</li>
-          <li><strong>JavaScript/TypeScript (<code>javascript.md</code>):</strong> Node.js 24 LTS, ESM nativo, TypeScript 5.8+, Biome canônico, Vitest/Playwright e c8.</li>
-          <li><strong>R (<code>r.md</code>):</strong> testthat, covr, lintr, styler e gestão hermética de dependências com <code>renv</code> (Twelve-Factor R).</li>
-        </ul>
+        <h4>📦 Especificações Táticas de Linguagem (Anti-Bloat)</h4>
+        <p>As especificações modulares por linguagem residem na camada tática (perfil Kollontai) e são incorporadas seletivamente em <code>.gost/GOST.md</code> apenas para as stacks declaradas em <code>.gost/profile.toml</code>.</p>
       </div>
     </section>
 
@@ -641,8 +644,7 @@
         <li><strong>Publicação Web, Docs &amp; Artefatos:</strong> Armazenamento canônico de binários em Object Storage (Cloudflare R2), higiene de branches de deploy (force push em árvore órfã) e zonas CDN sob <code>*.2lp.in</code>.</li>
         <li><strong>Padrões de Sistema &amp; Containers:</strong> Diretórios canônicos XDG, arquivos de configuração planos e Dockerfiles multi-stage mínimos.</li>
       </ul>
-      <p>Consulte o modelo canônico de perfil em <code>profiles/template.md</code> e o guia de criação em <code>profiles/README.md</code>.</p>
-      <p>Para automação do ecossistema, o repositório disponibiliza os utilitários de linha de comando <code>scripts/gost-init.sh</code> (inicialização de projetos) e <code>scripts/gost-conform.sh</code> (auditoria e adequação idempotente), projetados também para incorporação direta no CLI <code>cccp</code>.</p>
+      <p>Os perfis derivados declaram herança explícita para URLs versionadas via <code>inherits_from.base_url</code>, e projetos apontam para a camada folha em <code>.gost/profile.toml</code>.</p>
     </section>
 
     <footer class="site-footer">
@@ -651,7 +653,7 @@
           Orgulhosamente produzido por uma <a href="https://travesti.2lp.in/pt/" target="_blank" rel="noopener" style="color:var(--accent)">travesti latina</a> 🏳️‍⚧️ :)
         </div>
         <div class="footer-line footer-line-metadata">
-          GOST v2.0.0 • <a href="LICENSE" target="_blank" rel="noopener" style="color:var(--accent)">CC-BY-SA-4.0</a>
+          GOST 3.1.0 • <a href="https://gost.2lp.in/3.1.0/RULES.md" target="_blank" rel="noopener" style="color:var(--accent)">CC-BY-SA-4.0</a>
         </div>
       </div>
     </footer>
