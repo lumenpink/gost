@@ -19,7 +19,7 @@ Este documento consolida as alterações contratuais e os passos operacionais pa
 
 ---
 
-## 2. Mutação de Regras Declarativas (`.rules/rules.toml`)
+## 2. Mutação de Regras Declarativas (`.gost/rules.toml`)
 
 - **Adicionadas (+):**
   - `GOST-XXX`: Descrição da nova regra.
@@ -40,6 +40,6 @@ Passos que exigem intervenção humana antes de executar a auditoria de conformi
 
 ## 4. Ações Automatizáveis via Ferramenta
 
-Mutações passíveis de execução autônoma pelo Maestro local (`cccp migrate`):
-- `cccp profile set <novo-perfil>`: Sincronização do manifesto `.rules/profile.toml`.
-- `cccp profile assemble`: Recompilação do catálogo cascata `.rules/RULES.toml`.
+Mutações passíveis de execução autônoma pelo Maestro local (`cccp upgrade`):
+- `cccp profile set <novo-perfil>`: Sincronização do manifesto `.gost/profile.toml`.
+- `cccp profile assemble`: Recompilação do catálogo em cascata `.gost/rules.toml` e `.gost/GOST.md`.

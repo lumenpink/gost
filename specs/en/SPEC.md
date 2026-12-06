@@ -1,14 +1,14 @@
 ---
 standard: "gost"
 tier: "fundamental"
-version: "3.0.0"
+version: "3.1.0"
 locale: "en-us"
 authority: "Standards Committee"
-published_at: "2026-11-07"
+published_at: "2026-12-06"
 ---
 
 # GOST — Fundamental Standard for Open Repositories
-**Standard Version:** `3.0.0`  
+**Standard Version:** `3.1.0`  
 **Status:** Official / Fundamental Standard  
 **Reference:** ГОСТ (Государственный Стандарт / General Open Source Standard)
 
@@ -57,7 +57,7 @@ The regulatory framework of the ecosystem is structured into four subordinate an
 * Normative evolution forms a strictly linear acyclic succession graph. Issuing a version without explicitly declaring the preceding link (`replaces`) is prohibited, except for the primordial version (`0.1.0` or `1.0.0` with `replaces: null`).
 * The body of `UPGRADE.md` MUST structure the transition delta into four standardized sections:
   1. Breaking Changes;
-  2. Declarative Rule Mutation (`.rules/rules.toml`);
+  2. Declarative Rule Mutation (`.gost/rules.toml`);
   3. Required Manual Actions;
   4. Tool-Automated Actions.
 * The client resolver (Maestro) MUST validate whether the locally installed version is equal to or greater than the target version's `valid_since`. If lower, recursive resolution is immediately aborted with diagnostics requiring manual alignment to the baseline `valid_since`. For compatible repositories, the resolver recursively traverses the `replaces` chain from target to installed version, concatenating deltas in ascending chronological order to synthesize the local migration plan.
@@ -72,7 +72,7 @@ The regulatory framework of the ecosystem is structured into four subordinate an
 * For each technical concern, API route, configuration manifest, or CLI option, there is **exactly one canonical standard** recognized by the ecosystem. Redundant variations on the same tier are prohibited (e.g., rejecting `.yaml` vs `.yml`, `rules.json` vs `rules.toml`, unversioned root files vs versioned subdirectories).
 * **Strict Canonical Exceptions:**
   1. **Tiered Configuration Hierarchy:** When a tool supports multi-scope configuration, discovery follows strict precedence:
-     - **1st Project Local:** Repository root or normative directory (`.rules/`, `.cccprc`).
+     - **1st Project Local:** Repository root or normative directory (`.gost/profile.toml`, `.cccprc`).
      - **2nd User Level (XDG):** User configuration directory at `$XDG_CONFIG_HOME/<app>/` (or `~/.config/<app>/`).
      - **3rd Host System / Built-in Default:** Host-wide configuration (`/etc/<app>/`) or built-in defaults.
      *Discovery is sequential and exclusive: the first tier found concludes resolution without cross-tier state merging.*
@@ -120,8 +120,13 @@ Every GOST repository **MUST** maintain the following minimal baseline in its ro
 
 ```text
 .
-├── GOSTVER                     # Standard version and profile declaration
-├── LICENSE                     # Default legal licensing declaration (Section 2)
+├── .gost/
+│   ├── profile.toml            # SSOT declaration of profile, version and languages (GOST-001)
+│   ├── GOST.md                 # Compiled cascading specification (generated artifact)
+│   ├── rules.toml              # Compiled declarative rules catalog (generated artifact)
+│   ├── metadata.json           # SSOT project metadata manifest
+│   └── delivery.toml           # Declarative continuous delivery manifest
+├── LICENSE                     # Default legal licensing declaration (Section 3)
 ├── LICENSE-MEDIA               # (Optional) CC-BY-SA license for media and assets
 ├── LICENSE-LOGO                # (Optional) CC-BY-ND license for brand and logos
 ├── LICENSE-APACHE              # (Optional) Apache-2.0 license for internal libraries
@@ -329,10 +334,10 @@ When collaborating with AI agents, interactions **MUST** use deterministic opera
 
 ## 14. Implementation Profiles
 
-Infrastructure and provider choices are decoupled into external profile documents (referenced via `GOST_PROFILE_URL` in `GOSTVER`).
+Infrastructure and provider choices are decoupled into external profile documents (referenced via `.gost/profile.toml`).
 
-### 14.1 Cascading Profile Inheritance (`extends`)
+### 14.1 Cascading Profile Inheritance (`inherits_from`)
 Derived profiles support cascading inheritance to reuse organizational defaults while specifying author- or project-level specializations:
-1. **Parent Declaration:** Declared via `extends: <URL>` in profile metadata frontmatter (e.g., `extends: "https://kollontai.2lp.in/profile.md"`).
+1. **Parent Declaration:** Declared via versioned `inherits_from.base_url` in profile metadata frontmatter (e.g., `base_url: "https://kollontai.2lp.in/2.3.0/"`).
 2. **Deep Override Precedence:** All directives from the parent are inherited; any section or field defined in the child has deterministic precedence (*deep override*).
-3. **Leaf Resolution:** Projects declare only the leaf profile URL in `GOSTVER`; tooling recursively resolves parent profiles.
+3. **Leaf Resolution:** Projects declare only the leaf profile base URL and pinned version in `.gost/profile.toml`; tooling recursively resolves parent profiles.

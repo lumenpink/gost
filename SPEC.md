@@ -1,14 +1,14 @@
 ---
 standard: "gost"
 tier: "fundamental"
-version: "3.0.0"
+version: "3.1.0"
 locale: "pt-br"
 authority: "Standards Committee"
-published_at: "2026-11-07"
+published_at: "2026-12-06"
 ---
 
 # GOST — Metanorma Fundamental para Repositórios Abertos
-**Versão da Norma:** `3.0.0`  
+**Versão da Norma:** `3.1.0`  
 **Status:** Oficial / Metanorma Fundamental  
 **Referência:** ГОСТ (Государственный Стандарт / General Open Source Standard)
 
@@ -57,7 +57,7 @@ O ordenamento regulatório do ecossistema estrutura-se em quatro esferas subordi
 * A evolução normativa forma um grafo acíclico estritamente linear de sucessão. É vedada a emissão de versão sem declarar explicitamente o elo anterior (`replaces`), ressalvada a versão primordial (`0.1.0` ou `1.0.0` com `replaces: null`).
 * O corpo do `UPGRADE.md` DEVE estruturar o delta de transição em quatro seções padronizadas:
   1. Quebras de Contrato (*Breaking Changes*);
-  2. Mutação de Regras Declarativas (`.rules/rules.toml`);
+  2. Mutação de Regras Declarativas (`.gost/rules.toml`);
   3. Ações Manuais Necessárias;
   4. Ações Automatizáveis via Ferramenta.
 * O resolvedor de cliente (Maestro) DEVE validar se a versão instalada no projeto é igual ou superior ao `valid_since` da versão alvo. Caso seja inferior, a resolução recursiva é interrompida imediatamente com diagnóstico indicando a necessidade de elevação manual prévia para a baseline `valid_since`. Em projetos compatíveis, o resolvedor percorre a cadeia de `replaces` recursivamente do alvo até a versão instalada, concatenando os deltas em ordem cronológica ascendente para gerar o roteiro consolidado de migração.
@@ -72,7 +72,7 @@ O ordenamento regulatório do ecossistema estrutura-se em quatro esferas subordi
 * Para cada responsabilidade técnica, caminho de API, manifesto de configuração ou opção de CLI, existe **exatamente um único padrão canônico** reconhecido pelo ecossistema. É proibido admitir variações redundantes concorrentes na mesma camada (ex.: proibir `.yaml` vs `.yml`, `rules.json` vs `rules.toml`, arquivos na raiz vs subdiretórios versionados).
 * **Exceções Canônicas Estritas e Delimitadas:**
   1. **Hierarquia Escalar de Configuração:** Quando uma ferramenta suportar configurações em múltiplos escopos, a busca obedece à ordem estrita de precedência:
-     - **1º Local (Projeto):** Raiz ou diretório normativo do repositório (`.rules/`, `.cccprc`).
+     - **1º Local (Projeto):** Raiz ou diretório normativo do repositório (`.gost/profile.toml`, `.cccprc`).
      - **2º Usuário (XDG):** Diretório de configuração do usuário em `$XDG_CONFIG_HOME/<app>/` (ou `~/.config/<app>/`).
      - **3º Sistema / Padrão de Fábrica:** Configuração global do host (`/etc/<app>/`) ou valores padrão embutidos (*built-in*).
      *A busca é sequencial e exclusiva: a primeira camada encontrada encerra a resolução, sendo vedada a mesclagem arbitrária de estados entre camadas distintas.*
@@ -89,27 +89,27 @@ Todo documento normativo DEVE ser redigido em Markdown UTF-8 com Frontmatter YAM
 
 Todo projeto em conformidade com o GOST **DEVE** declarar sua licença de forma explícita na raiz do repositório através de um arquivo `LICENSE`. A especificação técnica detalhada, perfis e matriz normativa encontram-se em [specs/legal/licenses.md](./specs/legal/licenses.md).
 
-### 2.1 Princípio da Menor Permissividade como Padrão Raiz
+### 3.1 Princípio da Menor Permissividade como Padrão Raiz
 * **Regra da Raiz:** O arquivo `LICENSE` na raiz **DEVE** ser a licença padrão e geral de todo o repositório.
 * Em repositórios com múltiplos tipos de artefatos (como monorepos ou aplicações híbridas), o arquivo `LICENSE` **DEVE** conter a licença menos permissiva (mais restritiva) adotada (ex: `GPL-3.0`).
 * Quaisquer licenças mais permissivas (ex: `Apache-2.0` para sub-bibliotecas ou `CC-BY-SA-4.0` para mídias) funcionam como exceções modulares declaradas.
 
-### 2.2 Tipologia por Perfil de Repositório
+### 3.2 Tipologia por Perfil de Repositório
 1. **Aplicações Completas / Monorepos Híbridos:** Adotam `GPL-3.0` (ou `AGPL-3.0` para serviços web) na raiz (`LICENSE`).
 2. **Utilitários, Ferramentas Autônomas e Microapps:** Adotam `Apache-2.0` na raiz (`LICENSE`) diretamente, sem necessidade de arquivos satélites supérfluos.
 3. **Bibliotecas, Protocolos e SDKs:** Adotam `Apache-2.0` na raiz (`LICENSE`) para máxima interoperabilidade.
 4. **Especificações e Normas:** Adotam `CC-BY-SA-4.0` para os textos normativos na raiz (`LICENSE`), com esquemas e templates em `CC0-1.0` e marcas protegidas via satélite.
 
-### 2.3 Arquivos Satélites Padronizados
+### 3.3 Arquivos Satélites Padronizados
 Quando houver artefatos que exijam tratamentos jurídicos específicos, os seguintes arquivos canônicos **DEVEM** ser utilizados:
 * `LICENSE-MEDIA`: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (`CC-BY-SA-4.0`) para mídias, áudios, vídeos, fontes e ilustrações.
 * `LICENSE-LOGO`: Creative Commons Atribuição-SemDerivações 4.0 Internacional (`CC-BY-ND-4.0`) para marcas, insígnias, ícones oficiais e logotipos.
 * `LICENSE-APACHE`: Apache License 2.0 (`Apache-2.0`) para módulos, sub-crates ou bibliotecas desacopladas contidas em monorepos de aplicações.
 
-### 2.4 Mapeamento Obrigatório no `README.md`
+### 3.4 Mapeamento Obrigatório no `README.md`
 A presença de qualquer arquivo satélite (`LICENSE-MEDIA`, `LICENSE-LOGO` ou `LICENSE-APACHE`) **OBRIGA** a inclusão de uma seção explícita de mapeamento de diretórios e arquivos cobertos por cada licença no `README.md`.
 
-### 2.5 Princípio Anti-Boilerplate
+### 3.5 Princípio Anti-Boilerplate
 Cada repositório implementa exclusivamente as licenças condizentes com seu perfil real. É vedado copiar blocos genéricos de licenciamento e arquivos satélites vazios para projetos simples.
 
 ---
@@ -120,10 +120,13 @@ Todo repositório GOST **DEVE** conter em sua raiz a seguinte estrutura mínima 
 
 ```text
 .
-├── GOSTVER                     # Declaração canônica de versão da norma e perfil
 ├── .gost/
-│   └── metadata.json           # Manifesto SSOT de metadados do projeto (Regra GOST-26)
-├── LICENSE                     # Termo legal de licenciamento padrão (Seção 2)
+│   ├── profile.toml            # Declaração SSOT de perfil, versão e linguagens (Regra GOST-001)
+│   ├── GOST.md                 # Especificação compilada em cascata (artefato gerado)
+│   ├── rules.toml              # Catálogo compilado de regras declarativas (artefato gerado)
+│   ├── metadata.json           # Manifesto SSOT de metadados do projeto (Regra GOST-26)
+│   └── delivery.toml           # Manifesto declarativo de entrega contínua
+├── LICENSE                     # Termo legal de licenciamento padrão (Seção 3)
 ├── LICENSE-MEDIA               # (Opcional) Licença CC-BY-SA para mídias e assets
 ├── LICENSE-LOGO                # (Opcional) Licença CC-BY-ND para marcas e logos
 ├── LICENSE-APACHE              # (Opcional) Licença Apache-2.0 para bibliotecas internas
@@ -139,7 +142,7 @@ Todo repositório GOST **DEVE** conter em sua raiz a seguinte estrutura mínima 
 ```
 
 ### 3.1 Proibição de Poluição na Raiz
-É terminantemente proibida a presença de arquivos avulsos de linters (`.prettierrc`, `.prettierrc.json`, `.eslintrc`, `.eslintrc.js`) ou arquivos de orquestração legados (`compose.yml`, `docker-compose.yml`, `docker-compose.yaml`). Arquivos de configuração devem residir em subdiretórios apropriados ou aderir estritamente aos nomes canônicos (`compose.yaml`).
+É terminantemente proibida a presença de arquivos legados (`GOSTVER`, `.rules/`), arquivos avulsos de linters (`.prettierrc`, `.prettierrc.json`, `.eslintrc`, `.eslintrc.js`) ou arquivos de orquestração legados (`compose.yml`, `docker-compose.yml`, `docker-compose.yaml`). Arquivos de configuração devem residir em subdiretórios apropriados (`.gost/`) ou aderir estritamente aos nomes canônicos (`compose.yaml`).
 
 ### 3.2 Manifesto Canônico de Metadados (`.gost/metadata.json` — Regra `GOST-26`)
 O arquivo `.gost/metadata.json` é a autoridade central (SSOT) para identidade, vitrine e catálogos:
@@ -206,7 +209,7 @@ O fluxo de trabalho em repositórios GOST **DEVE** seguir o ciclo rigoroso de **
 * **Branches Persistentes Autorizadas:** Além da `main` (e `pages`), são autorizadas no remote `origin`:
   - Branches de manutenção de versão maior: `v<MAJOR>` ou `release/v<MAJOR>.x`.
   - Branches de épicos multi-ticket: `epic/<slug>`.
-* **Protocolo de Gênese (Ticket #1):** Novos repositórios são inicializados pelo Maestro (`init`), abrindo a Issue #1 (`chore`), gerando a anatomia básica, emitindo o Laudo de Gênese no commit inaugural da `main` e disparando a publicação inicial.
+* **Protocolo de Gênese (Ticket #1):** Novos repositórios são inicializados pela Autoridade de Forja e Abastecimento (`new`/`init`), gerando `.gost/profile.toml`, a anatomia básica e vinculando o ciclo inicial ao Ticket #1 (`chore`).
 
 ### 5.3 As 9 Fases Canônicas do Ciclo DD-TDD
 
@@ -236,21 +239,20 @@ O ecossistema divide as responsabilidades em cinco papéis abstratos cooperantes
 
 O gerenciamento do ciclo de vida, git, tickets e conformidade deve ser operado exclusivamente através das ferramentas normatizadas do ecossistema. É terminantemente proibido o uso de comandos manuais do Git (`git commit`, `git merge`, `git push`, `git pull`, `git tag`) ou ferramentas ad-hoc de terceiros sem respaldo normativo (`tea`, `gh`, `glab`).
 
-### 6.2 Contrato Universal de Subcomandos do Maestro
-Qualquer implementação do Maestro de Governança compatível com a GOST deve expor a seguinte interface determinística:
-* `init`: Inicializa repositório, estrutura e protocolo de gênese.
-* `ticket`: Consulta, abertura, triagem e fechamento de tickets.
-* `divan`: Assistente interativo de triagem e planejamento.
-* `start <id>`: Cria e faz checkout da branch de trabalho padronizada.
-* `status`: Audita a conformidade atual do repositório, branch e hooks.
-* `commit`: Valida e cria commits com inserção determinística de tags de ticket e fase (`ph3` a `ph8`).
-* `mutate`: Executa testes de mutação restritos ao diff local.
-* `hygiene`: Executa os formatadores determinísticos e linters rápidos (Fase 8).
-* `close`: Registra o laudo e gera o commit canônico de encerramento (`closes #<id> - ph9`).
-* `merge`: Realiza o merge validando o laudo e a tag de fechamento.
-* `push`: Executa pré-checagens e realiza o envio para o remote autorizado.
-* `release`: Conduz o processo de tag semântica e auditoria pré-release.
-* `gost sync/check`: Sincroniza e audita a conformidade das regras técnicas.
+### 6.2 Contrato Universal de Subcomandos do Maestro Local e Abastecimento
+Qualquer implementação compatível com a GOST deve expor a seguinte interface determinística segmentada por papel:
+* **Abastecimento e Forja:** `new`/`init` (provisionamento Dia Zero com `.gost/profile.toml`), `ticket` (consulta, abertura, comentário e fechamento), `divan` (triagem assistida) e `catalog` (inventário multi-repositório).
+* **Maestro Local (DD-TDD):**
+  - `start <id>`: Cria e faz checkout da branch de trabalho padronizada.
+  - `status`: Audita a conformidade atual do repositório, branch e hooks.
+  - `commit`: Valida e cria commits com inserção determinística de tags de ticket e fase (`ph3` a `ph8`).
+  - `mutate`: Executa testes de mutação restritos ao diff local.
+  - `hygiene`: Executa os formatadores determinísticos e linters rápidos (Fase 8).
+  - `close`: Registra o laudo e gera o commit canônico de encerramento (`closes #<id> - ph9`).
+  - `merge`: Realiza o merge validando o laudo e a tag de fechamento.
+  - `push`: Executa pré-checagens e realiza o envio para o remote autorizado.
+  - `release`: Conduz o processo de tag semântica e auditoria pré-release.
+  - `gost setup/assemble/check`: Configura `.gost/profile.toml`, compila `.gost/GOST.md` + `.gost/rules.toml` e audita regras técnicas.
 
 ### 6.3 Protocolo de Comandos para Agentes de IA
 Agentes autônomos de IA devem seguir o vocabulário de comandos operacionais determinísticos:
@@ -294,7 +296,7 @@ Todo projeto deve adotar um formatador oficial determinístico verificado com fl
 ## 9. Vitrine Pública, SSOT e Banners
 
 ### 9.1 Topologia de Vitrine e Arquétipos de Aplicação (`APP_TYPE` / `site_type`)
-Todo repositório deve declarar sua natureza estrutural através do metadado `APP_TYPE` (ou `site_type`) no `GOSTVER` ou frontmatter de projeto, categorizado sob quatro arquétipos canônicos:
+Todo repositório deve declarar sua natureza estrutural através do metadado `APP_TYPE` (ou `site_type` em `.gost/metadata.json`), categorizado sob quatro arquétipos canônicos:
 1. **`web` (Webapps Autônomas e Autorais):** O componente principal é uma aplicação gráfica interativa web (*ex.: Navalha, Lírica*). A frontpage é a própria aplicação ou manifesto vivo, com liberdade estética e de design absoluta. Documentação técnica e de apoio é embutida sob rota `/docs` ou diretório `docs/`.
 2. **`hybrid` (Aplicações Híbridas):** O foco principal reside no utilitário binário ou serviço compilado, acompanhado de uma interface web por conveniência (*ex.: Lacraia, Lauda*). A frontpage apresenta o produto e documentação de usuário (`docs/user/`), reservando subdiretório dedicado (`web/` ou subrota `/app/`) para a webapp interativa.
 3. **`binary` (Utilitários Binários Puros):** Ferramentas de linha de comando (CLI) ou daemons sem interface web interativa (*ex.: compiladores, utilitários de sistema e motores de auditoria*). O site institucional é 100% voltado à apresentação, manuais de usuário, documentação técnica e notas de versão, gerado de forma determinística por motor SSG padronizado.
@@ -379,8 +381,8 @@ Aplicações devem respeitar `$XDG_CONFIG_HOME`, `$XDG_DATA_HOME`, `$XDG_STATE_H
 
 ## 14. Perfis de Implementação e Política de Waivers
 
-### 14.1 Herança em Cascata de Perfis
-Perfis especializados (`profile.md`) especializam e complementam a norma central em ordem hierárquica de precedência através da diretiva `extends`.
+### 14.1 Herança em Cascata de Perfis e `.gost/profile.toml`
+Repositórios declaram a URL base, versão imutável e linguagens do perfil folha em `.gost/profile.toml` (`url`, `version`, `languages`, `locales`). Perfis derivados (`{base_url}/{version}/RULES.md`) especializam e complementam a norma central em ordem hierárquica de precedência através do bloco `inherits_from` (ou diretiva `extends`) apontando exclusivamente para URLs versionadas.
 
 ### 14.2 Mecanismo de Waivers Auditados
 Exceções temporárias a regras técnicas devem ser formalizadas com auditoria rastreável:

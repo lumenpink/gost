@@ -8,20 +8,18 @@ O **GOST** (General Open Source Standard) é uma especificação aberta que esta
 
 ## 📑 Navegação e Especificações
 
-* **[Norma Técnica Canônica (`SPEC.md`)](./SPEC.md)**: Especificação normativa completa (v2.0.0).
-* **[Regras Determinísticas (`specs/rules.json`)](./specs/rules.json)**: Catálogo auditável de regras e política de waivers.
-* **[Módulos por Linguagem (`specs/languages/`)](./specs/languages/)**:
-  - [Rust](./specs/languages/rust.md) • [Go](./specs/languages/go.md) • [Python](./specs/languages/python.md) • [PHP](./specs/languages/php.md) • [JavaScript/TypeScript](./specs/languages/javascript.md) • [POSIX Shell](./specs/languages/shell.md) • [R](./specs/languages/r.md)
-* **[Perfis de Implementação (`profiles/`)](./profiles/)**: Especialização de infraestrutura e ferramentas por ecossistema.
-* **[Vitrine Web (`site/`)](./site/)**: Ponto de entrada estático e documentação pública.
+* **[Norma Técnica Canônica (`SPEC.md`)](./SPEC.md)**: Metanorma Fundamental (`3.1.0`) — [Portal](https://gost.2lp.in/3.1.0/RULES.md).
+* **[Regras Determinísticas (`specs/rules.toml`)](./specs/rules.toml)**: Catálogo auditável em Lua ([`3.1.0/RULES.toml`](https://gost.2lp.in/3.1.0/RULES.toml)) e [documentação](./docs/rules/).
+* **[Contrato de Migração (`upgrades/TEMPLATE.md`)](./upgrades/TEMPLATE.md)**: Encadeamento linear `UPGRADE.md` e catálogo `versions.json`.
+* **[Vitrine Web (`site/`)](./site/index.html)**: Portal versionado e artefatos públicos (`3.0.0`, `3.1.0`).
 
 ---
 
 ## 🏛️ Governança e Metadados
 
-1. **O Maestro de Governança:** Ponto único de entrada CLI (`init`, `ticket`, `commit`, `hygiene`, `close`, `merge`, `push`). Comandos manuais de Git são proibidos no fluxo diário.
-2. **Ciclo DD-TDD (9 Fases):** Ticket $\to$ Branch $\to$ Spec $\to$ Red $\to$ Green $\to$ Refactor $\to$ Mutation $\to$ Hygiene $\to$ Close (com Laudo Textual de Resolução). Fast-tracks formais para `docs` e `chore`.
-3. **Manifesto `.gost/metadata.json`:** Autoridade central de metadados para identificação, taxonomia e vitrine pública.
+1. **Papéis Cooperantes:** Abastecimento/forja (`new`, `ticket`, `catalog`), Maestro local (`start`, `commit`, `hygiene`, `close`, `merge`, `push`) e Validador (`check`).
+2. **Ciclo DD-TDD (9 Fases):** Ticket $\to$ Branch $\to$ Spec $\to$ Red $\to$ Green $\to$ Refactor $\to$ Mutation $\to$ Hygiene $\to$ Close.
+3. **Anatomia `.gost/`:** `.gost/profile.toml` (SSOT declarativa), `.gost/GOST.md`, `.gost/rules.toml`, `.gost/metadata.json` e `.gost/delivery.toml`.
 4. **Pureza de Domínio (GOST-27):** Zero I/O no Core de negócio e adaptadores em memória obrigatórios para testes instantâneos.
 
 ---
