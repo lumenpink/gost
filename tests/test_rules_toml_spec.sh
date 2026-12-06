@@ -58,9 +58,12 @@ for expected_id, expected_name in expected_names.items():
     assert "script" in rule, f"Campo script ausente em {expected_id}"
     assert "gost." in rule["script"], f"Script deve invocar namespace gost.* em {expected_id}"
 
-assert ".rules/profile.toml" in rules["GOST-001"]["script"], "GOST-001 deve inspecionar .rules/profile.toml"
+assert ".gost/profile.toml" in rules["GOST-001"]["script"], "GOST-001 deve inspecionar .gost/profile.toml"
+assert ".rules/profile.toml" not in rules["GOST-001"]["script"], "GOST-001 não deve depender de .rules/profile.toml legado"
 assert "GOSTVER" not in rules["GOST-001"]["script"], "GOST-001 não deve conter fallback para GOSTVER (postura fail-fast)"
 assert "has_gostver" not in rules["GOST-001"]["script"], "GOST-001 não deve declarar variável has_gostver"
+for rid, r in rules.items():
+    assert "https://gost.2lp.in/3.1.0/rules/" in r.get("docs_url", ""), f"{rid} deve apontar docs_url para 3.1.0"
 '
 
 check "4. Verificando paridade de chaves no catálogo de tradução pt-br.toml" python3 -c '
@@ -97,18 +100,19 @@ sample_rules = {"GOST-001": {}, "GOST-002": {}, "GOST-003": {}, "GOST-004": {}, 
 assert len(sample_rules) != 5, "Deveria detectar violação do teto de 5 axiomas"
 '
 
-# Teste de mutação: Script que não valida .rules/profile.toml deve falhar
-check "8. [MUTAÇÃO] Testando sensibilidade a script que ignora .rules/profile.toml" python3 -c '
+# Teste de mutação: Script que não valida .gost/profile.toml deve falhar
+check "8. [MUTAÇÃO] Testando sensibilidade a script que ignora .gost/profile.toml" python3 -c '
 mutant_script = "if not gost.file_exists(\"GOSTVER\") then return false end"
-assert ".rules/profile.toml" not in mutant_script, "Deveria detectar ausência de .rules/profile.toml no mutante"
+assert ".gost/profile.toml" not in mutant_script, "Deveria detectar ausência de .gost/profile.toml no mutante"
 '
 
-# Teste de mutação: Script que reintroduz fallback GOSTVER deve falhar
-check "9. [MUTAÇÃO] Testando sensibilidade a reintrodução de fallback GOSTVER" python3 -c '
-mutant_fallback = "local p = gost.file_exists(\".rules/profile.toml\") or gost.file_exists(\"GOSTVER\")"
+# Teste de mutação: Script que reintroduz fallback GOSTVER ou .rules/profile.toml deve falhar
+check "9. [MUTAÇÃO] Testando sensibilidade a reintrodução de fallback GOSTVER/.rules" python3 -c '
+mutant_fallback = "local p = gost.file_exists(\".gost/profile.toml\") or gost.file_exists(\"GOSTVER\")"
 def validate_purity(script):
-    return "GOSTVER" not in script and ".rules/profile.toml" in script
+    return "GOSTVER" not in script and ".rules/profile.toml" not in script and ".gost/profile.toml" in script
 assert not validate_purity(mutant_fallback), "Deveria rejeitar reintrodução de GOSTVER como mutação inválida"
+assert not validate_purity("gost.file_exists(\".rules/profile.toml\")"), "Deveria rejeitar .rules/profile.toml legado"
 '
 
 echo "================================================================="

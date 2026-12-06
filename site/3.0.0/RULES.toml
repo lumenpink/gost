@@ -1,0 +1,110 @@
+# GOST v3.0.0 — Canonical Rules Specification (rules.toml)
+# Universal Declarative Conformance Rules with Embedded Lua Validation Scripts
+# Tier 1: Fundamental Axioms (5 Universal Repository Integrity Rules)
+
+[rules.GOST-001]
+name = "RULES-PROFILE-REQUIRED"
+severity = "error"
+scope = "root"
+docs_url = "https://gost.2lp.in/3.0.0/rules/GOST-001"
+description = "The repository must contain a non-empty .rules/profile.toml file declaring its normative profile"
+script = '''
+local has_profile = gost.file_exists(".rules/profile.toml")
+if not has_profile then
+    return false, "ERR_RULES_PROFILE_MISSING", {}
+end
+local content = gost.read_file(".rules/profile.toml")
+if not content or #content:match("^%s*(.-)%s*$") == 0 then
+    return false, "ERR_RULES_PROFILE_EMPTY", {}
+end
+return true
+'''
+[rules.GOST-001.messages]
+ERR_RULES_PROFILE_MISSING = "Normative profile configuration '.rules/profile.toml' is missing"
+ERR_RULES_PROFILE_EMPTY = "Normative profile configuration '.rules/profile.toml' is empty"
+
+[rules.GOST-002]
+name = "LICENSE-FILE-REQUIRED"
+severity = "error"
+scope = "root"
+docs_url = "https://gost.2lp.in/3.0.0/rules/GOST-002"
+description = "The repository must contain a non-empty LICENSE file in the root directory"
+script = '''
+if not gost.file_exists("LICENSE") then
+    return false, "ERR_LICENSE_MISSING", {}
+end
+local content = gost.read_file("LICENSE")
+if not content or #content:match("^%s*(.-)%s*$") == 0 then
+    return false, "ERR_LICENSE_EMPTY", {}
+end
+return true
+'''
+[rules.GOST-002.messages]
+ERR_LICENSE_MISSING = "Root LICENSE file is missing"
+ERR_LICENSE_EMPTY = "Root LICENSE file is empty"
+
+[rules.GOST-003]
+name = "VERSION-SEMVER-SYNTAX"
+severity = "error"
+scope = "root"
+docs_url = "https://gost.2lp.in/3.0.0/rules/GOST-003"
+description = "The VERSION file must contain a valid SemVer 2.0.0 semantic version string"
+script = '''
+if not gost.file_exists("VERSION") then
+    return false, "ERR_VERSION_MISSING", {}
+end
+local ver = gost.read_file("VERSION"):match("^%s*(.-)%s*$")
+if not ver or #ver == 0 then
+    return false, "ERR_VERSION_EMPTY", {}
+end
+local clean_ver = ver:match("^v?(%d+%.%d+%.%d+.*)$")
+if not clean_ver then
+    return false, "ERR_VERSION_SEMVER_INVALID", { version = ver }
+end
+return true
+'''
+[rules.GOST-003.messages]
+ERR_VERSION_MISSING = "VERSION file is missing"
+ERR_VERSION_EMPTY = "VERSION file is empty"
+ERR_VERSION_SEMVER_INVALID = "Version '{version}' is not a valid SemVer 2.0 string"
+
+[rules.GOST-004]
+name = "README-FILE-REQUIRED"
+severity = "error"
+scope = "root"
+docs_url = "https://gost.2lp.in/3.0.0/rules/GOST-004"
+description = "The repository must contain a non-empty README.md file in the root directory"
+script = '''
+if not gost.file_exists("README.md") then
+    return false, "ERR_README_MISSING", {}
+end
+local content = gost.read_file("README.md")
+if not content or #content:match("^%s*(.-)%s*$") == 0 then
+    return false, "ERR_README_EMPTY", {}
+end
+return true
+'''
+[rules.GOST-004.messages]
+ERR_README_MISSING = "Root README.md file is missing"
+ERR_README_EMPTY = "Root README.md file is empty"
+
+[rules.GOST-005]
+name = "ZERO-BINARIES-IN-GIT"
+severity = "error"
+scope = "git-history"
+docs_url = "https://gost.2lp.in/3.0.0/rules/GOST-005"
+description = "Zero pre-compiled binary files or libraries (.apk, .exe, .so, .bin, .dll, .dylib) committed in git"
+script = '''
+local binary_exts = {".apk", ".exe", ".so", ".bin", ".dll", ".dylib"}
+local files = gost.git_ls_files()
+for _, f in ipairs(files) do
+    for _, ext in ipairs(binary_exts) do
+        if f:sub(-#ext) == ext then
+            return false, "ERR_BINARY_IN_GIT", { file = f }
+        end
+    end
+end
+return true
+'''
+[rules.GOST-005.messages]
+ERR_BINARY_IN_GIT = "Pre-compiled binary file detected in git repository: {file}"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# 🧪 [TESTE] Validação da Metanorma Fundamental GOST v3.0.0 (#32)
+# 🧪 [TESTE] Validação da Metanorma Fundamental GOST v3.1.0 (#32, #48)
 # ==============================================================================
 set -euo pipefail
 
@@ -25,7 +25,7 @@ check() {
 }
 
 echo "================================================================="
-echo "🧪 [TESTE] Auditoria da Metanorma Fundamental GOST v3.0.0 (#32)"
+echo "🧪 [TESTE] Auditoria da Metanorma Fundamental GOST v3.1.0 (#32, #48)"
 echo "================================================================="
 
 check "1. Verificando Frontmatter YAML obrigatório em SPEC.md" python3 -c '
@@ -38,7 +38,7 @@ assert len(parts) >= 3, "Frontmatter YAML malformado"
 frontmatter = parts[1]
 assert "standard: \"gost\"" in frontmatter, "standard deve ser gost"
 assert "tier: \"fundamental\"" in frontmatter, "tier deve ser fundamental"
-assert "version: \"3.0.0\"" in frontmatter, "version deve ser 3.0.0"
+assert "version: \"3.1.0\"" in frontmatter, "version deve ser 3.1.0"
 assert "locale: \"pt-br\"" in frontmatter, "locale deve ser pt-br"
 assert "v3" not in frontmatter and "v3.0.0" not in frontmatter, "Proibido prefixo v na versão"
 '
@@ -100,4 +100,4 @@ if [ "$FAIL" -gt 0 ]; then
     echo "💥 $FAIL TESTE(S) FALHARAM."
     exit 1
 fi
-echo "🎉 Todos os testes da Metanorma Fundamental GOST v3.0.0 passaram!"
+echo "🎉 Todos os testes da Metanorma Fundamental GOST v3.1.0 passaram!"
