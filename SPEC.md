@@ -462,6 +462,10 @@ Esta seção **revoga** a regra antiga de "só registro local" para crates e est
 * **Pacote × binário:** A convenção renomeia **somente o pacote** (o campo `name` do `Cargo.toml`). O **binário mantém o nome original**, declarado explicitamente via `[[bin]]` — nenhum binário é renomeado por causa desta convenção.
 * **Âmbito:** A convenção vale apenas para o nome público no crates.io. No registro da casa e no uso interno, os nomes seguem **sem prefixo**, como sempre foram.
 
+### 10.7 Pacotes Públicos e Imagens de CI
+* **Packages Públicos, Leitura Anônima:** Os packages do registro da casa (crates, pacotes genéricos e demais artefatos de registro) são **públicos**: qualquer consumidor os lê **sem token** — inclusive os checks externos (§10.1) e a cascata de dependências. Fica **aposentada** a peça de desenho "token `read:package` como secret": nenhum texto normativo ou desenho derivado prescreve token para leitura de pacote ou imagem. Público é o acesso de **leitura**; a escrita continua sendo ato credenciado dos serviços de casa (§10.1, §10.6).
+* **Imagens de Contêiner Fora do Registro Local:** Abandona-se a publicação de imagens de contêiner no registro local. As imagens de CI (família `gost-ci`) publicam-se no **GHCR** — decisão de 2026-12-15, com o Docker Hub descartado pelo limite de pulls anônimos. As referências de imagem nos workflows apontam para o GHCR, e os destinos de casa apenas **puxam** a imagem pronta no deploy, sem construir nem hospedar registro local de imagens.
+
 ---
 
 ## 11. Internacionalização (Intl)
