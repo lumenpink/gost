@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Documentation
+- **spec:** publicação dupla de crates (dev na Gambi, estável via tag no crates.io, prerelease só em casa) e descomissionamento do crates.2lp.in na nova §10.6 (closes #63)
 - **spec:** checks fora, publica em casa — ci.yml nos dois caminhos, .github só de checks com guarda de server_url e publicação pelos serviços de casa (§10.1) (closes #62)
 - **spec:** publicação dos repos normativos somente por tag v* (opção A) na nova §10.5 e gatilho do deploy-site virado nos 4 repos (closes #57)
 - **spec:** merge exclusivo da forja como cláusula 10 do §5.1, fronteira com a exceção de commit direto e varredura de resíduos (closes #67)
