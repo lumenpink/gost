@@ -441,3 +441,15 @@ As regras e verificações declaradas em toda a hierarquia normativa (`rules.tom
    - **Alvo:** Artefatos executáveis ou empacotados gerados em `target/debug`, `target/release` ou `dist/`.
    - **Responsabilidade:** Verificação funcional dinâmica (*smoke tests*), prevenção de falhas de segmentação (`SIGSEGV`) ou *panics* imediatos de inicialização, integridade de ligação dinâmica (*dynamic linking* / bibliotecas compartilhadas ausentes) e conformidade das interfaces mínimas (`--help`, `--version` idêntico à versão canônica e subcomandos de ciclo de vida).
 
+---
+
+## 17. Diretriz de Severidades em Camadas
+
+Toda regra declarada em qualquer camada da hierarquia normativa carrega uma severidade, que expressa o **raio de dano** da violação — não a preferência estética de quem a escreveu. Esta diretriz é a classificação canônica; os perfis derivados herdam-na e derivam dela.
+
+1. **Severidade `error` (bloqueante):** Reservada ao **estrutural**: integridade do ciclo DD-TDD e da rastreabilidade, anatomia do repositório e metadados canônicos, segurança e contratos entre camadas e consumidores. A violação de regra `error` é *hard fail* imediato no escopo em que a regra é avaliada (fail-fast, §2.3).
+2. **Severidade `warn` (não bloqueante):** Regras de **forma e estética** — apresentação documental, convenções de estilo e higiene não estrutural. A violação gera aviso registrado e **não bloqueia** commit, ciclo nem publicação.
+3. **Critérios de Classificação:** Uma regra classifica-se como `error` quando a sua violação: (a) quebra o ciclo DD-TDD ou a rastreabilidade de tickets e fases; (b) viola a anatomia mínima ou os metadados canônicos; (c) expõe risco de segurança; ou (d) rompe contrato com outra camada ou consumidor. Não atendendo a nenhum desses critérios, a regra é `warn`.
+4. **Rito de Promoção de `warn` a Bloqueio:** Regras `warn` são promovidas a bloqueio **exclusivamente em auditoria periódica**, executada nos escopos `git-history` e `post-build` (§16) — nunca como portão de todo commit. Na auditoria periódica, o acúmulo de violações `warn` é tratado como não conformidade a sanear antes do fechamento do período auditado.
+5. **Herança pelas Camadas Derivadas:** As camadas estratégica, tática e operacional declaram os seus catálogos de regras sob esta diretriz e classificam as regras próprias pelos mesmos critérios. Nenhuma camada derivada pode **rebaixar** a severidade de regra herdada de camada superior.
+
