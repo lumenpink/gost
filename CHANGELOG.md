@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Documentation
+- **spec:** merge exclusivo da forja como cláusula 10 do §5.1, fronteira com a exceção de commit direto e varredura de resíduos (closes #67)
 - **spec:** §14.2 reescrito — waiver só vale com referência ao ticket e motivo; sem referência é inexistente; agente de IA proibido de criar/editar waiver (closes #60)
 - **spec:** cláusula 9 do §5.1 e §5.2 detalhados (anatomia e ciclo de vida de macros, branches permanentes, secundários) (closes #56)
 - **spec:** arquétipos por porte Yoju/Honju/Daikaju com teste mecânico de enquadramento e tabela de exigências na nova §2.6 (closes #54)
