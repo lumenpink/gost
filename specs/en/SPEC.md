@@ -253,6 +253,16 @@ When collaborating with AI agents, interactions **MUST** use deterministic opera
 * **`FIX` (Fix & Clean):** Targeted cleanup of linter warnings, mutants, and formatting without altering domain logic.
 * **`RELEASE` (Release & Tag):** Changelog consolidation, SemVer bump via `cccp release`, and tag publication.
 
+### 5.7 Formal Taxonomy of Tickets
+
+The tickets that govern the DD-TDD cycle are formally classified into the categories below. This section is the canonical definition of ticket types; any other section of this standard that uses the terms defined here refers to this taxonomy.
+
+1. **Atomic Ticket:** The normal unit of work. An atomic ticket covers exactly one indivisible requirement and goes through a single complete DD-TDD cycle (Phases 1 to 9), in accordance with Clause 8 of §5.1. It is the only ticket type that receives work branches and phase commits.
+2. **Aggregator Ticket:** A planning ticket that brings together **3 (three) or more mutually dependent tickets**. The trigger is mechanical and mandatory: once 3 or more dependent tickets exist, an aggregator ticket **MUST** be opened — it is not a recommendation. The aggregator ticket keeps a **living list** of its member tickets, with the current state of each, and follows the macro ticket regime of Clause 9 of §5.1: it receives no direct branches or commits, and it is closed exclusively through the tracker, after all members are concluded.
+3. **Secondary Ticket (Subticket):** A ticket that is a child of an aggregator ticket or of an epic. A secondary ticket **never exists on its own**: opening it requires an explicit reference to the parent ticket, and its scope is a delimited fraction of the parent's scope. As a delivery ticket, the secondary ticket is itself atomic and goes through the complete DD-TDD cycle.
+4. **Epic:** A large-scale undertaking that, in addition to grouping tickets, has **its own CI pipeline** and **its own deployment strategy**. An epic is not a larger aggregator ticket: what distinguishes it is the independent delivery infrastructure. Epics may operate with a persistent integration branch `epic/<slug>` (§5.2) and are decomposed into atomic or secondary tickets, never into direct commits.
+5. **Permanent Branch:** A form of governance for a living version: a major version remains under active, separate development on a persistent branch (`v<MAJOR>` or `release/v<MAJOR>.x`, §5.2), while `main` advances on the following version. Maintenance tickets for that version reference the permanent branch and follow the normal cycle, with integration restricted to the version's branch.
+
 ---
 
 ## 6. Testing Strategy and Quality
