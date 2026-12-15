@@ -416,6 +416,23 @@ Derived profiles support cascading inheritance to reuse organizational defaults 
 2. **Deep Override Precedence:** All directives from the parent are inherited; any section or field defined in the child has deterministic precedence (*deep override*).
 3. **Leaf Resolution:** Projects declare only the leaf profile base URL and pinned version in `.gost/profile.toml`; tooling recursively resolves parent profiles.
 
+### 14.2 Audited Waiver Mechanism
+A waiver is this standard's **individual** exception mechanism: it waives a rule for a concrete case, by a decision recorded in a ticket. It is a deliberate cognitive brake — its function is to make the waiver a conscious, auditable decision, never a silent shortcut. It is not to be confused with the **general** exceptions written into the standard itself (e.g., §5.1, Clause 5's exception in this edition), which apply to all qualifying cases without a specific ticket.
+* **Forms of Record:** A `custom_rules.json` file, declaring `rule_id`, `reason` ($\ge 20$ characters), and the ID of the ticket that approved the waiver; or an inline directive `gost-ignore: <RULE_ID> (ticket #<id> - <reason>)`.
+* **Validity Condition:** A waiver is valid only if it carries the **reference to the ticket that approved the waiver**, together with the **reason**. Reference and reason are constitutive of the waiver, not an accessory formality.
+* **A Waiver Without a Reference Is Nonexistent:** A waiver lacking the ticket reference (or the reason) **produces no effect whatsoever**: it is treated as nonexistent, and the original rule applies in full to the case.
+* **AI Agent Prohibition Clause:** An AI agent is **strictly forbidden from creating or editing a waiver**, in any form of record. The waiver is a deliberate human act; an agent may point out the need for one, never formalize it.
+
+**Example of a valid waiver:**
+```text
+gost-ignore: GOST-24 (ticket #123 - fixture binary generated at build time and removed before release)
+```
+**Example of an invalid (nonexistent) waiver:**
+```text
+gost-ignore: GOST-24
+```
+Without a ticket reference and a reason, the directive above produces no effect: rule `GOST-24` applies in full.
+
 ---
 
 ## 15. Layered Severity Guideline

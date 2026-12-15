@@ -474,10 +474,21 @@ Aplicações devem respeitar `$XDG_CONFIG_HOME`, `$XDG_DATA_HOME`, `$XDG_STATE_H
 Repositórios declaram a URL base, versão imutável e linguagens do perfil folha em `.gost/profile.toml` (`url`, `version`, `languages`, `locales`). Perfis derivados (`{base_url}/{version}/RULES.md`) especializam e complementam a norma central em ordem hierárquica de precedência através do bloco `inherits_from` (ou diretiva `extends`) apontando exclusivamente para URLs versionadas.
 
 ### 14.2 Mecanismo de Waivers Auditados
-Exceções temporárias a regras técnicas devem ser formalizadas com auditoria rastreável:
-* **Arquivo `custom_rules.json`:** Declara regras ignoradas exigindo `rule_id`, `reason` ($\ge 20$ caracteres) e ID do ticket associado.
-* **Diretiva Inline:** `gost-ignore: <RULE_ID> (ticket #<id> - <motivo>)`.
-* Agentes autônomos de IA são terminantemente proibidos de criar ou editar diretivas de waiver.
+O waiver é o mecanismo de exceção **individual** desta norma: dispensa uma regra para um caso concreto, mediante decisão registrada em ticket. É um freio cognitivo deliberado — a sua função é tornar a dispensa uma decisão consciente e auditável, jamais um atalho silencioso. Não se confunde com as exceções **gerais** escritas na própria norma (ex.: §5.1, Cláusula 7), que valem para todos os casos enquadrados sem ticket específico.
+* **Formas de Registro:** Arquivo `custom_rules.json`, declarando `rule_id`, `reason` ($\ge 20$ caracteres) e o ID do ticket que aprovou a dispensa; ou diretiva inline `gost-ignore: <RULE_ID> (ticket #<id> - <motivo>)`.
+* **Condição de Validade:** Waiver só é válido se trouxer a **referência ao ticket que aprovou a dispensa**, acompanhada do **motivo**. Referência e motivo são constitutivos do waiver, não formalidade acessória.
+* **Waiver sem Referência é Inexistente:** Waiver desprovido da referência ao ticket (ou do motivo) **não produz efeito algum**: é tratado como inexistente, e a regra original aplica-se integralmente ao caso.
+* **Cláusula de Proibição de Agente de IA:** Agente de IA é **terminantemente proibido de criar ou editar waiver**, em qualquer das formas de registro. A dispensa é ato humano deliberado; ao agente é permitido apontar a necessidade de uma dispensa, jamais formalizá-la.
+
+**Exemplo de waiver válido:**
+```text
+gost-ignore: GOST-24 (ticket #123 - binário de fixture gerado em build-time e removido antes do release)
+```
+**Exemplo de waiver inválido (inexistente):**
+```text
+gost-ignore: GOST-24
+```
+Sem referência a ticket e sem motivo, a diretiva acima não produz efeito: a regra `GOST-24` aplica-se integralmente.
 
 ---
 
