@@ -222,9 +222,11 @@ O fluxo de trabalho em repositórios GOST **DEVE** seguir o ciclo rigoroso de **
 | **4** | **Red: Failing Test** | 🔴 **OBRIGATÓRIO** *(exceto fast-track)* | `test: add failing test for <requisito> (ref #<id> - ph4)` |
 | **5** | **Green: Implement** | ✅ **OBRIGATÓRIO** | `feat: implement <funcionalidade> (ref #<id> - ph5)` ou `fix: resolve <bug> (ref #<id> - ph5)` |
 | **6** | **Refactor to Excellence** | 🟡 **CONDICIONAL** | `refactor: optimize and polish <escopo> (ref #<id> - ph6)` |
-| **7** | **Mutation Test & Fortify** | 🟡 **CONDICIONAL** *(ordem estrita)* | `test: eliminate surviving mutants in <escopo> (ref #<id> - ph7)` *(testes primeiro)*;<br>`refactor: eliminate dead code in <escopo> (ref #<id> - ph7)` *(código depois)* |
+| **7** | **Mutation Test & Fortify** | 🔴 **OBRIGATÓRIO** para `fix` e código de domínio; 🟡 **CONDICIONAL** nos demais casos *(ordem estrita)* | `test: eliminate surviving mutants in <escopo> (ref #<id> - ph7)` *(testes primeiro)*;<br>`refactor: eliminate dead code in <escopo> (ref #<id> - ph7)` *(código depois)* |
 | **8** | **Fast Local Hygiene** | ✅ **OBRIGATÓRIO** | `fix: lint and formatting hygiene (ref #<id> - ph8)` *(se houver ajustes)* |
 | **9** | **Finish Docs & Close** | ✅ **OBRIGATÓRIO** | `<tipo>: finalize <escopo> (closes #<id> - ph9)` *(com Laudo no corpo)* |
+
+**Portão Mecânico da Fase 4 — Prova de Vermelho:** O teste novo da Fase 4 **DEVE** ser executado contra o código anterior à mudança e **DEVE** falhar (vermelho comprovado e registrado). Sem a prova de vermelho, o ciclo **não avança** para a Fase 5. A prova é executada localmente pelo Maestro no commit da Fase 4 e repetida na esteira de CI. Teste sem asserção não produz vermelho válido: não conta para a prova de vermelho nem para a cobertura (§7.2).
 
 ### 5.4 Taxonomia Formal de Tickets
 
@@ -288,6 +290,7 @@ Agentes autônomos de IA devem seguir o vocabulário de comandos operacionais de
 ### 7.2 Delegação de Cobertura para a Esteira
 * **Piso Mínimo Inviolável:** A cobertura global de testes automatizados **DEVE** ser de no mínimo **`90%`**, com meta de **`100%`** no domínio.
 * **Aferição na Esteira Remota:** A verificação estrita de cobertura com quebra de build é critério bloqueante delegado categoricamente à esteira remota hermética (`ci.yml`), liberando o fluxo de desenvolvimento local de overhead excessivo.
+* **Testes sem Asserção:** Teste desprovido de asserção verificável **não conta** para a cobertura nem para a prova de vermelho da Fase 4 (§5.3).
 
 ### 7.3 Mutação Restrita ao Diff
 Na Fase 7 local, as ferramentas de teste de mutação devem operar restritas ao diff de alterações (`--in-diff` ou `--git-diff-lines`), deixando baterias globais de mutação para esteiras de auditoria periódica.

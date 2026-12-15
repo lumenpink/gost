@@ -209,14 +209,14 @@ The workflow in GOST repositories **MUST** follow a strict **Documentation-Drive
 | **4** | **Red: Failing Test** | ✅ **MANDATORY** | `test: add failing test for <requirement> (ref #<id>)` *(verified failure).* |
 | **5** | **Green: Implement** | ✅ **MANDATORY** | `feat: implement <feature> (ref #<id>)` or `fix: resolve <bug> (ref #<id>)`. |
 | **6** | **Refactor to Excellence** | 🟡 **CONDITIONAL / MANDATORY** | `refactor: polish and optimize <scope> (ref #<id>)` *(if refactored).* |
-| **7** | **Mutation Test & Fortify** | 🟡 **CONDITIONAL / ATOMIC DUAL** | `test: eliminate surviving mutants in <scope> (ref #<id>)` *(tests first)*;<br>`refactor: eliminate dead code and redundant logic in <scope> (ref #<id>)` *(code second)*. |
+| **7** | **Mutation Test & Fortify** | 🔴 **MANDATORY** for `fix` and domain code; 🟡 **CONDITIONAL** otherwise / ATOMIC DUAL | `test: eliminate surviving mutants in <scope> (ref #<id>)` *(tests first)*;<br>`refactor: eliminate dead code and redundant logic in <scope> (ref #<id>)` *(code second)*. |
 | **8** | **Quality Gate & Local Audit** | ⚠️ **CONDITIONAL / RARE** | `fix: lint and formatting hygiene (ref #<id>)` *(if adjustments required).* |
 | **9** | **Finish Docs & Close** | ✅ **MANDATORY** | `docs: finalize changelog and docs (closes #<id>)` *(or final commit with closes).* |
 
 1. **Phase 1: Ticket / Issue (Planning & Scope):** Open formal issue specifying context, expected behavior, and acceptance criteria. No code changes.
 2. **Phase 2: New Branch (Strict Isolation):** Create dedicated branch `<type>/<id>-<slug>` from base branch.
 3. **Phase 3: Doc / Spec Contract (Design Prior to Code):** Write specs, API contracts, schemas, and markdown docs on branch. **Zero production code edits allowed.** Commit: `docs: specify <behavior> (ref #<id>)`.
-4. **Phase 4: Red - Failing Test (Proof of Defect/Requirement):** Write automated unit/functional test exercising contract. Test **MUST fail**. Commit: `test: add failing test for <requirement> (ref #<id>)`.
+4. **Phase 4: Red - Failing Test (Proof of Defect/Requirement):** Write automated unit/functional test exercising contract. Test **MUST fail**. Commit: `test: add failing test for <requirement> (ref #<id>)`. **Mechanical Gate — Proof of Red:** the new test **MUST** be executed against the code prior to the change and **MUST** fail (proven, recorded red). Without the proof of red, the cycle **does not advance** to Phase 5. The proof is executed locally by the Maestro at the Phase 4 commit and repeated in the CI pipeline. A test without assertions produces no valid red: it counts neither toward the proof of red nor toward coverage.
 5. **Phase 5: Green - Implement / Fix (Minimal Solution):** Implement minimal production code required to make tests pass. Commit: `feat: implement <feature> (ref #<id>)` or `fix: resolve <bug> (ref #<id>)`.
 6. **Phase 6: Refactor to Excellence (Code Hygiene):** Polish production code and tests for readability, idiomatic style, and zero warnings. Tests remain 100% green. Commit: `refactor: polish and optimize <scope> (ref #<id>)`.
 7. **Phase 7: Mutation Test & Fortify (Dual Atomic Commits and Order):** Run mutation testing.
@@ -270,8 +270,9 @@ The tickets that govern the DD-TDD cycle are formally classified into the catego
 
 1. **Mandatory Test Taxonomy:** Unit Tests (in-memory, instant), Functional Tests, Integration Tests, End-to-End Tests (headless via Playwright).
 2. **Coverage Floor:** Minimum **90%** global coverage; CI blocks regressions. Target **100%** on core domain.
-3. **Mutation Testing:** Verification of assertion quality via synthetic fault injection.
-4. **Hermeticity:** Complete network isolation for unit/integration suites; zero dependencies on external services.
+3. **Assertionless Tests:** A test without a verifiable assertion counts neither toward coverage nor toward the Phase 4 proof of red.
+4. **Mutation Testing:** Verification of assertion quality via synthetic fault injection.
+5. **Hermeticity:** Complete network isolation for unit/integration suites; zero dependencies on external services.
 
 ---
 
