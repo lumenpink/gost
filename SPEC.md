@@ -454,7 +454,7 @@ Esta seção **revoga** a regra antiga de "só registro local" para crates e est
 * **Critério Interno × Público:** Vai ao crates.io a crate **pública por desenho**: biblioteca ou ferramenta destinada a consumidores fora da fábrica, sem dependência de infraestrutura interna. Ficam **só no registro da casa**: crates internas de suporte ao ecossistema, forks de projetos de terceiros e crates que embutam endereços ou credenciais de infraestrutura interna.
 * **Guardas do Release:** O rito de release **recusa** publicar aplicação Rust com dependência em versão `dev` — estabiliza-se a dependência antes, na ordem topológica da cascata. A reescrita de manifesto para o crates.io (remoção do `registry = "gambi"` das dependências internas) ocorre **somente na cópia do artefato de release**, nunca na `main`.
 * **Cascata sem Verificação Local:** Ao propagar um bump de dependência, a cascata **não** executa verificação local (`cargo check`): o portão é a CI do PR do bump no espelho, e o merge — ato exclusivo da forja (§5.1, Cláusula 10) — só ocorre com o verde lido no run. Em vermelho, o PR do bump fica aberto e visível na forja, sem laço de repetição.
-* **Descomissionamento do `crates.2lp.in`:** O registro soberano antigo é desligado ao fim da migração, em **ordem obrigatória**: primeiro migram-se todos os consumidores para a nova fonte (registro da casa), e só depois o registro antigo é desligado. Desligar antes de migrar é violação desta norma.
+* **Descomissionamento do `crates.2lp.in`:** O registro antigo é desligado ao fim da migração, em **ordem obrigatória**: primeiro migram-se todos os consumidores para a nova fonte (registro da casa), e só depois o registro antigo é desligado. Desligar antes de migrar é violação desta norma.
 
 ---
 
