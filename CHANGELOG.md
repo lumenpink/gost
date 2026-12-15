@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Documentation
+- **spec:** Dia Zero normativo — critérios de repo próprio, ordem em 3 passos, execução pelo gossnab new com verificação do ticket de inauguração e conteúdo mínimo do ticket #1 (nova §5.5) (closes #59)
 - **spec:** camada de artefatos compilados (Actions compila, release no GitHub, Kombinat redistribui) na nova §10.8 (closes #66)
 - **spec:** pacotes públicos com leitura anônima e imagens gost-ci no GHCR na nova §10.7 (closes #65)
 - **spec:** convenção de nomes públicos no crates.io (prefixo gost-, pacote × binário) na nova §10.6.1 (closes #64)
