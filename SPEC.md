@@ -244,7 +244,7 @@ O fluxo de trabalho em repositórios GOST **DEVE** seguir o ciclo rigoroso de **
    - `[Resumo]:` Síntese objetiva do escopo tratado.
    - `[Solução]:` Descrição das modificações arquiteturais e técnicas efetuadas.
    - `[Validação]:` Relação dos testes determinísticos e gates executados para comprovação.  
-   *No momento do merge, o Maestro extrai automaticamente esse laudo e o registra como comentário de fechamento no issue tracker.*
+   *No momento do merge — ato exclusivo da forja (Cláusula 10) —, esse laudo é extraído do commit de fechamento e registrado como comentário de fechamento no issue tracker.*
 6. **Fast-Tracks Declarados:**
    - `docs`: Isenção formal das Fases 4 a 7 (exige estritamente as Fases 1, 2, 3, 8 e 9).
    - `chore`: Isenção formal das Fases 4 e 7 para manutenções de infraestrutura (exige estritamente as Fases 1, 2, 3, 5, 8 e 9).
@@ -259,6 +259,8 @@ O fluxo de trabalho em repositórios GOST **DEVE** seguir o ciclo rigoroso de **
    - **Subticket Novo no Meio do Caminho:** Necessidade descoberta durante a execução **não entra ad-hoc**: volta à decomposição — é criada como ticket secundário, entra na lista viva do macro e só então é trabalhada, no seu próprio ciclo.
    - **Épicos — CI e Deploy Próprios:** O épico passa na CI como qualquer entrega e possui estratégia de deploy própria, em canal separado do estável (**canal alpha**): a branch `epic/<slug>` (§5.2) publica exclusivamente no canal alpha e nunca promove artefato ao canal estável. A promoção ao estável ocorre somente no fechamento do épico, pela integração da branch à `main`.
    - **Tickets Secundários (Subtickets):** O corpo do ticket secundário **DEVE** declarar o pai na forma `Pai: #<id>` e manter referência cruzada com a lista viva do macro. O secundário conserva atomicidade integral (Cláusula 8 e §5.4) e percorre o ciclo DD-TDD completo; o seu laudo de fechamento (ph9) **alimenta** o laudo consolidado do macro, que o referencia no encerramento.
+10. **Merge Exclusivo da Forja:** A integração de branch à `main` (merge) é **ato exclusivo da forja**, executado pelo botão ou pela API da forja. Nenhuma ferramenta de ciclo integra branch por push local: o subcomando de merge do Maestro é **recusado**, com mensagem apontando para a forja — merge local por push deixa o estado da forja incoerente (PR consta aberto/não mergeado com o conteúdo já na `main`), ao passo que o merge pela forja mantém estado, portões de CI obrigatória e webhooks coerentes num lugar só. O Maestro mantém, sem mudança: abertura de branch, commits de fase, push de branch de trabalho, fechamento ph9 com o laudo no commit da branch, e release/tag.
+    - **Fronteira com a Cláusula 7:** Os commits autorizados diretamente na `main` pela exceção delimitada (`chore`/`ci`/`build`, sem código, sem ticket) são **commits, não merges** — a exceção permanece intacta e não é afetada por esta cláusula.
 
 **Exemplo mínimo de épico bem formado (informativo):**
 
@@ -337,7 +339,7 @@ Qualquer implementação compatível com a GOST deve expor a seguinte interface 
   - `mutate`: Executa testes de mutação restritos ao diff local.
   - `hygiene`: Executa os formatadores determinísticos e linters rápidos (Fase 8).
   - `close`: Registra o laudo e gera o commit canônico de encerramento (`closes #<id> - ph9`).
-  - `merge`: Realiza o merge validando o laudo e a tag de fechamento.
+  - `merge`: **Aposentado.** O Maestro não integra branches (Cláusula 10 do §5.1): o subcomando é recusado, com mensagem apontando para a forja, onde o merge valida o laudo e a tag de fechamento.
   - `push`: Executa pré-checagens e realiza o envio para o remote autorizado.
   - `release`: Conduz o processo de tag semântica e auditoria pré-release.
   - `gost setup/assemble/check`: Configura `.gost/profile.toml`, compila `.gost/GOST.md` + `.gost/rules.toml` e audita regras técnicas.

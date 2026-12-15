@@ -33,7 +33,7 @@ O profile reserva o namespace `refs/heads/inbox/*` exclusivamente para o control
 2. **Isolamento de CI:** O Gosplan CI trata branches com prefixo `inbox/*` como zona não-confiável:
    * Execução estrita a compilação, linting e testes determinísticos offline;
    * Bloqueio total a segredos de produção, chaves de assinatura e publicação na Banca.
-3. **Fusão e Fechamento Soberano:** Quando um Pull Request em `inbox/*` é integrado na branch `main` via `cccp merge`, o espelhamento empurra o commit para fora, e o daemon comanda o encerramento do PR original na forja externa.
+3. **Fusão e Fechamento Soberano:** Quando um Pull Request em `inbox/*` é integrado na branch `main` pela forja (botão/API — merge é ato exclusivo da forja, §5.1, Cláusula 10 da SPEC), o espelhamento empurra o commit para fora, e o daemon comanda o encerramento do PR original na forja externa.
 
 ---
 
