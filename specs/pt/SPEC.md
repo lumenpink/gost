@@ -432,6 +432,13 @@ O pipeline de automação reside estritamente em `.forgejo/workflows/ci.yml`. É
 * **Política Mandatória de Retenção e Ciclo de Vida:** Todo catálogo ou esteira de distribuição **DEVE** adotar política formal de retenção e rotação de artefatos por canal de entrega (`stable`, `dev`, etc.), purgando compilações antigas excedentes para impedir a proliferação desgovernada de ativos e garantir previsibilidade de armazenamento. As cotas numéricas e particularidades operacionais são fixadas nos perfis operacionais.
 * **Tolerância Zero a Links Quebrados:** Se qualquer artefato declarado (novo ou histórico ativo) falhar na verificação de rede ou apresentar divergência de checksum, a publicação do catálogo **DEVE** ser abortada preventivamente e um chamado/issue automático **DEVE** ser emitido para o repositório produtor.
 
+### 10.5 Publicação dos Repos Normativos Somente por Tag
+* **Âmbito Restrito:** Esta regra vale **exclusivamente** para os 4 repositórios normativos (`gost`, `gosplan`, `gost-profile-kollontai` e `gost-profile-lilya`). Os demais repositórios seguem com os canais `dev` + `stable` definidos nos perfis, sem este portão.
+* **Portão de Publicação:** Nos repositórios normativos, a publicação (o job `deploy-site` da esteira) dispara **somente em tag `v*`**: o gatilho de `push` inclui `tags: ['v*']` e o job de publicação exige `startsWith(github.ref, 'refs/tags/v')`. Push comum na `main` **não publica nada** nesses repositórios.
+* **Motivo:** O consumidor lê a norma do site publicado e versionado (`versions.json` + `{versão}/RULES.*`), nunca da `main`. Sem o portão, editar o snapshot `site/<versão-vigente>/` e mergear mudaria o texto daquela versão em produção sem que nenhuma versão nova existisse — norma alterada sem versão é indistinguível de norma vigente.
+* **Rito de Release:** A publicação normativa ocorre pelo rito de release do Maestro (auditoria pré-tag, CHANGELOG consolidado, `VERSION` limpo): a versão do pacote sai do arquivo `VERSION`, e tag e `VERSION` **DEVEM** coincidir. Publicar a partir de `VERSION` em `-dev` cai no canal `nightly` e não constitui publicação normativa.
+* **Curadoria do Snapshot:** O snapshot `site/<versão>/` é curado a partir das fontes permanentes da norma; edição de fonte sem atualização do snapshot não chega ao consumidor. A curadoria é passo do rito de release, fora do gatilho automático.
+
 ---
 
 ## 11. Internacionalização (Intl)

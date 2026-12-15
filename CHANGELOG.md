@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Documentation
+- **spec:** publicação dos repos normativos somente por tag v* (opção A) na nova §10.5 e gatilho do deploy-site virado nos 4 repos (closes #57)
 - **spec:** merge exclusivo da forja como cláusula 10 do §5.1, fronteira com a exceção de commit direto e varredura de resíduos (closes #67)
 - **spec:** §14.2 reescrito — waiver só vale com referência ao ticket e motivo; sem referência é inexistente; agente de IA proibido de criar/editar waiver (closes #60)
 - **spec:** cláusula 9 do §5.1 e §5.2 detalhados (anatomia e ciclo de vida de macros, branches permanentes, secundários) (closes #56)
