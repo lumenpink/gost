@@ -456,6 +456,12 @@ Esta seção **revoga** a regra antiga de "só registro local" para crates e est
 * **Cascata sem Verificação Local:** Ao propagar um bump de dependência, a cascata **não** executa verificação local (`cargo check`): o portão é a CI do PR do bump no espelho, e o merge — ato exclusivo da forja (§5.1, Cláusula 10) — só ocorre com o verde lido no run. Em vermelho, o PR do bump fica aberto e visível na forja, sem laço de repetição.
 * **Descomissionamento do `crates.2lp.in`:** O registro antigo é desligado ao fim da migração, em **ordem obrigatória**: primeiro migram-se todos os consumidores para a nova fonte (registro da casa), e só depois o registro antigo é desligado. Desligar antes de migrar é violação desta norma.
 
+#### 10.6.1 Convenção de Nomes Públicos no crates.io
+* **Prefixo `gost-` para a toolchain normativa:** As ferramentas do ecossistema GOST publicam no crates.io com o prefixo `gost-` no nome público do pacote: `gost-cccp`, `gost-gossnab`, `gost-lunokhod`, `gost-kombinat` (nomes verificados livres no crates.io em 2026-12-15). O prefixo não é enfeite: é disponibilidade (o nome puro `cccp` pertence a terceiro desde 2018) e identidade do ecossistema.
+* **Produtos fora da toolchain:** Aplicações e produtos que não são toolchain normativa usam o nome próprio do produto; quando o nome puro estiver ocupado ou for ambíguo, usa-se sufixo descritivo — caso canônico: o CLI do Fuxico publica como `fuxico-cli` (`fux` é de terceiro).
+* **Pacote × binário:** A convenção renomeia **somente o pacote** (o campo `name` do `Cargo.toml`). O **binário mantém o nome original**, declarado explicitamente via `[[bin]]` — nenhum binário é renomeado por causa desta convenção.
+* **Âmbito:** A convenção vale apenas para o nome público no crates.io. No registro da casa e no uso interno, os nomes seguem **sem prefixo**, como sempre foram.
+
 ---
 
 ## 11. Internacionalização (Intl)
