@@ -83,6 +83,59 @@ The regulatory framework of the ecosystem is structured into four subordinate an
 All normative documents MUST be authored in UTF-8 Markdown with mandatory YAML frontmatter in English declaring:
 `standard`, `tier`, `version`, `locale`, `authority`, `published_at`, and the `inherits_from` block with canonical `base_url` pointing to the public portal (`https://<standard>.2lp.in/<version>/`).
 
+### 2.6 Size Archetypes: Yoju, Honju, and Daikaju
+
+Every repository falls under a **size archetype**, which calibrates the requirements of this standard to the project's reality. Classification is by **expected lifetime and blast radius** — never by code size or line count. The archetype is declared at the repository's inauguration (Day Zero rite) and changes only through reclassification (§2.6.3). The size archetype is an axis independent of the application archetype (`APP_TYPE`, §9.1).
+
+#### 2.6.1 Mechanical Classification Test
+
+Classification is mechanical and resolves in this strict order: **Daikaju first, then Yoju; whatever fits neither is Honju**.
+
+**Daikaju triggers** — a single yes suffices:
+
+| # | Question | Yes ⇒ |
+| :---: | :--- | :--- |
+| 1 | Does the project run as a continuous service (daemon, API, or always-on process)? | **Daikaju** |
+| 2 | Does the project handle, store, or process other people's data? | **Daikaju** |
+| 3 | Does another repository or system consume this project's output via API or contract? | **Daikaju** |
+| 4 | Does the project expose a public surface accessible to third parties? | **Daikaju** |
+| 5 | Does the project keep state shared between users or processes? | **Daikaju** |
+| 6 | Does the project hold third parties' secrets in custody? | **Daikaju** |
+
+**Yoju conditions** — **all** are required:
+
+| # | Question | Required |
+| :---: | :--- | :--- |
+| 1 | Is the purpose single and delimited? | Yes |
+| 2 | Is execution on demand or in short batches (not a continuous service)? | Yes |
+| 3 | Is the data only the author's own or public non-personal data? | Yes |
+| 4 | Is there no external consumer of the output? | Yes |
+| 5 | Is there no public surface? | Yes |
+| 6 | Would a failure produce no effect whatsoever on third parties? | Yes |
+
+#### 2.6.2 Requirements by Archetype
+
+| Requirement | **Yoju** (small) | **Honju** (medium) | **Daikaju** (large) |
+| :--- | :--- | :--- | :--- |
+| DD-TDD cycle (9 phases, ticket, branch, report) | Full — **never relaxed** | Full | Full |
+| Root anatomy | Reduced to the applicable minimum | Full (§3) | Full |
+| Pure domain (GOST-27) | Recommended, not required | Required | Required |
+| Ports and in-memory fakes | Not required | Required | Required |
+| Minimum coverage | Reduced (floor declared in the profile) | 90% (target 100% on domain) | 90% (target 100% on domain) |
+| Formal API contract (OpenAPI 3.1 type-first) | — | When an API exists | **Mandatory** when an API exists |
+| Adapter contract test suite | — | — | **Mandatory** |
+| Backup with rehearsed restore | — | — | **Mandatory** |
+| Observability (structured logs/metrics) | — | Recommended | **Mandatory** |
+| Declared data migration | — | When data exists | **Mandatory** |
+| Deployment with rollback | — | Recommended | **Mandatory** |
+| Formal data retention | — | — | **Mandatory** |
+
+**Honju** is the default archetype: the full text of this standard, with no reductions or additions, describes Honju.
+
+#### 2.6.3 Archetype Promotion (Reclassification)
+
+When a project starts meeting a trigger of a larger archetype (e.g., a Yoju gains an external consumer), the promotion **MUST** be formalized in a **dedicated reclassification ticket**, executed as a `chore` in fast-track **with a ticket** (phases 1, 2, 3, 5, 8, and 9). The ticket records the new archetype, the triggers that impose it, and the requirements that apply from then on. An archetype never changes by inertia or by an ordinary commit.
+
 ---
 
 ## 3. Philosophy and Licensing
