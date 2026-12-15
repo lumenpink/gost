@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Documentation
+- **spec:** diretriz de severidades em camadas (error estrutural, warn de forma, promoção em auditoria periódica) na nova §17 (closes #53)
 - **spec:** fase 7 obrigatória para fix e domínio e portão de prova de vermelho na fase 4 (closes #52)
 - **spec:** exceção delimitada de commit direto na main para chore/ci/build sem código na cláusula 7 do §5.1 (closes #51)
 - **spec:** definições formais dos tipos de ticket (atômico, agregador, secundário, épico e branch permanente) na nova §5.4 da SPEC (closes #58)
