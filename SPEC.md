@@ -414,13 +414,19 @@ A vitrine estática deve declarar cabeçalhos `X-Content-Type-Options: nosniff`,
 
 ## 10. Esteira Hermética de CI/CD
 
-### 10.1 Arquivo Único e Hermeticidade
-O pipeline de automação reside estritamente em `.forgejo/workflows/ci.yml`. É proibida a existência da pasta `.github/workflows/`. São proibidos comandos de download ou instalação em runtime (`apt-get`, `apk add`, `pip install`, `npm i -g`, `cargo install`, `wget`, `curl`). Todas as ferramentas necessárias devem estar pré-instaladas na imagem base local do runner.
+### 10.1 Arquivos de Esteira e Hermeticidade
+* **Dois Caminhos Legítimos, Um Arquivo por Caminho:** A automação reside em **um único arquivo por caminho**: `.forgejo/workflows/ci.yml` (esteira da forja de casa) e/ou `.github/workflows/ci.yml` (checks no espelho). A unicidade canônica (§2.4) é por caminho e por responsabilidade: nunca dois arquivos com a mesma responsabilidade no mesmo caminho.
+* **Divisão "Checks Fora, Publica em Casa":**
+  - O arquivo `.github/workflows` é **somente de checks** (`fmt`, `clippy`, testes), executados no espelho: **sem segredos, sem registro interno e sem nenhum passo de publicação**. Formato obrigatório com a guarda contra disparo duplicado pelo *fallback* da forja: `if: github.server_url == 'https://github.com'`.
+  - **Publicação é ato dos serviços de casa, não de job de workflow:** quem publica é o ecossistema de casa (Gossnab/Kombinat/`cccp release`), a partir de checks verdes — a versão `dev` é publicada pelo Kombinat sob despacho do Gossnab, acionado pelo webhook de checks verdes no espelho; artefatos compilados seguem a camada própria do §10.6; imagens de contêiner publicam-se direto no GHCR e os destinos de casa apenas as puxam no deploy. Nenhuma credencial de escrita de casa reside em CI externa.
+  - Os checks externos leem os pacotes públicos do registro da casa por **leitura anônima**, sem token: pacote público não exige segredo para ser lido por uma esteira de checks.
+* **Hermeticidade (nos dois caminhos):** São proibidos comandos de download ou instalação em runtime (`apt-get`, `apk add`, `pip install`, `npm i -g`, `cargo install`, `wget`, `curl`). Todas as ferramentas necessárias devem estar pré-instaladas na imagem do runner (família de imagens `gost-ci`, servida pelo GHCR); ferramenta que falta se resolve na imagem, nunca com passo de instalação no workflow.
 
 ### 10.2 Filas Canônicas e Dependência Estrita
 * Filas padronizadas: `test` (Quality Gate), `build`/`release` e `deploy`.
 * A fila `test` é obrigatória; todas as filas posteriores devem declarar expressamente `needs: [test]`.
 * Builds de release e empacotamento ocorrem exclusivamente na esteira; é proibido compilar releases pesadas na máquina local.
+* As filas de publicação (`build`/`release`/`deploy`) executam-se pelos serviços de casa (§10.1); o arquivo de checks externo contém apenas a fila `test` e suas dependências de verificação.
 
 ### 10.3 Zero Binários no Histórico Git (Regra `GOST-24`)
 É expressamente proibido versionar artefatos compilados, arquivos ELF, pacotes ou tarballs (`.exe`, `.dll`, `.so`, `.tar.gz`, `.zip`, `.deb`, `.rpm`, `.apk`) no repositório Git.
