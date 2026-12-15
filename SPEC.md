@@ -251,11 +251,22 @@ O fluxo de trabalho em repositórios GOST **DEVE** seguir o ciclo rigoroso de **
 7. **Proibição Absoluta de Commit Direto na `main`:** É estritamente proibido commitar diretamente na branch base `main`. Todo trabalho reside em branch de ticket isolada.
    - **Exceção Delimitada (sem ticket, sem branch):** Commits dos tipos `chore`, `ci` e `build` **PODEM** ser feitos diretamente na `main`, sem ticket e sem branch, desde que cumpram cumulativamente as condições: (a) tratar-se de correção pequena; e (b) não envolver nenhum código de produto — apenas arquivos de configuração, documentação, CI ou build. Fora dessas condições, commits `chore`, `ci` e `build` seguem o fluxo normal com ticket e branch (o `chore`, pelo fast-track da Cláusula 6).
 8. **Atomicidade Estrita de Tickets:** Todo ticket de entrega (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) DEVE ser atômico, contemplando exatamente uma única funcionalidade, correção, refatoração ou escopo normativo indivisível. É vedado agrupar entregas desconexas sob o mesmo ID de ticket.
-9. **Tickets Macro (Metas / Épicos) e Proibição Absoluta de Commits Diretos:**
-   - Tickets macro destinam-se exclusivamente ao planejamento de alto nível, especificação de arquitetura ampla ou agrupamento temático de múltiplos tickets atômicos.
+9. **Tickets Macro (Agregadores e Épicos) e Proibição Absoluta de Commits Diretos:** As definições formais dos tipos constam do §5.4; esta cláusula regula o regime dos tickets macro.
+   - **Natureza:** Tickets macro destinam-se exclusivamente ao planejamento de alto nível, especificação de arquitetura ampla ou agrupamento temático de múltiplos tickets dependentes (agregador: §5.4) ou a empreendimentos com CI e deploy próprios (épico: §5.4).
    - **Proibição de Commits Diretos:** É terminantemente proibido abrir branches de desenvolvimento direto ou comitar fases do ciclo DD-TDD referenciando o ID de um ticket macro (`ref #<macro> - ph*` ou `closes #<macro> - ph9`). O histórico git permanece 100% atômico e vinculado exclusivamente aos subtickets de entrega.
-   - **Decomposição Compulsória:** O corpo do ticket macro DEVE relacionar explicitamente os subtickets atômicos criados para realizar cada etapa da meta.
-   - **Fechamento Exclusivo via Tracker:** O encerramento de um ticket macro ocorre apenas após a conclusão e fechamento de todos os subtickets vinculados, sendo efetuado diretamente na interface do tracker/forja (com laudo consolidado de auditoria no comentário de encerramento), sem qualquer commit de código vinculado.
+   - **Anatomia Obrigatória do Corpo:** Todo ticket macro **DEVE** conter: (a) **objetivo** — o resultado que o macro entrega; (b) **fronteiras** — o que o macro explicitamente **não** é e não cobre; (c) **lista viva de subtickets** — cada membro com seu estado, atualizada a cada abertura ou fechamento de membro; e (d) **critério de pronto do macro** — a condição objetiva de encerramento.
+   - **Ciclo de Vida:** (a) **abertura** com a anatomia completa; (b) **decomposição compulsória antes de qualquer código** — em plano com mais de uma entrega, a totalidade dos tickets do plano é criada na forja antes da primeira linha de código (Regra de Ouro); (c) **revisão de escopo** registrada em comentário quando o entendimento mudar, com a lista viva atualizada no mesmo ato; e (d) **fechamento exclusivo via tracker**, somente após a conclusão e o fechamento de todos os subtickets vinculados, com laudo consolidado de auditoria no comentário de encerramento e sem qualquer commit de código vinculado.
+   - **Subticket Novo no Meio do Caminho:** Necessidade descoberta durante a execução **não entra ad-hoc**: volta à decomposição — é criada como ticket secundário, entra na lista viva do macro e só então é trabalhada, no seu próprio ciclo.
+   - **Épicos — CI e Deploy Próprios:** O épico passa na CI como qualquer entrega e possui estratégia de deploy própria, em canal separado do estável (**canal alpha**): a branch `epic/<slug>` (§5.2) publica exclusivamente no canal alpha e nunca promove artefato ao canal estável. A promoção ao estável ocorre somente no fechamento do épico, pela integração da branch à `main`.
+   - **Tickets Secundários (Subtickets):** O corpo do ticket secundário **DEVE** declarar o pai na forma `Pai: #<id>` e manter referência cruzada com a lista viva do macro. O secundário conserva atomicidade integral (Cláusula 8 e §5.4) e percorre o ciclo DD-TDD completo; o seu laudo de fechamento (ph9) **alimenta** o laudo consolidado do macro, que o referencia no encerramento.
+
+**Exemplo mínimo de épico bem formado (informativo):**
+
+> **Título:** `feat: publicar a camada de artefatos compilados`
+> **Objetivo:** Artefatos compilados nascem dos checks verdes e chegam aos destinos de casa sem credencial externa.
+> **Fronteiras:** Não cobre crates-fonte (publicação dupla é outro ticket) nem imagens de contêiner (vão ao GHCR).
+> **Lista viva:** #A — norma da camada (aberto) · #B — workflow canônico (aberto) · #C — redistribuição (aberto)
+> **Critério de pronto:** Os três membros fechados com laudo e um artefato real trafegando pelo fluxo completo.
 
 ### 5.2 Estratégia de Branches e Governança Local-First
 * **Branches de Trabalho:** Devem seguir o padrão `^(feat|fix|docs|refactor|test|chore)/([0-9]+)-([a-z0-9-]+)$`.
@@ -263,6 +274,17 @@ O fluxo de trabalho em repositórios GOST **DEVE** seguir o ciclo rigoroso de **
 * **Branches Persistentes Autorizadas:** Além da `main` (e `pages`), são autorizadas no remote `origin`:
   - Branches de manutenção de versão maior: `v<MAJOR>` ou `release/v<MAJOR>.x`.
   - Branches de épicos multi-ticket: `epic/<slug>`.
+* **Ciclo de Vida das Branches Permanentes:** Branch permanente nunca nasce nem morre ad-hoc: criação e remoção são sempre vinculadas a ticket e executadas pelo Maestro.
+
+  | Branch | Nasce quando | Morre quando | Quem cria |
+  | :--- | :--- | :--- | :--- |
+  | `main` | Na gênese do repositório (rito do Dia Zero) | Nunca | Autoridade de Forja (`gossnab new`) |
+  | `pages` | Na primeira publicação de site estático, quando houver | Na desativação do site | O Maestro, via esteira de publicação |
+  | `v<MAJOR>` / `release/v<MAJOR>.x` | Quando a `main` avança para a versão maior seguinte e a anterior segue viva, em manutenção | Quando a versão sai de suporte | Via ticket (reenquadramento ou manutenção de versão), pelo Maestro |
+  | `epic/<slug>` | Na abertura do épico (§5.4) | No fechamento do épico: integrada à `main` e removida do remote | Via ticket do épico, pelo Maestro |
+
+* **Branches Permanentes e Versionamento:** Cada branch de versão carrega a sua linha de versões: releases dela são tagueados na própria branch (`v<MAJOR>.x.y`), e a cascata normativa aplica-se por linha — cada linha segue o `UPGRADE.md` da sua versão. O destino da branch de épico ao fechar o épico é a integração final à `main`, o encerramento do deploy no canal alpha e a remoção da branch do remote.
+* **Exemplo de branch permanente legítima (informativo):** Um projeto cuja `main` está na v2 mantém a v1 — ainda em uso e recebendo correções — na branch permanente `release/v1.x`; os tickets de manutenção da v1 referenciam essa branch e integram somente nela, sem tocar a linha da v2.
 * **Protocolo de Gênese (Ticket #1):** Novos repositórios são inicializados pela Autoridade de Forja e Abastecimento (`new`/`init`), gerando `.gost/profile.toml`, a anatomia básica e vinculando o ciclo inicial ao Ticket #1 (`chore`).
 
 ### 5.3 As 9 Fases Canônicas do Ciclo DD-TDD

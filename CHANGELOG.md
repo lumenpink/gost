@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Documentation
+- **spec:** cláusula 9 do §5.1 e §5.2 detalhados (anatomia e ciclo de vida de macros, branches permanentes, secundários) (closes #56)
 - **spec:** arquétipos por porte Yoju/Honju/Daikaju com teste mecânico de enquadramento e tabela de exigências na nova §2.6 (closes #54)
 - **spec:** diretriz de severidades em camadas (error estrutural, warn de forma, promoção em auditoria periódica) na nova §17 (closes #53)
 - **spec:** fase 7 obrigatória para fix e domínio e portão de prova de vermelho na fase 4 (closes #52)
