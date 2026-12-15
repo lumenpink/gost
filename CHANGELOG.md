@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Documentation
+- **spec:** definições formais dos tipos de ticket (atômico, agregador, secundário, épico e branch permanente) na nova §5.4 da SPEC (closes #58)
+
 ## [1.7.0] - 2026-12-15
 
 ### Features

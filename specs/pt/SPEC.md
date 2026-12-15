@@ -225,6 +225,16 @@ O fluxo de trabalho em repositórios GOST **DEVE** seguir o ciclo rigoroso de **
 | **8** | **Fast Local Hygiene** | ✅ **OBRIGATÓRIO** | `fix: lint and formatting hygiene (ref #<id> - ph8)` *(se houver ajustes)* |
 | **9** | **Finish Docs & Close** | ✅ **OBRIGATÓRIO** | `<tipo>: finalize <escopo> (closes #<id> - ph9)` *(com Laudo no corpo)* |
 
+### 5.4 Taxonomia Formal de Tickets
+
+Os tickets que governam o ciclo DD-TDD classificam-se formalmente nas categorias abaixo. Esta seção é a definição canônica dos tipos de ticket; qualquer outra seção desta norma que empregue os termos aqui definidos remete a esta taxonomia.
+
+1. **Ticket Atômico:** A unidade normal de trabalho. Um ticket atômico contempla exatamente um requisito indivisível e percorre um único ciclo DD-TDD completo (Fases 1 a 9), em conformidade com a Cláusula 8 do §5.1. É o único tipo de ticket que recebe branches de trabalho e commits de fase.
+2. **Ticket Agregador:** Ticket de planejamento que reúne **3 (três) ou mais tickets dependentes** entre si. O gatilho é mecânico e obrigatório: constatados 3 ou mais tickets dependentes, a abertura do ticket agregador **DEVE** ocorrer — não se trata de recomendação. O ticket agregador mantém **lista viva** dos tickets membros, com o estado atualizado de cada um, e observa o regime dos tickets macro da Cláusula 9 do §5.1: não recebe branches nem commits diretos, e seu fechamento ocorre exclusivamente via tracker, após a conclusão de todos os membros.
+3. **Ticket Secundário (Subticket):** Ticket filho de um ticket agregador ou de um épico. O ticket secundário **não existe solto**: sua abertura exige a referência explícita ao ticket pai, e seu escopo é uma fração delimitada do escopo do pai. Como ticket de entrega, o secundário é ele próprio atômico e percorre o ciclo DD-TDD completo.
+4. **Épico:** Empreendimento de grande porte que, além de agrupar tickets, possui **esteira de CI própria** e **estratégia de deploy própria**. Um épico não é um ticket agregador de maior tamanho: o que o distingue é a infraestrutura de entrega independente. Épicos podem operar com branch de integração persistente `epic/<slug>` (§5.2) e se decompõem em tickets atômicos ou secundários, nunca em commits diretos.
+5. **Branch Permanente:** Forma de governança de versão viva: uma versão maior continua em desenvolvimento ativo e separado numa branch persistente (`v<MAJOR>` ou `release/v<MAJOR>.x`, §5.2), enquanto a `main` avança na versão seguinte. Os tickets de manutenção dessa versão referenciam a branch permanente e seguem o ciclo normal, com integração restrita à branch da versão.
+
 ---
 
 ## 6. O Maestro de Governança
