@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Documentation
+- **spec:** camada de artefatos compilados (Actions compila, release no GitHub, Kombinat redistribui) na nova §10.8 (closes #66)
 - **spec:** pacotes públicos com leitura anônima e imagens gost-ci no GHCR na nova §10.7 (closes #65)
 - **spec:** convenção de nomes públicos no crates.io (prefixo gost-, pacote × binário) na nova §10.6.1 (closes #64)
 - **spec:** publicação dupla de crates (dev na Gambi, estável via tag no crates.io, prerelease só em casa) e descomissionamento do crates.2lp.in na nova §10.6 (closes #63)
