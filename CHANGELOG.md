@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Documentation
+- **spec:** exceção delimitada de commit direto na main para chore/ci/build sem código na cláusula 7 do §5.1 (closes #51)
 - **spec:** definições formais dos tipos de ticket (atômico, agregador, secundário, épico e branch permanente) na nova §5.4 da SPEC (closes #58)
 
 ## [1.7.0] - 2026-12-15
