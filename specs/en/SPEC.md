@@ -353,3 +353,15 @@ Derived profiles support cascading inheritance to reuse organizational defaults 
 1. **Parent Declaration:** Declared via versioned `inherits_from.base_url` in profile metadata frontmatter (e.g., `base_url: "https://kollontai.2lp.in/2.3.0/"`).
 2. **Deep Override Precedence:** All directives from the parent are inherited; any section or field defined in the child has deterministic precedence (*deep override*).
 3. **Leaf Resolution:** Projects declare only the leaf profile base URL and pinned version in `.gost/profile.toml`; tooling recursively resolves parent profiles.
+
+---
+
+## 15. Layered Severity Guideline
+
+Every rule declared in any layer of the normative hierarchy carries a severity, which expresses the **blast radius** of the violation — not the aesthetic preference of its author. This guideline is the canonical classification; derived profiles inherit it and derive from it.
+
+1. **Severity `error` (blocking):** Reserved for the **structural**: integrity of the DD-TDD cycle and traceability, repository anatomy and canonical metadata, security, and contracts between layers and consumers. Violating an `error` rule is an immediate hard fail in the scope where the rule is evaluated (fail-fast).
+2. **Severity `warn` (non-blocking):** Rules of **form and aesthetics** — document presentation, style conventions, and non-structural hygiene. A violation produces a recorded warning and **does not block** commits, the cycle, or publication.
+3. **Classification Criteria:** A rule is classified as `error` when its violation: (a) breaks the DD-TDD cycle or ticket/phase traceability; (b) violates the minimal anatomy or canonical metadata; (c) exposes a security risk; or (d) breaks a contract with another layer or consumer. Meeting none of these criteria, the rule is `warn`.
+4. **Promotion Rite from `warn` to Blocking:** `warn` rules are promoted to blocking **exclusively in periodic audit**, executed in the `git-history` and `post-build` scopes — never as a gate on every commit. In the periodic audit, accumulated `warn` violations are treated as nonconformity to be remedied before the audited period is closed.
+5. **Inheritance by Derived Layers:** The strategic, tactical, and operational layers declare their rule catalogs under this guideline and classify their own rules by the same criteria. No derived layer may **downgrade** the severity of a rule inherited from a higher layer.
