@@ -83,6 +83,59 @@ O ordenamento regulatório do ecossistema estrutura-se em quatro esferas subordi
 Todo documento normativo DEVE ser redigido em Markdown UTF-8 com Frontmatter YAML obrigatório em inglês declarando:
 `standard`, `tier`, `version`, `locale`, `authority`, `published_at` e o bloco `inherits_from` com `base_url` canônica apontando para o portal público (`https://<norma>.2lp.in/<versao>/`).
 
+### 2.6 Arquétipos por Porte: Yoju, Honju e Daikaju
+
+Todo repositório enquadra-se em um arquétipo de **porte**, que calibra as exigências desta norma à realidade do projeto. O enquadramento é por **vida esperada e raio de dano** — nunca por tamanho de código ou contagem de linhas. O porte é declarado na inauguração do repositório (rito do Dia Zero) e só muda por reenquadramento (§2.6.3). O arquétipo de porte é um eixo independente do arquétipo de aplicação (`APP_TYPE`, §9.1).
+
+#### 2.6.1 Teste Mecânico de Enquadramento
+
+O enquadramento é mecânico e se resolve nesta ordem estrita: **primeiro Daikaju, depois Yoju; o que não se enquadrar em nenhum dos dois é Honju**.
+
+**Gatilhos Daikaju** — basta **um** sim:
+
+| # | Pergunta | Sim ⇒ |
+| :---: | :--- | :--- |
+| 1 | O projeto roda como serviço contínuo (daemon, API ou processo sempre ativo)? | **Daikaju** |
+| 2 | O projeto trata, guarda ou processa dados de outras pessoas? | **Daikaju** |
+| 3 | Outro repositório ou sistema consome a saída deste via API ou contrato? | **Daikaju** |
+| 4 | O projeto expõe superfície pública acessível a terceiros? | **Daikaju** |
+| 5 | O projeto mantém estado compartilhado entre usuários ou processos? | **Daikaju** |
+| 6 | O projeto custodia segredos de terceiros? | **Daikaju** |
+
+**Condições Yoju** — exigem-se **todas**:
+
+| # | Pergunta | Exigido |
+| :---: | :--- | :--- |
+| 1 | O propósito é único e delimitado? | Sim |
+| 2 | A execução é sob demanda ou em lote curto (não é serviço contínuo)? | Sim |
+| 3 | Os dados são apenas da própria autora ou públicos não pessoais? | Sim |
+| 4 | Não há consumidor externo da saída? | Sim |
+| 5 | Não há superfície pública? | Sim |
+| 6 | Uma falha não produz efeito algum sobre terceiros? | Sim |
+
+#### 2.6.2 Exigências por Porte
+
+| Exigência | **Yoju** (pequeno) | **Honju** (médio) | **Daikaju** (grande) |
+| :--- | :--- | :--- | :--- |
+| Ciclo DD-TDD (9 fases, ticket, branch, laudo) | Integral — **não relaxa** | Integral | Integral |
+| Anatomia da raiz | Reduzida ao mínimo aplicável | Integral (§3) | Integral |
+| Domínio puro (GOST-27) | Recomendado, não exigido | Exigido | Exigido |
+| Portas e *fakes* em memória | Não exigidos | Exigidos | Exigidos |
+| Cobertura mínima | Reduzida (piso declarado no perfil) | 90% (meta 100% no domínio) | 90% (meta 100% no domínio) |
+| Contrato formal de API (OpenAPI 3.1 *type-first*) | — | Quando houver API | **Obrigatório** quando houver API |
+| Suíte de contrato de adaptadores | — | — | **Obrigatória** |
+| Backup com restauração ensaiada | — | — | **Obrigatório** |
+| Observabilidade (logs/métricas estruturados) | — | Recomendada | **Obrigatória** |
+| Migração de dados declarada | — | Quando houver dados | **Obrigatória** |
+| Deploy com *rollback* | — | Recomendado | **Obrigatório** |
+| Retenção formal de dados | — | — | **Obrigatória** |
+
+**Honju** é o porte padrão: o texto integral desta norma, sem reduções nem acréscimos, descreve o Honju.
+
+#### 2.6.3 Promoção de Porte (Reenquadramento)
+
+Quando um projeto passa a atender a um gatilho de porte maior (ex.: um Yoju ganha consumidor externo), a promoção **DEVE** ser formalizada em **ticket próprio de reenquadramento**, executado como `chore` em fast-track **com ticket** (fases 1, 2, 3, 5, 8 e 9). O ticket registra o novo porte, os gatilhos que o impõem e as exigências que passam a valer a partir dele. Porte nunca muda por inércia ou por commit comum.
+
 ---
 
 ## 3. Filosofia e Licenciamento
