@@ -418,7 +418,7 @@ A vitrine estática deve declarar cabeçalhos `X-Content-Type-Options: nosniff`,
 * **Dois Caminhos Legítimos, Um Arquivo por Caminho:** A automação reside em **um único arquivo por caminho**: `.forgejo/workflows/ci.yml` (esteira da forja de casa) e/ou `.github/workflows/ci.yml` (checks no espelho). A unicidade canônica (§2.4) é por caminho e por responsabilidade: nunca dois arquivos com a mesma responsabilidade no mesmo caminho.
 * **Divisão "Checks Fora, Publica em Casa":**
   - O arquivo `.github/workflows` é **somente de checks** (`fmt`, `clippy`, testes), executados no espelho: **sem segredos, sem registro interno e sem nenhum passo de publicação**. Formato obrigatório com a guarda contra disparo duplicado pelo *fallback* da forja: `if: github.server_url == 'https://github.com'`.
-  - **Publicação é ato dos serviços de casa, não de job de workflow:** quem publica é o ecossistema de casa (Gossnab/Kombinat/`cccp release`), a partir de checks verdes — a versão `dev` é publicada pelo Kombinat sob despacho do Gossnab, acionado pelo webhook de checks verdes no espelho; artefatos compilados seguem a camada própria do §10.6; imagens de contêiner publicam-se direto no GHCR e os destinos de casa apenas as puxam no deploy. Nenhuma credencial de escrita de casa reside em CI externa.
+  - **Publicação é ato dos serviços de casa, não de job de workflow:** quem publica é o ecossistema de casa (Gossnab/Kombinat/`cccp release`), a partir de checks verdes — a versão `dev` é publicada pelo Kombinat sob despacho do Gossnab, acionado pelo webhook de checks verdes no espelho; artefatos compilados seguem a camada própria do §10.8; imagens de contêiner publicam-se direto no GHCR e os destinos de casa apenas as puxam no deploy. Nenhuma credencial de escrita de casa reside em CI externa.
   - Os checks externos leem os pacotes públicos do registro da casa por **leitura anônima**, sem token: pacote público não exige segredo para ser lido por uma esteira de checks.
 * **Hermeticidade (nos dois caminhos):** São proibidos comandos de download ou instalação em runtime (`apt-get`, `apk add`, `pip install`, `npm i -g`, `cargo install`, `wget`, `curl`). Todas as ferramentas necessárias devem estar pré-instaladas na imagem do runner (família de imagens `gost-ci`, servida pelo GHCR); ferramenta que falta se resolve na imagem, nunca com passo de instalação no workflow.
 
@@ -465,6 +465,18 @@ Esta seção **revoga** a regra antiga de "só registro local" para crates e est
 ### 10.7 Pacotes Públicos e Imagens de CI
 * **Packages Públicos, Leitura Anônima:** Os packages do registro da casa (crates, pacotes genéricos e demais artefatos de registro) são **públicos**: qualquer consumidor os lê **sem token** — inclusive os checks externos (§10.1) e a cascata de dependências. Fica **aposentada** a peça de desenho "token `read:package` como secret": nenhum texto normativo ou desenho derivado prescreve token para leitura de pacote ou imagem. Público é o acesso de **leitura**; a escrita continua sendo ato credenciado dos serviços de casa (§10.1, §10.6).
 * **Imagens de Contêiner Fora do Registro Local:** Abandona-se a publicação de imagens de contêiner no registro local. As imagens de CI (família `gost-ci`) publicam-se no **GHCR** — decisão de 2026-12-15, com o Docker Hub descartado pelo limite de pulls anônimos. As referências de imagem nos workflows apontam para o GHCR, e os destinos de casa apenas **puxam** a imagem pronta no deploy, sem construir nem hospedar registro local de imagens.
+
+### 10.8 Camada de Artefatos Compilados
+Crates são **fonte** (§10.6); artefato compilado é **outra camada**, com fluxo próprio — esta seção é a norma da camada.
+* **Quem Compila:** O artefato é compilado pela CI externa (GitHub Actions), **no mesmo workflow e commit dos checks**: artefato só nasce de commit com checks verdes.
+* **Release no GitHub:** O artefato é anexado a uma release no próprio GitHub — a versão estável, na tag; o canal `dev`, em **prerelease rolante**. Quem publica a release é o **token embutido do Actions**, de escopo restrito àquele repositório: nenhuma credencial pessoal participa do fluxo.
+* **Redistribuição pelo Kombinat:** Release pública é download público sem autenticação: o **Kombinat** busca o artefato na release e o redistribui aos destinos de casa declarados na entrega (`delivery.toml`), que seguem como vitrines de casa.
+* **Inventário Canônico de Artefatos e Destinos:**
+  - APK da La Craia → Banca → índice da Pratilera (com canal `dev` contínuo a partir da `main`);
+  - biblioteca C-ABI do lunokhod (`.so`) e binários das ferramentas → Banca;
+  - imagens de contêiner → **GHCR direto** (§10.7): fogem deste passeio, e os destinos de casa só as puxam no deploy;
+  - pacotes de site → registro da casa via Gossnab: fluxo próprio, **fora** desta camada.
+* **Distinção Obrigatória — Entrega × Verificação:** **Compilação de entrega** (esta seção: produzir o artefato que chega ao destino) não se confunde com **compilação de verificação** da cascata de dependências — que é a CI do PR do bump (§10.6), sem `cargo check` local. Esta seção trata somente de artefatos de entrega.
 
 ---
 
