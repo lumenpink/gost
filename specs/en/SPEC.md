@@ -1,14 +1,14 @@
 ---
 standard: "gost"
 tier: "fundamental"
-version: "3.1.0"
+version: "3.2.0"
 locale: "en-us"
 authority: "Standards Committee"
-published_at: "2026-12-06"
+published_at: "2026-12-16"
 ---
 
 # GOST — Fundamental Standard for Open Repositories
-**Standard Version:** `3.1.0`  
+**Standard Version:** `3.2.0`  
 **Status:** Official / Fundamental Standard  
 **Reference:** ГОСТ (Государственный Стандарт / General Open Source Standard)
 

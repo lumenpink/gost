@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Documentation
+- **spec:** cascata de versões da revisão 2026-12 — GOST 3.2.0: snapshot `site/3.2.0`, `UPGRADE.md` encadeado (`replaces` 3.1.0, `valid_since` 3.0.0) e pins de versão atualizados (closes #55)
 - **spec:** Dia Zero normativo — critérios de repo próprio, ordem em 3 passos, execução pelo gossnab new com verificação do ticket de inauguração e conteúdo mínimo do ticket #1 (nova §5.5) (closes #59)
 - **spec:** camada de artefatos compilados (Actions compila, release no GitHub, Kombinat redistribui) na nova §10.8 (closes #66)
 - **spec:** pacotes públicos com leitura anônima e imagens gost-ci no GHCR na nova §10.7 (closes #65)
