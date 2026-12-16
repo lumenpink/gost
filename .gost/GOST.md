@@ -1,657 +1,1826 @@
-# ☭ ГОСТ / GOSPLAN — Especificação Canônica Consolidada
+# ☭ Normas e Diretrizes Compiladas do Repositório
 
-> **Aviso de Integridade Gosplan:**
-> Este documento foi montado automaticamente pelo CCCP (`cccp profile assemble`).
+> **Aviso de Integridade:**
+> Este documento foi montado automaticamente pelo CCCP (`cccp sync` / `assemble`).
 > A precedência é estrita de baixo para cima: cada camada subsequente sobrepõe as definições anteriores.
 
 ### 🌳 Árvore de Herança e Precedência Resolvida:
-1. Camada 1: `https://gost.2lp.in/SPEC.md`
+1. Camada 1: `https://gost.2lp.in/3.2.0/RULES.md`
+2. Camada 2: `https://gosplan.2lp.in/1.2.0/RULES.md`
+3. Camada 3: `https://kollontai.2lp.in/2.4.0/RULES.md`
+4. Camada 4: `https://lilya.2lp.in/2.4.0/RULES.md`
 
 ---
 
 <!-- ===================================================================== -->
-<!-- CAMADA 1: https://gost.2lp.in/SPEC.md -->
+<!-- CAMADA 1: https://gost.2lp.in/3.2.0/RULES.md -->
 <!-- ===================================================================== -->
 
-# GOST — Padrão Técnico para Repositórios Abertos
-**Versão da Norma:** `1.0.0-draft`  
-**Status:** Oficial / Proposta Normativa  
+---
+standard: "gost"
+tier: "fundamental"
+version: "3.2.0"
+locale: "pt-br"
+authority: "Standards Committee"
+published_at: "2026-12-16"
+---
+
+# GOST — Metanorma Fundamental para Repositórios Abertos
+**Versão da Norma:** `3.2.0`  
+**Status:** Oficial / Metanorma Fundamental  
 **Referência:** ГОСТ (Государственный Стандарт / General Open Source Standard)
 
 ---
 
 ## 1. Escopo e Propósito
 
-Esta especificação define os requisitos estruturais, metodológicos, de governança e de documentação para criação, manutenção e ciclo de vida de repositórios de software aberto.
+Esta especificação define a **Metanorma Fundamental** do ecossistema, estabelecendo a teoria geral das normas, a hierarquia de camadas, a gramática de requisitos, a anatomia documental canônica e as garantias de governança e integridade aplicáveis universalmente a repositórios de software aberto.
 
-O objetivo do GOST é eliminar atritos no surgimento de novos projetos, garantir rastreabilidade histórica completa, assegurar a máxima liberdade do código e impor rigor de engenharia orientado à documentação e testes.
+A GOST opera sob o princípio da neutralidade tecnológica perene: ela positiva as regras de validade, delegação e controle sem vincular-se a ferramentas utilitárias efêmeras ou tecnologias particulares.
 
 As palavras-chave **DEVE** (*MUST*), **NÃO DEVE** (*MUST NOT*), **DEVERIA** (*SHOULD*), **NÃO DEVERIA** (*SHOULD NOT*) e **PODE** (*MAY*) neste documento devem ser interpretadas conforme descrito na [RFC 2119](https://datatracker.ietf.org/doc/html/rfc2119).
 
 ---
 
-## 2. Filosofia e Licenciamento
+## 2. Teoria Geral das Normas e Hierarquia em Quatro Camadas
+
+O ordenamento regulatório do ecossistema estrutura-se em quatro esferas subordinadas e interdependentes:
+
+1. **Camada Fundamental (`tier: fundamental`):**
+   - Papel constitucional e meta-regulatório do ecossistema (GOST).
+   - Estabelece as regras sobre a criação, vigência, formato, tipicidade e controle de todas as normas subordinadas.
+2. **Camada Estratégica (`tier: strategic`):**
+   - Define o planejamento plurianual, filosofia de desenvolvimento, autonomia popular e metodologia de ciclo de vida (ex.: ciclo DD-TDD de 9 fases e protocolo do Dia Zero).
+3. **Camada Tática (`tier: tactical`):**
+   - Fixa as toolchains homologadas de engenharia, interfaces de interoperabilidade e contratos universais de CLI.
+4. **Camada Operacional (`tier: operational`):**
+   - Determina a infraestrutura concreta, topologia de storage, cotas de retenção, esteiras de deploy e serviços de suprimento/estado.
+5. **Autonomia Local (`tier: local`):**
+   - Regras e especificações customizadas do próprio repositório (`CUSTOM.md` e `custom-rules.toml`), respeitando os limites da hierarquia superior.
+
+### 2.1 Princípio da Tríade Normativa Fechada
+* Todo projeto regulado vincula-se formalmente a uma tríade imutável de normas: `Operacional X.Y.Z -> Tática A.B.C -> Estratégica D.E.F -> Fundamental G.H.I`.
+* É vedada a vinculação a versões instáveis (`-dev.XX`), tags flutuantes (`latest`) ou o uso do prefixo `v` nas declarações de versão.
+* A alteração de uma norma superior exige a emissão de nova versão imutável nas normas inferiores correspondentes, garantindo determinismo histórico e auditabilidade perene.
+
+### 2.2 Princípio do Encadeamento Linear de Migração (Contrato UPGRADE.md)
+* Toda versão imutável de norma ou perfil (`tier: fundamental`, `strategic`, `tactical` ou `operational`) DEVE publicar o artefato canônico `UPGRADE.md` em sua raiz pública versionada (`{base_url}/{version}/UPGRADE.md`).
+* O artefato DEVE conter Frontmatter YAML estrito declarando:
+  - `standard`: identificador único da norma ou perfil (ex.: `gost`, `lilya`, `kollontai`).
+  - `tier`: camada da hierarquia normativa.
+  - `version`: versão semântica imutável da release atual.
+  - `replaces`: versão imediatamente anterior substituída (elo da cadeia linear).
+  - `valid_since`: versão mínima suportada para início da trilha contínua de migração.
+  - `breaking`: booleano indicando presença de quebras contratuais.
+* A evolução normativa forma um grafo acíclico estritamente linear de sucessão. É vedada a emissão de versão sem declarar explicitamente o elo anterior (`replaces`), ressalvada a versão primordial (`0.1.0` ou `1.0.0` com `replaces: null`).
+* O corpo do `UPGRADE.md` DEVE estruturar o delta de transição em quatro seções padronizadas:
+  1. Quebras de Contrato (*Breaking Changes*);
+  2. Mutação de Regras Declarativas (`.gost/rules.toml`);
+  3. Ações Manuais Necessárias;
+  4. Ações Automatizáveis via Ferramenta.
+* O resolvedor de cliente (Maestro) DEVE validar se a versão instalada no projeto é igual ou superior ao `valid_since` da versão alvo. Caso seja inferior, a resolução recursiva é interrompida imediatamente com diagnóstico indicando a necessidade de elevação manual prévia para a baseline `valid_since`. Em projetos compatíveis, o resolvedor percorre a cadeia de `replaces` recursivamente do alvo até a versão instalada, concatenando os deltas em ordem cronológica ascendente para gerar o roteiro consolidado de migração.
+
+### 2.3 Princípio do Fail-Fast Estrito e Anti-Manumissão de Código Legado
+* O ecossistema GOST recusa terminantemente a manumissão (manutenção benevolente ou tolerância permissiva) de código, manifestos, esquemas ou configurações obsoletos e descontinuados.
+* Toda violação de contrato, ausência de manifesto mandatório ou divergência de esquema **DEVE** provocar interrupção imediata, determinística e ruidosa da execução (*hard fail*). É vedado implementar bifurcações de tolerância (*fallbacks ad-hoc*) em tempo de execução para manter compatibilidade opaca com padrões aposentados ("ou o projeto está em estrita conformidade, ou o processo é barrado no ato").
+* **Diretriz de Auto-Cura (*Self-Healing*):** Toda falha de conformidade deve emitir diagnóstico inteligível contendo código canônico de erro (`ERR_*`), identificar com precisão o caminho ou campo violado e indicar o ponteiro normativo (`docs_url` ou seção correspondente no `UPGRADE.md`) com passos claros para adequação imediata.
+* **Transições Exclusivamente Declarativas:** A evolução estrutural e migração de versões ocorrem exclusivamente através do grafo linear de `UPGRADE.md` e ferramentas de migração de manifesto, nunca através de camadas de retrocompatibilidade escondidas no runtime.
+
+### 2.4 Princípio da Unicidade Canônica de Interface (Rotas, Configurações e Flags)
+* Para cada responsabilidade técnica, caminho de API, manifesto de configuração ou opção de CLI, existe **exatamente um único padrão canônico** reconhecido pelo ecossistema. É proibido admitir variações redundantes concorrentes na mesma camada (ex.: proibir `.yaml` vs `.yml`, `rules.json` vs `rules.toml`, arquivos na raiz vs subdiretórios versionados).
+* **Exceções Canônicas Estritas e Delimitadas:**
+  1. **Hierarquia Escalar de Configuração:** Quando uma ferramenta suportar configurações em múltiplos escopos, a busca obedece à ordem estrita de precedência:
+     - **1º Local (Projeto):** Raiz ou diretório normativo do repositório (`.gost/profile.toml`, `.cccprc`).
+     - **2º Usuário (XDG):** Diretório de configuração do usuário em `$XDG_CONFIG_HOME/<app>/` (ou `~/.config/<app>/`).
+     - **3º Sistema / Padrão de Fábrica:** Configuração global do host (`/etc/<app>/`) ou valores padrão embutidos (*built-in*).
+     *A busca é sequencial e exclusiva: a primeira camada encontrada encerra a resolução, sendo vedada a mesclagem arbitrária de estados entre camadas distintas.*
+  2. **Flags de Linha de Comando (CLI):** Toda opção DEVE possuir uma forma longa semântica em kebab-case (`--verbose`, `--output`) e PODE fornecer uma forma curta mnemônica de caractere único (`-v`, `-o`). É proibido ter duas formas longas distintas com a mesma finalidade (ex.: proibir `--dir` e `--folder`).
+  3. **Atalhos Canônicos de Primeiro Nível (Aliases de Alta Frequência):** Subcomandos compostos com frequência operacional muito alta podem expor um atalho direto no nível primário da CLI (ex.: `cccp divan` como atalho canônico de `cccp ticket divan`), desde que seja um despachante direto para a mesmíssima rotina interna, compartilhando contratos, parâmetros e documentação sem criar implementações paralelas.
+
+### 2.5 Anatomia Documental e Frontmatter Canônico
+Todo documento normativo DEVE ser redigido em Markdown UTF-8 com Frontmatter YAML obrigatório em inglês declarando:
+`standard`, `tier`, `version`, `locale`, `authority`, `published_at` e o bloco `inherits_from` com `base_url` canônica apontando para o portal público (`https://<norma>.2lp.in/<versao>/`).
+
+### 2.6 Arquétipos por Porte: Yoju, Honju e Daikaju
+
+Todo repositório enquadra-se em um arquétipo de **porte**, que calibra as exigências desta norma à realidade do projeto. O enquadramento é por **vida esperada e raio de dano** — nunca por tamanho de código ou contagem de linhas. O porte é declarado na inauguração do repositório (rito do Dia Zero) e só muda por reenquadramento (§2.6.3). O arquétipo de porte é um eixo independente do arquétipo de aplicação (`APP_TYPE`, §9.1).
+
+#### 2.6.1 Teste Mecânico de Enquadramento
+
+O enquadramento é mecânico e se resolve nesta ordem estrita: **primeiro Daikaju, depois Yoju; o que não se enquadrar em nenhum dos dois é Honju**.
+
+**Gatilhos Daikaju** — basta **um** sim:
+
+| # | Pergunta | Sim ⇒ |
+| :---: | :--- | :--- |
+| 1 | O projeto roda como serviço contínuo (daemon, API ou processo sempre ativo)? | **Daikaju** |
+| 2 | O projeto trata, guarda ou processa dados de outras pessoas? | **Daikaju** |
+| 3 | Outro repositório ou sistema consome a saída deste via API ou contrato? | **Daikaju** |
+| 4 | O projeto expõe superfície pública acessível a terceiros? | **Daikaju** |
+| 5 | O projeto mantém estado compartilhado entre usuários ou processos? | **Daikaju** |
+| 6 | O projeto custodia segredos de terceiros? | **Daikaju** |
+
+**Condições Yoju** — exigem-se **todas**:
+
+| # | Pergunta | Exigido |
+| :---: | :--- | :--- |
+| 1 | O propósito é único e delimitado? | Sim |
+| 2 | A execução é sob demanda ou em lote curto (não é serviço contínuo)? | Sim |
+| 3 | Os dados são apenas da própria autora ou públicos não pessoais? | Sim |
+| 4 | Não há consumidor externo da saída? | Sim |
+| 5 | Não há superfície pública? | Sim |
+| 6 | Uma falha não produz efeito algum sobre terceiros? | Sim |
+
+#### 2.6.2 Exigências por Porte
+
+| Exigência | **Yoju** (pequeno) | **Honju** (médio) | **Daikaju** (grande) |
+| :--- | :--- | :--- | :--- |
+| Ciclo DD-TDD (9 fases, ticket, branch, laudo) | Integral — **não relaxa** | Integral | Integral |
+| Anatomia da raiz | Reduzida ao mínimo aplicável | Integral (§3) | Integral |
+| Domínio puro (GOST-27) | Recomendado, não exigido | Exigido | Exigido |
+| Portas e *fakes* em memória | Não exigidos | Exigidos | Exigidos |
+| Cobertura mínima | Reduzida (piso declarado no perfil) | 90% (meta 100% no domínio) | 90% (meta 100% no domínio) |
+| Contrato formal de API (OpenAPI 3.1 *type-first*) | — | Quando houver API | **Obrigatório** quando houver API |
+| Suíte de contrato de adaptadores | — | — | **Obrigatória** |
+| Backup com restauração ensaiada | — | — | **Obrigatório** |
+| Observabilidade (logs/métricas estruturados) | — | Recomendada | **Obrigatória** |
+| Migração de dados declarada | — | Quando houver dados | **Obrigatória** |
+| Deploy com *rollback* | — | Recomendado | **Obrigatório** |
+| Retenção formal de dados | — | — | **Obrigatória** |
+
+**Honju** é o porte padrão: o texto integral desta norma, sem reduções nem acréscimos, descreve o Honju.
+
+#### 2.6.3 Promoção de Porte (Reenquadramento)
+
+Quando um projeto passa a atender a um gatilho de porte maior (ex.: um Yoju ganha consumidor externo), a promoção **DEVE** ser formalizada em **ticket próprio de reenquadramento**, executado como `chore` em fast-track **com ticket** (fases 1, 2, 3, 5, 8 e 9). O ticket registra o novo porte, os gatilhos que o impõem e as exigências que passam a valer a partir dele. Porte nunca muda por inércia ou por commit comum.
+
+---
+
+## 3. Filosofia e Licenciamento
 
 Todo projeto em conformidade com o GOST **DEVE** declarar sua licença de forma explícita na raiz do repositório através de um arquivo `LICENSE`. A especificação técnica detalhada, perfis e matriz normativa encontram-se em [specs/legal/licenses.md](./specs/legal/licenses.md).
 
-### 2.1 Princípio da Menor Permissividade como Padrão Raiz
+### 3.1 Princípio da Menor Permissividade como Padrão Raiz
 * **Regra da Raiz:** O arquivo `LICENSE` na raiz **DEVE** ser a licença padrão e geral de todo o repositório.
 * Em repositórios com múltiplos tipos de artefatos (como monorepos ou aplicações híbridas), o arquivo `LICENSE` **DEVE** conter a licença menos permissiva (mais restritiva) adotada (ex: `GPL-3.0`).
 * Quaisquer licenças mais permissivas (ex: `Apache-2.0` para sub-bibliotecas ou `CC-BY-SA-4.0` para mídias) funcionam como exceções modulares declaradas.
 
-### 2.2 Tipologia por Perfil de Repositório
-1. **Aplicações Completas / Monorepos Híbridos (ex: Mayak, Navalha):** Adotam `GPL-3.0` (ou `AGPL-3.0` para serviços web) na raiz (`LICENSE`).
-2. **Microapps & Comrades (ex: comrades/cli):** Adotam `Apache-2.0` na raiz (`LICENSE`) diretamente, sem necessidade de arquivos satélites supérfluos.
+### 3.2 Tipologia por Perfil de Repositório
+1. **Aplicações Completas / Monorepos Híbridos:** Adotam `GPL-3.0` (ou `AGPL-3.0` para serviços web) na raiz (`LICENSE`).
+2. **Utilitários, Ferramentas Autônomas e Microapps:** Adotam `Apache-2.0` na raiz (`LICENSE`) diretamente, sem necessidade de arquivos satélites supérfluos.
 3. **Bibliotecas, Protocolos e SDKs:** Adotam `Apache-2.0` na raiz (`LICENSE`) para máxima interoperabilidade.
-4. **Especificações e Normas (ex: GOST):** Adotam `CC-BY-SA-4.0` para os textos normativos na raiz (`LICENSE`), com esquemas e templates em `CC0-1.0` e marcas protegidas via satélite.
+4. **Especificações e Normas:** Adotam `CC-BY-SA-4.0` para os textos normativos na raiz (`LICENSE`), com esquemas e templates em `CC0-1.0` e marcas protegidas via satélite.
 
-### 2.3 Arquivos Satélites Padronizados
+### 3.3 Arquivos Satélites Padronizados
 Quando houver artefatos que exijam tratamentos jurídicos específicos, os seguintes arquivos canônicos **DEVEM** ser utilizados:
 * `LICENSE-MEDIA`: Creative Commons Atribuição-CompartilhaIgual 4.0 Internacional (`CC-BY-SA-4.0`) para mídias, áudios, vídeos, fontes e ilustrações.
 * `LICENSE-LOGO`: Creative Commons Atribuição-SemDerivações 4.0 Internacional (`CC-BY-ND-4.0`) para marcas, insígnias, ícones oficiais e logotipos.
 * `LICENSE-APACHE`: Apache License 2.0 (`Apache-2.0`) para módulos, sub-crates ou bibliotecas desacopladas contidas em monorepos de aplicações.
 
-### 2.4 Mapeamento Obrigatório no `README.md`
-Repositórios com múltiplos tipos de artefatos ou licenças satélites **DEVEM** incluir em seu `README.md` uma seção ou tabela de mapeamento discriminando expressamente os caminhos e arquivos cobertos por cada licença.
+### 3.4 Mapeamento Obrigatório no `README.md`
+A presença de qualquer arquivo satélite (`LICENSE-MEDIA`, `LICENSE-LOGO` ou `LICENSE-APACHE`) **OBRIGA** a inclusão de uma seção explícita de mapeamento de diretórios e arquivos cobertos por cada licença no `README.md`.
 
-### 2.5 Princípio Anti-Boilerplate
-Cada repositório implementa exclusivamente as licenças condizentes com seu perfil real. É vedado copiar blocos genéricos de licenciamento e arquivos satélites vazios para projetos simples (como comrades ou microutilitários).
+### 3.5 Princípio Anti-Boilerplate
+Cada repositório implementa exclusivamente as licenças condizentes com seu perfil real. É vedado copiar blocos genéricos de licenciamento e arquivos satélites vazios para projetos simples.
 
 ---
 
-## 3. Anatomia Mínima da Raiz
+## 3. Anatomia Mínima da Raiz e Metadados
 
 Todo repositório GOST **DEVE** conter em sua raiz a seguinte estrutura mínima independente da stack ou linguagem utilizada:
 
-```
+```text
 .
-├── LICENSE                     # Termo legal de licenciamento padrão (Seção 2)
+├── .gost/
+│   ├── profile.toml            # Declaração SSOT de perfil, versão e linguagens (Regra GOST-001)
+│   ├── GOST.md                 # Especificação compilada em cascata (artefato gerado)
+│   ├── rules.toml              # Catálogo compilado de regras declarativas (artefato gerado)
+│   ├── metadata.json           # Manifesto SSOT de metadados do projeto (Regra GOST-26)
+│   └── delivery.toml           # Manifesto declarativo de entrega contínua
+├── LICENSE                     # Termo legal de licenciamento padrão (Seção 3)
 ├── LICENSE-MEDIA               # (Opcional) Licença CC-BY-SA para mídias e assets
 ├── LICENSE-LOGO                # (Opcional) Licença CC-BY-ND para marcas e logos
 ├── LICENSE-APACHE              # (Opcional) Licença Apache-2.0 para bibliotecas internas
 ├── VERSION                     # Versão semântica em texto plano (Seção 4)
 ├── CHANGELOG.md                # Registro cronológico de mudanças (Seção 4)
-├── README.md                   # Apresentação executiva e guia rápido
+├── README.md                   # Apresentação executiva e portal enxuto (Seção 9)
 ├── .gitignore                  # Higiene do repositório e arquivos ignorados
 ├── .editorconfig               # Configuração canônica de formatação para editores
-├── site/                       # Portal estático de documentação pública (Seção 8)
+├── site/                       # Portal estático de documentação pública (Seção 9)
 │   ├── index.html              # Ponto de entrada da documentação
-│   └── _headers                # Cabeçalhos HTTP de segurança
-└── .forgejo/ / .github/        # Automação de CI/CD (Seção 7)
-    └── workflows/ci.yml
+│   └── _headers                # Cabeçalhos HTTP de segurança (ou wrangler.jsonc)
+└── .forgejo/workflows/ci.yml   # Esteira hermética de CI/CD em arquivo único (Seção 10)
 ```
 
-Arquivos de configuração e metadados específicos de ferramentas **NÃO DEVEM** poluir a raiz sem necessidade e devem ser isolados em pastas de configuração ou perfis.
+### 3.1 Proibição de Poluição na Raiz
+É terminantemente proibida a presença de arquivos legados (`GOSTVER`, `.rules/`), arquivos avulsos de linters (`.prettierrc`, `.prettierrc.json`, `.eslintrc`, `.eslintrc.js`) ou arquivos de orquestração legados (`compose.yml`, `docker-compose.yml`, `docker-compose.yaml`). Arquivos de configuração devem residir em subdiretórios apropriados (`.gost/`) ou aderir estritamente aos nomes canônicos (`compose.yaml`).
+
+### 3.2 Manifesto Canônico de Metadados (`.gost/metadata.json` — Regra `GOST-26`)
+O arquivo `.gost/metadata.json` é a autoridade central (SSOT) para identidade, vitrine e catálogos:
+* `slug`: Identificador único minúsculo em kebab-case ($\le 24$ caracteres, `^[a-z0-9-]+$`).
+* `title`: Nome próprio legível do aplicativo ou biblioteca ($\le 25$ caracteres).
+* `site_type`: Tipo de vitrine pública (`"doc"` para documentação/CLI ou `"app"` para aplicação web interativa).
+* `tagline`: Subtítulo resumido em uma frase clara ($\le 60$ caracteres), respeitando `len(title + " — " + tagline) <= 65`.
+* `summary`: Resumo executivo objetivo ($50$ a $140$ caracteres), consumido em meta tags Open Graph e feeds.
+* `abstract`: Resumo expandido ($150$ a $500$ caracteres) utilizado no lead do `README.md` e hero do site.
+* `tags`: Lista contendo entre 3 e 8 tags em kebab-case ($\le 20$ caracteres cada).
+* `icon`: Ícone representativo ou caractere visual.
+* `theme`: Objeto com `bg_color` e `accent_color` em formato hexadecimal.
+* **Filtro Anti-Jargão:** As descrições em prosa **NÃO DEVEM** conter termos técnicos vazios ou autorreferenciais (`"autônomo"`, `"autônomo"`, `"hexagonal"`, `"ssot"`, `"rust puro"`, `"em rust"`, `"em php"`, `"wasm"`).
 
 ---
 
-## 4. Versionamento e Histórico
+## 4. Versionamento Semântico e Histórico
 
-### 4.1 Arquivo `VERSION`
-* O repositório **DEVE** manter um arquivo `VERSION` na raiz contendo exclusivamente a versão atual do projeto em formato de texto puro UTF-8, finalizado por uma quebra de linha.
-* O formato de versionamento **DEVE** aderir estritamente ao [Semantic Versioning 2.0.0](https://semver.org/) (`MAJOR.MINOR.PATCH[-PRERELEASE]`).
-* Durante o estágio de desenvolvimento inicial, a versão **DEVERIA** seguir o padrão `0.1.0-dev.N`.
+### 4.1 Arquivo `VERSION` e Conformidade SemVer 2.0.0
+* O repositório **DEVE** manter um arquivo `VERSION` na raiz contendo exclusivamente a versão atual do projeto em formato de texto puro UTF-8, finalizado por quebra de linha.
+* O formato de versionamento **DEVE** aderir estritamente ao [Semantic Versioning 2.0.0](https://semver.org/) (`MAJOR.MINOR.PATCH[-PRERELEASE][+BUILD]`).
+* **Exibição Dual Padronizada:**
+  - *Versão Short:* `v{MAJOR}.{MINOR}.{PATCH}` (truncada antes do `-` ou `+`) para cabeçalhos, banners e títulos.
+  - *Versão Long:* String integral idêntica ao arquivo `VERSION` para rodapés e CLI `--version`.
+* **Sincronia Multi-Arquivo Mandatória:** A versão base declarada em `VERSION` deve coincidir rigorosamente com a versão declarada no topo do `CHANGELOG.md`, no arquivo `site/index.html` e nos manifestos de pacotes correspondentes (`Cargo.toml`, `package.json`, `composer.json`, `DESCRIPTION`).
 
 ### 4.2 Arquivo `CHANGELOG.md`
 * O repositório **DEVE** manter um histórico de modificações legível por humanos e baseado no padrão [Keep a Changelog](https://keepachangelog.com/).
-* As seções de cada versão **DEVEM** categorizar alterações em: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`.
+* As seções de cada versão **DEVEM** categorizar alterações em: `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security` ou subdivisões semânticas convencionais.
 
 ---
 
-## 5. Ciclo de Desenvolvimento GOST (DD-TDD)
+## 5. Ciclo DD-TDD, Branches e o Protocolo de 9 Fases
 
 O fluxo de trabalho em repositórios GOST **DEVE** seguir o ciclo rigoroso de **Documentation-Driven & Test-Driven Development (DD-TDD)** em 9 fases sequenciais e indivisíveis, governado pela regra de rastreabilidade estrita de tickets e isolamento em branches.
 
 ### 5.1 Cláusulas Pétreas do Ciclo
 
-1. **Inviolabilidade das 9 Fases:** Todas as 9 etapas **DEVEM** ser seguidas em ordem sequencial estrita para toda e qualquer alteração no repositório (funcionalidade, bugfix, refatoração ou manutenção). É expressamente proibido pular etapas, invertê-las ou executá-las em lote.
-2. **Zero Código sem Ticket e Documentação Prévia:** **NENHUMA ALTERAÇÃO EM CÓDIGO DE PRODUÇÃO É PERMITIDA SEM TICKET ABERTO E ESPECIFICAÇÃO PRELIMINAR DE DOCUMENTAÇÃO/CONTRATO**. Nenhuma linha funcional nasce sem rastreabilidade documental prévia.
-3. **Isolamento Estrito da Fase de Documentação:** Na etapa de documentação/especificação (Fase 3), é **TERMINANTEMENTE PROIBIDO alterar qualquer linha de código de produção**. Apenas contratos de interface, tipos, assinaturas, diagramas e especificações funcionais são permitidos.
-4. **Rastreabilidade Estrita de Commits e Tag Canônica de Fechamento:**
-   - Todo trabalho **DEVE** nascer de uma issue formal registrada no issue tracker antes de qualquer modificação.
-   - Todo commit intermediário **DEVE** incluir a referência ao ticket no formato `(ref #<id>)`.
-   - O commit final de encerramento da Fase 9 **DEVE** conter rigorosamente a tag canônica `(closes #<id>)` (em minúsculas, envolta em parênteses com cerquilha e ID numérico) para liquidar formalmente o ticket. Variações sem parênteses ou sinônimos informais são rejeitadas.
-   - **Trava de Merge Mandatória no CCCP:** O maestro `cccp` ou mecanismo de integração **NÃO DEVE** permitir o merge da branch para a linha principal (`main`/`develop`) se a branch não contiver o commit de fechamento com a tag canônica `(closes #<id>)` associada ao ID do ticket da branch.
-   - Hooks de commit (`commit-msg`) e o pipeline de CI/CD **DEVEM** rejeitar imediatamente qualquer commit sem referência a ticket.
-5. **Proibição Absoluta de Commit na Linha Base:** É estritamente **PROIBIDO** commitar diretamente no branch principal (`main` ou `develop`). Todo o trabalho reside exclusivamente no branch dedicado do ticket até sua aprovação e merge.
-6. **Soberania do CCCP na Gestão de Tickets:** Toda e qualquer operação de ciclo de vida de tickets (criação, consulta, triagem com o Divan e encerramento) **DEVE** ser realizada exclusivamente através do binário soberano `cccp` (`cccp ticket`, `cccp divan`). É **TERMINANTEMENTE PROIBIDO** criar ou fechar tickets diretamente através de ferramentas ad-hoc de terceiros (como `tea`, `gh`, `glab`) ou por meio de manipulação manual avulsa na interface web do forge.
+1. **Inviolabilidade das 9 Fases e Inferência Automática:** Todas as 9 etapas **DEVEM** ser seguidas em ordem sequencial estrita. O desenvolvedor não informa a fase manualmente; o Maestro de Governança deduz a fase (`ph3` a `ph9`) a partir do estado do histórico e dos arquivos alterados no commit.
+2. **Zero Código sem Ticket e Documentação Prévia:** Nenhuma alteração em código de produção é permitida sem ticket aberto e especificação prévia de contrato/documentação.
+3. **Isolamento Estrito da Fase de Documentação (Fase 3):** Na Fase 3, é terminantemente proibido alterar qualquer linha de código executável em `src/`, `lib/`, `bin/` ou `tests/`. Apenas especificações textuais, contratos e esquemas são aceitos.
+4. **Rastreabilidade Estrita de Commits e Marcadores de Fase:**
+   - Commits intermediários **DEVEM** seguir o padrão: `<tipo>: <resumo> (ref #<id> - ph<N>)` (onde `N` varia de 3 a 8).
+   - O commit final de encerramento da Fase 9 **DEVE** seguir o padrão: `<tipo>: <resumo> (closes #<id> - ph9)`.
+5. **Laudo Textual de Resolução Obrigatório na Fase 9:** O commit de fechamento da Fase 9 (`closes #<id> - ph9`) **DEVE** conter corpo textual ($\ge 80$ caracteres) com os cabeçalhos formais:
+   - `[Resumo]:` Síntese objetiva do escopo tratado.
+   - `[Solução]:` Descrição das modificações arquiteturais e técnicas efetuadas.
+   - `[Validação]:` Relação dos testes determinísticos e gates executados para comprovação.  
+   *No momento do merge — ato exclusivo da forja (Cláusula 10) —, esse laudo é extraído do commit de fechamento e registrado como comentário de fechamento no issue tracker.*
+6. **Fast-Tracks Declarados:**
+   - `docs`: Isenção formal das Fases 4 a 7 (exige estritamente as Fases 1, 2, 3, 8 e 9).
+   - `chore`: Isenção formal das Fases 4 e 7 para manutenções de infraestrutura (exige estritamente as Fases 1, 2, 3, 5, 8 e 9).
+7. **Proibição Absoluta de Commit Direto na `main`:** É estritamente proibido commitar diretamente na branch base `main`. Todo trabalho reside em branch de ticket isolada.
+   - **Exceção Delimitada (sem ticket, sem branch):** Commits dos tipos `chore`, `ci` e `build` **PODEM** ser feitos diretamente na `main`, sem ticket e sem branch, desde que cumpram cumulativamente as condições: (a) tratar-se de correção pequena; e (b) não envolver nenhum código de produto — apenas arquivos de configuração, documentação, CI ou build. Fora dessas condições, commits `chore`, `ci` e `build` seguem o fluxo normal com ticket e branch (o `chore`, pelo fast-track da Cláusula 6).
+8. **Atomicidade Estrita de Tickets:** Todo ticket de entrega (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`) DEVE ser atômico, contemplando exatamente uma única funcionalidade, correção, refatoração ou escopo normativo indivisível. É vedado agrupar entregas desconexas sob o mesmo ID de ticket.
+9. **Tickets Macro (Agregadores e Épicos) e Proibição Absoluta de Commits Diretos:** As definições formais dos tipos constam do §5.4; esta cláusula regula o regime dos tickets macro.
+   - **Natureza:** Tickets macro destinam-se exclusivamente ao planejamento de alto nível, especificação de arquitetura ampla ou agrupamento temático de múltiplos tickets dependentes (agregador: §5.4) ou a empreendimentos com CI e deploy próprios (épico: §5.4).
+   - **Proibição de Commits Diretos:** É terminantemente proibido abrir branches de desenvolvimento direto ou comitar fases do ciclo DD-TDD referenciando o ID de um ticket macro (`ref #<macro> - ph*` ou `closes #<macro> - ph9`). O histórico git permanece 100% atômico e vinculado exclusivamente aos subtickets de entrega.
+   - **Anatomia Obrigatória do Corpo:** Todo ticket macro **DEVE** conter: (a) **objetivo** — o resultado que o macro entrega; (b) **fronteiras** — o que o macro explicitamente **não** é e não cobre; (c) **lista viva de subtickets** — cada membro com seu estado, atualizada a cada abertura ou fechamento de membro; e (d) **critério de pronto do macro** — a condição objetiva de encerramento.
+   - **Ciclo de Vida:** (a) **abertura** com a anatomia completa; (b) **decomposição compulsória antes de qualquer código** — em plano com mais de uma entrega, a totalidade dos tickets do plano é criada na forja antes da primeira linha de código (Regra de Ouro); (c) **revisão de escopo** registrada em comentário quando o entendimento mudar, com a lista viva atualizada no mesmo ato; e (d) **fechamento exclusivo via tracker**, somente após a conclusão e o fechamento de todos os subtickets vinculados, com laudo consolidado de auditoria no comentário de encerramento e sem qualquer commit de código vinculado.
+   - **Subticket Novo no Meio do Caminho:** Necessidade descoberta durante a execução **não entra ad-hoc**: volta à decomposição — é criada como ticket secundário, entra na lista viva do macro e só então é trabalhada, no seu próprio ciclo.
+   - **Épicos — CI e Deploy Próprios:** O épico passa na CI como qualquer entrega e possui estratégia de deploy própria, em canal separado do estável (**canal alpha**): a branch `epic/<slug>` (§5.2) publica exclusivamente no canal alpha e nunca promove artefato ao canal estável. A promoção ao estável ocorre somente no fechamento do épico, pela integração da branch à `main`.
+   - **Tickets Secundários (Subtickets):** O corpo do ticket secundário **DEVE** declarar o pai na forma `Pai: #<id>` e manter referência cruzada com a lista viva do macro. O secundário conserva atomicidade integral (Cláusula 8 e §5.4) e percorre o ciclo DD-TDD completo; o seu laudo de fechamento (ph9) **alimenta** o laudo consolidado do macro, que o referencia no encerramento.
+10. **Merge Exclusivo da Forja:** A integração de branch à `main` (merge) é **ato exclusivo da forja**, executado pelo botão ou pela API da forja. Nenhuma ferramenta de ciclo integra branch por push local: o subcomando de merge do Maestro é **recusado**, com mensagem apontando para a forja — merge local por push deixa o estado da forja incoerente (PR consta aberto/não mergeado com o conteúdo já na `main`), ao passo que o merge pela forja mantém estado, portões de CI obrigatória e webhooks coerentes num lugar só. O Maestro mantém, sem mudança: abertura de branch, commits de fase, push de branch de trabalho, fechamento ph9 com o laudo no commit da branch, e release/tag.
+    - **Fronteira com a Cláusula 7:** Os commits autorizados diretamente na `main` pela exceção delimitada (`chore`/`ci`/`build`, sem código, sem ticket) são **commits, não merges** — a exceção permanece intacta e não é afetada por esta cláusula.
 
-### 5.2 Estratégia de Branches por Ticket e Governança Local-First
-* Todo ticket **DEVE** ser desenvolvido em um branch dedicado derivado de `develop` (ou `main`), com nomenclatura padronizada contendo o ID do ticket:
-  - `feat/<id>-<slug-curto>` (ex: `feat/42-rate-limiting`)
-  - `fix/<id>-<slug-curto>` (ex: `fix/55-jwt-timestamp-overflow`)
-  - `docs/<id>-<slug-curto>` (ex: `docs/12-api-spec-update`)
-  - `refactor/<id>-<slug-curto>` (ex: `refactor/18-extract-auth-module`)
-  - `test/<id>-<slug-curto>`
-  - `chore/<id>-<slug-curto>`
-* **Governança Local-First de Branches:** As branches dedicadas de tickets residem e são desenvolvidas estritamente no ambiente **local**. É expressamente **PROIBIDO** enviar (*push*) branches de trabalho (`feat/*`, `fix/*`, etc.) para a forja remota.
-* **Exceção Taxativa para Desenvolvimento Multidev:** O envio de uma branch de trabalho para a forja remota é admitido **única e exclusivamente sob solicitação expressa e taxativa**, justificada pela necessidade imperativa de colaboração simultânea de múltiplos desenvolvedores na mesma frente de trabalho. Fora desse pedido inequívoco, qualquer push de branch de trabalho é considerado anti-padrão.
-* Todo o ciclo das 9 fases e a integração via `cccp merge <branch>` ocorrem localmente. Para a forja remota é enviada **exclusivamente a branch principal (`main`) já integrada e validada** (além das tags semânticas e do branch efêmero de deploy `pages`).
+**Exemplo mínimo de épico bem formado (informativo):**
 
-### 5.3 As 9 Fases Canônicas do Ciclo DD-TDD e Matriz de Commits
+> **Título:** `feat: publicar a camada de artefatos compilados`
+> **Objetivo:** Artefatos compilados nascem dos checks verdes e chegam aos destinos de casa sem credencial externa.
+> **Fronteiras:** Não cobre crates-fonte (publicação dupla é outro ticket) nem imagens de contêiner (vão ao GHCR).
+> **Lista viva:** #A — norma da camada (aberto) · #B — workflow canônico (aberto) · #C — redistribuição (aberto)
+> **Critério de pronto:** Os três membros fechados com laudo e um artefato real trafegando pelo fluxo completo.
 
-```text
-[1. Ticket] 
-    └──> [2. New Branch] 
-            └──> [3. Doc / Spec Contract] 
-                    └──> [4. Red: Failing Test] 
-                            └──> [5. Green: Implement] 
-                                    └──> [6. Refactor to Excellence] 
-                                            └──> [7. Mutation Test & Fortify] 
-                                                    └──> [8. Quality Gate & Local Audit] 
-                                                            └──> [9. Finish Docs & Close]
-```
+### 5.2 Estratégia de Branches e Governança Local-First
+* **Branches de Trabalho:** Devem seguir o padrão `^(feat|fix|docs|refactor|test|chore)/([0-9]+)-([a-z0-9-]+)$`.
+* **Governança Local-First:** As branches de trabalho existem exclusivamente no ambiente local. O envio de branches de trabalho para a forja remota é proibido, exceto se autorizado via flag explícita (`--multidev`).
+* **Branches Persistentes Autorizadas:** Além da `main` (e `pages`), são autorizadas no remote `origin`:
+  - Branches de manutenção de versão maior: `v<MAJOR>` ou `release/v<MAJOR>.x`.
+  - Branches de épicos multi-ticket: `epic/<slug>`.
+* **Ciclo de Vida das Branches Permanentes:** Branch permanente nunca nasce nem morre ad-hoc: criação e remoção são sempre vinculadas a ticket e executadas pelo Maestro.
 
-#### Matriz Canônica de Commits por Fase
+  | Branch | Nasce quando | Morre quando | Quem cria |
+  | :--- | :--- | :--- | :--- |
+  | `main` | Na gênese do repositório (rito do Dia Zero) | Nunca | Autoridade de Forja (`gossnab new`) |
+  | `pages` | Na primeira publicação de site estático, quando houver | Na desativação do site | O Maestro, via esteira de publicação |
+  | `v<MAJOR>` / `release/v<MAJOR>.x` | Quando a `main` avança para a versão maior seguinte e a anterior segue viva, em manutenção | Quando a versão sai de suporte | Via ticket (reenquadramento ou manutenção de versão), pelo Maestro |
+  | `epic/<slug>` | Na abertura do épico (§5.4) | No fechamento do épico: integrada à `main` e removida do remote | Via ticket do épico, pelo Maestro |
 
-| Fase | Nome da Fase | Geração de Commits | Formato Canônico e Convenção |
-|:---:|---|:---:|---|
-| **1** | **Ticket / Issue** | ❌ **PROIBIDO** | *Zero commits no repositório (operação no issue tracker).* |
-| **2** | **New Branch** | ❌ **NÃO** | *Zero commits (apenas checkout local da branch).* |
-| **3** | **Doc / Spec Contract** | ✅ **OBRIGATÓRIO** | `docs: specify <comportamento> (ref #<id>)` *(zero código de produção).* |
-| **4** | **Red: Failing Test** | ✅ **OBRIGATÓRIO** | `test: add failing test for <requisito> (ref #<id>)` *(teste falho comprovado).* |
-| **5** | **Green: Implement** | ✅ **OBRIGATÓRIO** | `feat: implement <funcionalidade> (ref #<id>)` ou `fix: resolve <bug> (ref #<id>)`. |
-| **6** | **Refactor to Excellence** | 🟡 **CONDICIONAL / OBRIGATÓRIO** | `refactor: optimize and polish <escopo> (ref #<id>)` *(se houver refatoração).* |
-| **7** | **Mutation Test & Fortify** | 🟡 **CONDICIONAL / ATÔMICO DUPLO** | `test: eliminate surviving mutants in <escopo> (ref #<id>)` *(testes primeiro)*;<br>`refactor: eliminate dead code and redundant logic in <escopo> (ref #<id>)` *(código depois)*. |
-| **8** | **Quality Gate & Local Audit** | ⚠️ **CONDICIONAL / RARO** | `fix: lint and formatting hygiene (ref #<id>)` *(apenas se ajustes forem necessários).* |
-| **9** | **Finish Docs & Close** | ✅ **OBRIGATÓRIO** | `docs: finalize docs and changelog (closes #<id>)` *(ou commit final do ticket com closes).* |
+* **Branches Permanentes e Versionamento:** Cada branch de versão carrega a sua linha de versões: releases dela são tagueados na própria branch (`v<MAJOR>.x.y`), e a cascata normativa aplica-se por linha — cada linha segue o `UPGRADE.md` da sua versão. O destino da branch de épico ao fechar o épico é a integração final à `main`, o encerramento do deploy no canal alpha e a remoção da branch do remote.
+* **Exemplo de branch permanente legítima (informativo):** Um projeto cuja `main` está na v2 mantém a v1 — ainda em uso e recebendo correções — na branch permanente `release/v1.x`; os tickets de manutenção da v1 referenciam essa branch e integram somente nela, sem tocar a linha da v2.
+* **Protocolo de Gênese (Ticket #1):** Novos repositórios são inicializados pela Autoridade de Forja e Abastecimento (`new`/`init`), gerando `.gost/profile.toml`, a anatomia básica e vinculando o ciclo inicial ao Ticket #1 (`chore`).
 
-1. **Fase 1: Ticket / Issue (Planejamento & Escopo)**
-   - Abertura formal da issue no tracker com: Contexto, Comportamento Esperado e Critérios de Aceite detalhados.
-   - Proibido qualquer commit ou alteração no repositório nesta fase.
-2. **Fase 2: New Branch (Isolamento Estrito)**
-   - Criação da branch dedicada a partir da base (`develop` ou `main`) no formato `<tipo>/<id>-<slug>`.
-   - Nenhuma linha é alterada na branch base.
-3. **Fase 3: Doc / Spec Contract (Design e Contrato Preliminar)**
-   - Formalização prévia do contrato, interfaces públicas, assinaturas, diagramas e comportamento esperado.
-   - **Regra Inviolável:** Zero alterações em código de produção nesta etapa. Apenas documentação e contratos.
-   - Commit: `docs: specify <comportamento> (ref #<id>)`
-4. **Fase 4: Red - Failing Test (Comprovação Automatizada)**
-   - Criação de testes automatizados unitários ou funcionais exercitando o contrato definido na Fase 3.
-   - O teste **DEVE falhar**, comprovando a ausência da funcionalidade ou reproduzindo fielmente o bug.
-   - Commit: `test: add failing test for <requisito> (ref #<id>)`
-5. **Fase 5: Green - Implement / Fix (Implementação Funcional)**
-   - Primeira escrita em código de produção: implementação estritamente necessária e suficiente para fazer a suíte passar.
-   - Commit: `feat: implement <funcionalidade> (ref #<id>)` ou `fix: resolve <bug> (ref #<id>)`
-6. **Fase 6: Refactor to Excellence (Polimento e Qualidade)**
-   - Refatoração do código de produção e testes: eliminação de duplicações, nomes idiomáticos, separação de responsabilidades e Zero Warnings. Testes continuam 100% verdes.
-   - Commit: `refactor: optimize and polish <escopo> (ref #<id>)`
-7. **Fase 7: Mutation Test & Fortify (Blindagem contra Mutantes e Ordem Estrita de Commits)**
-   - Execução da ferramenta de testes de mutação. Cada mutante sobrevivente exige investigação minuciosa:
-     - **Caso A (Asserções Fracas / Casos de Borda Faltantes - mais comum):** Altera-se **exclusivamente os testes**, adicionando asserções rigorosas e valores limite para matar o mutante.
-       - *Commit inicial de testes:* `test: eliminate surviving mutants in <escopo> (ref #<id>)`
-     - **Caso B (Código Morto / Lógica Redundante Revelada):** Se o mutante revelar código inalcançável ou overengineering, simplifica-se o **código de produção**.
-       - *Commit subsequente de refatoração:* `refactor: eliminate dead code and redundant logic in <escopo> (ref #<id>)`
-     - **Ordem Obrigatória:** Se houver alterações em ambos, **os testes devem ser fortalecidos e commitados primeiro**; a refatoração do código de produção ocorre e é commitada logo em seguida, mantendo a blindagem verde.
-8. **Fase 8: Quality Gate & Local Audit (Auditoria Local)**
-   - Execução e validação dos gates locais: linter rigoroso com `-D warnings` (Zero Warnings), formatação determinística (`fmt`), compilação/tipos limpos e piso de cobertura ≥ 90% (mirando 100%).
-   - *(Validação local estrita; commit de ajuste se necessário: `fix: lint and formatting hygiene (ref #<id>)`)*
-9. **Fase 9: Finish Docs & Close Ticket (Consolidação e Encerramento)**
-   - Atualização da documentação para usuário (`./site`, `README.md`), consolidação do `CHANGELOG.md` e commit final de encerramento formal contendo obrigatoriamente a diretiva de fechamento canônica `(closes #<id>)`.
-   - Commit: `docs: finalize documentation and changelog (closes #<id>)`
+### 5.3 As 9 Fases Canônicas do Ciclo DD-TDD
 
-### 5.4 Tratamento para Casos Específicos
-* **Em Bugfixes (`fix`):** Na Fase 3 (Spec), documenta-se a violação do contrato anterior e o comportamento correto esperado; na Fase 4 (Red), o teste falho é o teste de regressão exato que reproduz o defeito.
-* **Em Refatorações (`refactor`):** Na Fase 3 (Spec), definem-se as invariantes de negócio que não podem ser quebradas; na Fase 4 (Red), adicionam-se testes cobrindo lacunas ou casos de borda antes não testados garantindo as invariantes.
-* **Em Documentação Pura (`docs`):** Quando a tarefa for exclusivamente documental, as etapas de código funcional (4 a 7) registram `N/A` explícito no checklist do ticket, mantendo-se obrigatórias a branch dedicada (Fase 2), a referência intermediária `(ref #<id>)` e o fechamento `(closes #<id>)` na Fase 9.
+| Fase | Nome | Obrigatoriedade | Padrão do Commit |
+| :---: | :--- | :---: | :--- |
+| **1** | **Ticket / Issue** | ✅ **OBRIGATÓRIO** | *(Abertura no tracker — sem commit)* |
+| **2** | **New Branch** | ✅ **OBRIGATÓRIO** | *(Criação da branch — sem commit)* |
+| **3** | **Doc / Spec Contract** | ✅ **OBRIGATÓRIO** | `docs: specify <comportamento> (ref #<id> - ph3)` |
+| **4** | **Red: Failing Test** | 🔴 **OBRIGATÓRIO** *(exceto fast-track)* | `test: add failing test for <requisito> (ref #<id> - ph4)` |
+| **5** | **Green: Implement** | ✅ **OBRIGATÓRIO** | `feat: implement <funcionalidade> (ref #<id> - ph5)` ou `fix: resolve <bug> (ref #<id> - ph5)` |
+| **6** | **Refactor to Excellence** | 🟡 **CONDICIONAL** | `refactor: optimize and polish <escopo> (ref #<id> - ph6)` |
+| **7** | **Mutation Test & Fortify** | 🔴 **OBRIGATÓRIO** para `fix` e código de domínio; 🟡 **CONDICIONAL** nos demais casos *(ordem estrita)* | `test: eliminate surviving mutants in <escopo> (ref #<id> - ph7)` *(testes primeiro)*;<br>`refactor: eliminate dead code in <escopo> (ref #<id> - ph7)` *(código depois)* |
+| **8** | **Fast Local Hygiene** | ✅ **OBRIGATÓRIO** | `fix: lint and formatting hygiene (ref #<id> - ph8)` *(se houver ajustes)* |
+| **9** | **Finish Docs & Close** | ✅ **OBRIGATÓRIO** | `<tipo>: finalize <escopo> (closes #<id> - ph9)` *(com Laudo no corpo)* |
 
-### 5.5 Critérios de Conclusão / Definition of Done (DoD)
-Um ticket só pode ser considerado concluído e encerrado via `(closes #<id>)` se satisfizer integralmente o seguinte checklist:
-- [ ] Ticket aberto previamente detalhando o problema e critérios (Fase 1).
-- [ ] Branch dedicado criado no formato `<tipo>/<id>-<slug>` (Fase 2).
-- [ ] Documentação preliminar de contrato registrada antes do código (Fase 3).
-- [ ] Commit com teste falho registrado no histórico antes da implementação (Fase 4).
-- [ ] Código funcional implementado e todos os testes passando (Fase 5).
-- [ ] Refatoração concluída com código limpo e idiomático (Fase 6).
-- [ ] Ausência de mutantes críticos sobreviventes (Fase 7).
-- [ ] Quality gates locais 100% verdes: cobertura ≥ 90%, zero warnings, formatação determinística (Fase 8).
-- [ ] Documentação do `./site`, `README.md` e `CHANGELOG.md` atualizadas (Fase 9).
-- [ ] Pipeline de CI/CD 100% verde.
+**Portão Mecânico da Fase 4 — Prova de Vermelho:** O teste novo da Fase 4 **DEVE** ser executado contra o código anterior à mudança e **DEVE** falhar (vermelho comprovado e registrado). Sem a prova de vermelho, o ciclo **não avança** para a Fase 5. A prova é executada localmente pelo Maestro no commit da Fase 4 e repetida na esteira de CI. Teste sem asserção não produz vermelho válido: não conta para a prova de vermelho nem para a cobertura (§7.2).
 
-### 5.6 Protocolo de Comandos para Agentes de IA (*Agent Dispatch*)
-Em repositórios GOST desenvolvidos ou mantidos em colaboração com agentes de inteligência artificial (LLM/CLI), a interação entre o humano e o agente **DEVE** aderir a um vocabulário determinístico de comandos operacionais para mitigar ações não autorizadas (como commits arbitrários, quebra do fluxo de tickets ou merges indevidos):
+### 5.4 Taxonomia Formal de Tickets
 
-| Comando | Significado Canônico | Escopo de Autorização Concedida ao Agente |
-|:---:|---|---|
-| **`DCPD`** | **Do, Commit, Push, Deploy** | Autorização total de ponta a ponta: implementa código e testes, valida linters/gates locais, cria commit convencional com `(closes #<id>)`, executa merge local na `main` via `cccp merge`, fecha o ticket e envia o push da `main` para acionar o pipeline de deploy. |
-| **`DCP`** | **Do, Commit, Push** | Implementa, testa, commita e envia o push **exclusivamente sob demanda taxativa para colaboração multidev**, deixando a branch e o Pull Request abertos na forja para trabalho conjunto prévio. |
-| **`PLAN`** | **Plan & Propose** | Modo estritamente consultivo e investigativo: pesquisa o código, elabora diagnóstico e formula proposta detalhada de plano/ticket, **sem editar arquivos e sem commitar**. |
-| **`TDD`** | **Ticket, Branch, Doc, Red, Green, Refactor, Mutate, Gate, Close** | Execução rigorosa e sequencial das **9 fases canônicas** do ciclo DD-TDD: criação/validação de ticket, criação da branch dedicada, contrato preliminar em docs (**sem tocar em código**), teste falho, código funcional, refatoração limpa, eliminação de mutantes, validação dos gates e commit final de fechamento. |
-| **`AUDIT`** | **Audit & Check** | Inspeção passiva do repositório: executa linters em severidade máxima (`-D warnings`), verifica cobertura (≥90%), testa mutantes, audita vulnerabilidades em dependências e checa integridade de links sem alterar o código. |
-| **`FIX`** | **Fix & Clean** | Saneamento e polimento técnico: correção exclusiva de avisos de linters, eliminação de mutantes sobreviventes e aplicação de formatadores determinísticos, preservando o comportamento funcional. |
-| **`RELEASE`** | **Release & Tag** | Consolidação de marcos semânticos: consolidação do `CHANGELOG.md`, bump semântico no `VERSION` (`patch`, `minor` ou `major`) via `cccp release`, geração da tag Git correspondente e push de tags. |
+Os tickets que governam o ciclo DD-TDD classificam-se formalmente nas categorias abaixo. Esta seção é a definição canônica dos tipos de ticket; qualquer outra seção desta norma que empregue os termos aqui definidos remete a esta taxonomia.
 
-* **Regra de Ouro:** Agentes de IA **NUNCA DEVEM** presumir autorização para commits, merges ou modificações funcionais amplas sem instrução inequívoca ou uso dos comandos deste protocolo.
+1. **Ticket Atômico:** A unidade normal de trabalho. Um ticket atômico contempla exatamente um requisito indivisível e percorre um único ciclo DD-TDD completo (Fases 1 a 9), em conformidade com a Cláusula 8 do §5.1. É o único tipo de ticket que recebe branches de trabalho e commits de fase.
+2. **Ticket Agregador:** Ticket de planejamento que reúne **3 (três) ou mais tickets dependentes** entre si. O gatilho é mecânico e obrigatório: constatados 3 ou mais tickets dependentes, a abertura do ticket agregador **DEVE** ocorrer — não se trata de recomendação. O ticket agregador mantém **lista viva** dos tickets membros, com o estado atualizado de cada um, e observa o regime dos tickets macro da Cláusula 9 do §5.1: não recebe branches nem commits diretos, e seu fechamento ocorre exclusivamente via tracker, após a conclusão de todos os membros.
+3. **Ticket Secundário (Subticket):** Ticket filho de um ticket agregador ou de um épico. O ticket secundário **não existe solto**: sua abertura exige a referência explícita ao ticket pai, e seu escopo é uma fração delimitada do escopo do pai. Como ticket de entrega, o secundário é ele próprio atômico e percorre o ciclo DD-TDD completo.
+4. **Épico:** Empreendimento de grande porte que, além de agrupar tickets, possui **esteira de CI própria** e **estratégia de deploy própria**. Um épico não é um ticket agregador de maior tamanho: o que o distingue é a infraestrutura de entrega independente. Épicos podem operar com branch de integração persistente `epic/<slug>` (§5.2) e se decompõem em tickets atômicos ou secundários, nunca em commits diretos.
+5. **Branch Permanente:** Forma de governança de versão viva: uma versão maior continua em desenvolvimento ativo e separado numa branch persistente (`v<MAJOR>` ou `release/v<MAJOR>.x`, §5.2), enquanto a `main` avança na versão seguinte. Os tickets de manutenção dessa versão referenciam a branch permanente e seguem o ciclo normal, com integração restrita à branch da versão.
+
+### 5.5 Dia Zero: Critérios e Ordem Normativa de Criação de Repositório
+
+A criação de um repositório novo é ato normativo, não improviso: obedece a critérios de merecimento, a uma ordem fixa de passos e a um conteúdo mínimo de inauguração. O rito estratégico correspondente consta da camada estratégica (GOSPLAN, §4); os detalhes de ferramenta constam dos contratos do Maestro e da Autoridade de Forja (§6).
+
+1. **Critérios para Repo Próprio:** Um projeto ganha repositório próprio quando cumpre cumulativamente: (a) é uma unidade de software com **ciclo de vida, versionamento e entrega próprios** (aplicação, biblioteca, serviço, ferramenta ou perfil normativo); (b) tem **fronteira de responsabilidade delimitada** — um repositório responde por uma responsabilidade, sem sobreposição com repositório existente (unicidade canônica, §2.4); e (c) é **enquadrável num arquétipo de porte** (§2.6). **Não ganha** repositório próprio: módulo ou pacote que vive dentro de um produto existente sem ciclo próprio; experimento descartável, sem vida esperada (permanece como branch ou pasta até provar vida); e duplicação de responsabilidade já coberta por outro repositório.
+2. **Ordem Normativa (3 passos, sem inversão):** (1) criar o repositório **na forja**; (2) abrir o **ticket de inauguração** — por padrão o ticket **#1** — com a descrição do aplicativo; (3) rodar o **`gossnab new`**, que faz o `init` e executa o `cccp start 1` **antes de gravar o primeiro arquivo**. Nenhum arquivo nasce antes do ticket nem antes do início do ciclo.
+3. **Execução pelo `gossnab new`:** Quem executa o rito é o `gossnab new`, com parâmetros **obrigatórios**: nome do repositório, forja e norma/perfil. **Antes de qualquer ação**, ele **verifica se o ticket de inauguração já existe** na forja (por padrão, o #1); se não existir, **aborta sem criar nada**. Parâmetro opcional: o número do ticket de inauguração, quando ele não for o #1 (caso de especificação ou tickets criados antes) — nesse caso, o `gossnab new` usa o número informado e confere que o ticket existe e está **aberto**.
+4. **Conteúdo Mínimo do Ticket de Inauguração:** O ticket #1 **DEVE** conter: (a) a **descrição do aplicativo** — o que é, para quem é e o que ele **não** é; (b) o **arquétipo de porte declarado** (Yoju, Honju ou Daikaju, §2.6), já enquadrado na inauguração; e (c) a **licença pretendida**, conforme a política de licenciamento (§3).
+5. **Verificabilidade do Rito:** O cumprimento é conferível item a item sobre qualquer repositório recém-criado: existe o repositório na forja → existe o ticket de inauguração com descrição, arquétipo e licença → o primeiro ciclo aberto é o do ticket de inauguração e é anterior ao primeiro arquivo. Desvio em qualquer item é não conformidade do rito, não variação legítima.
 
 ---
 
-## 6. Estratégia e Qualidade de Testes
+## 6. O Maestro de Governança
 
-A integridade do software no padrão GOST baseia-se na verificação automatizada contínua com alta densidade de asserções e cobertura quantitativa e qualitativa.
+### 6.1 Política de Ponto Único de Entrada (*Single Entrypoint*) e Papéis Abstratos
+O ecossistema divide as responsabilidades em cinco papéis abstratos cooperantes:
+1. **Maestro Local:** Orquestra o ciclo de vida local do repositório, execução das fases DD-TDD, interceptação de convenções de commit, higiene e integração de branches.
+2. **Autoridade de Forja e Abastecimento:** Gerencia a comunicação com forjas remotas, consulta e ciclo de vida de tickets, triagem assistida, inventário e operações de catálogo multi-repositório.
+3. **Motor de Avaliação Normativa:** Avalia regras declarativas (`rules.toml`), laudos de conformidade e testes de sanidade em tempo de execução.
+4. **Agente de Entrega e Orquestração Contínua (CD):** Valida artefatos compilados, orquestra o despacho para storages de distribuição, purga estágios efêmeros, comanda o deploy de serviços conteinerizados e propaga atualizações de versão em cascata.
+5. **Controlador de Fronteira e Quarentena:** Gerencia a sincronização de espelhos públicos externos, reconciliação de webhooks multi-forja e o isolamento de contribuições externas no namespace de quarentena `refs/heads/inbox/*`.
 
-### 6.1 Taxonomia de Testes Obrigatória
-Todo projeto **DEVE** estruturar sua validação nas seguintes camadas, conforme aplicável à natureza do componente:
+O gerenciamento do ciclo de vida, git, tickets e conformidade deve ser operado exclusivamente através das ferramentas normatizadas do ecossistema. É terminantemente proibido o uso de comandos manuais do Git (`git commit`, `git merge`, `git push`, `git pull`, `git tag`) ou ferramentas ad-hoc de terceiros sem respaldo normativo (`tea`, `gh`, `glab`).
 
-1. **Testes Unitários:**
-   - Testam funções, métodos, tipos e módulos em isolamento absoluto.
-   - Devem ter execução instantânea (milissegundos) e zero dependências de I/O externo.
-2. **Testes Funcionais:**
-   - Validam regras de negócio, transformações de dados e casos de uso específicos (dada uma entrada X, a saída deve ser Y).
-3. **Testes de Integração:**
-   - Validam a interoperabilidade entre componentes internos, persistência em disco (ex: SQLite), variáveis de ambiente ou protocolos de comunicação local (IPC/sockets).
-4. **Testes Ponta a Ponta (E2E):**
-   - Para aplicações com interface com usuário (web ou desktop), os testes **DEVEM** exercitar o sistema completo simulando a interação real de usuários em navegadores headless utilizando **Playwright**.
+### 6.2 Contrato Universal de Subcomandos do Maestro Local e Abastecimento
+Qualquer implementação compatível com a GOST deve expor a seguinte interface determinística segmentada por papel:
+* **Abastecimento e Forja:** `new`/`init` (provisionamento Dia Zero com `.gost/profile.toml`), `ticket` (consulta, abertura, comentário e fechamento), `divan` (triagem assistida) e `catalog` (inventário multi-repositório).
+* **Maestro Local (DD-TDD):**
+  - `start <id>`: Cria e faz checkout da branch de trabalho padronizada.
+  - `status`: Audita a conformidade atual do repositório, branch e hooks.
+  - `commit`: Valida e cria commits com inserção determinística de tags de ticket e fase (`ph3` a `ph8`).
+  - `mutate`: Executa testes de mutação restritos ao diff local.
+  - `hygiene`: Executa os formatadores determinísticos e linters rápidos (Fase 8).
+  - `close`: Registra o laudo e gera o commit canônico de encerramento (`closes #<id> - ph9`).
+  - `merge`: **Aposentado.** O Maestro não integra branches (Cláusula 10 do §5.1): o subcomando é recusado, com mensagem apontando para a forja, onde o merge valida o laudo e a tag de fechamento.
+  - `push`: Executa pré-checagens e realiza o envio para o remote autorizado.
+  - `release`: Conduz o processo de tag semântica e auditoria pré-release.
+  - `gost setup/assemble/check`: Configura `.gost/profile.toml`, compila `.gost/GOST.md` + `.gost/rules.toml` e audita regras técnicas.
 
-### 6.2 Política de Cobertura (*Code Coverage*)
-* **Piso Mínimo Inviolável:** A cobertura global de código automatizada **DEVE** ser mantida permanentemente em no mínimo **`90%`**.
-* **Meta de Excelência:** Todo projeto **DEVE** focar ativamente na meta de **`100%`** de cobertura nos módulos centrais de domínio e utilitários.
-* **Critério de Bloqueio:** Qualquer alteração, pull request ou commit que rebaixe a cobertura global abaixo de 90% **DEVE** falhar o pipeline de integração contínua.
-
-### 6.3 Validação Qualitativa: Testes de Mutação
-* A cobertura percentual pura não atesta a eficácia das verificações. Para evitar testes cosméticos (linhas executadas sem asserções de valor real), o projeto **DEVERIA** empregar **Testes de Mutação** (*Mutation Testing*).
-* O teste de mutação introduz falhas sintéticas no código (mutantes); se a suíte de testes continuar passando, o teste é considerado deficiente.
-
-### 6.4 Hermeticidade e Determinismo
-* **Isolamento de Rede:** As suítes de testes unitários, funcionais e de integração **NÃO DEVEM** depender de acesso à internet pública ou serviços remotos. Chamadas externas devem ser simuladas via *mocks*, *stubs* ou *fixtures*.
-* **Limpeza de Estado:** Todo teste que instanciar arquivos, diretórios temporários ou registros em banco **DEVE** destruí-los ao término da execução, garantindo que os testes sejam estritamente idempotentes e executáveis em qualquer ordem.
-
----
-
-## 7. Análise Estática e Tolerância Zero a Avisos (*Zero Warnings*)
-
-A excelência e longevidade do código exigem rigor estrito antes de qualquer execução:
-
-### 7.1 Tolerância Zero a Warnings
-* Todo projeto **DEVE** configurar seus linters e analisadores estáticos com nível de severidade máximo.
-* Avisos (*warnings*) **DEVEM** ser tratados como erros fatais (ex: flags equivalentes a `-D warnings`). Qualquer commit ou PR com alertas pendentes **DEVE quebrar o CI**.
-
-### 7.2 Filosofia de Dependências Mínimas e Auditoria de Segurança
-* **Princípio Anti-Bloat:** A adição de bibliotecas de terceiros **DEVE** ser estritamente justificada no ticket do projeto. Favorece-se soluções leves, bibliotecas padrão e código autônomo.
-* **Auditoria de Vulnerabilidades:** O pipeline de CI **DEVE** executar verificações automatizadas de vulnerabilidades em dependências (*dependency auditing*).
-
-### 7.3 Formatação Determinística Obrigatória (*Zero Bikeshedding*)
-* **Autoridade Automatizada:** Todo repositório **DEVE** adotar um formatador oficial determinístico para cada linguagem do projeto (ex: `rustfmt`, `pint`, `shfmt`, `prettier`/`biome`).
-* **Gate de Verificação no CI:** A conformidade de formatação **DEVE** ser verificada no pipeline de CI com flags equivalentes a `--check` ou `--test`. Qualquer inconsistência visual ou de espaçamento quebra o build.
-* **Fim das Discussões de Estilo:** Nenhuma revisão de código humana ou automatizada deve debater tabs, espaços ou quebras de linha; o formatador é a única fonte da verdade.
-
-### 7.4 Higiene Universal de Editores (`.editorconfig`)
-* Todo repositório **DEVE** conter na raiz o arquivo `.editorconfig` padronizando:
-  - Codificação de caracteres: `charset = utf-8`
-  - Fim de linha: `end_of_line = lf`
-  - Inserção de quebra ao final: `insert_final_newline = true`
-  - Remoção de espaços no final de linhas: `trim_trailing_whitespace = true`
-  - Indentação canônica por extensão de arquivo.
-
-### 7.5 Validação de Integridade Documental e Hiperlinks
-* Repositórios com documentação pública **DEVERIAM** integrar no pipeline de CI utilitários de auditoria de links (ex: `lychee`) para prevenir referências quebradas (404), links canônicos `hreflang` inconsistentes ou âncoras órfãs.
+### 6.3 Protocolo de Comandos para Agentes de IA
+Agentes autônomos de IA devem seguir o vocabulário de comandos operacionais determinísticos:
+* `DCPD`: Despacho completo com planejamento e documentação prévia.
+* `DCP`: Despacho padrão de implementação e correção.
+* `PLAN`: Elaboração e detalhamento de plano de ação sem escrita de código.
+* `TDD`: Execução estrita do ciclo Red-Green-Refactor.
+* `AUDIT`: Auditoria estática de conformidade e integridade.
+* `FIX`: Correção de bugs pontuais com teste de regressão comprovado.
+* `RELEASE`: Preparação e condução de versão estável.
 
 ---
 
-## 8. Vitrine Pública e Documentação Web
+## 7. Estratégia de Testes e Cobertura
 
-Todo repositório GOST **DEVE** manter uma vitrine pública de documentação estática no diretório `./site`.
+### 7.1 Taxonomia de Testes
+1. **Testes Unitários:** Isolamento absoluto, sem dependência de I/O externo, execução em milissegundos.
+2. **Testes Funcionais:** Validação de regras de negócio e transformações de dados.
+3. **Testes de Integração:** Validação entre subsistemas internos e adaptadores concretos.
+4. **Testes Ponta a Ponta (E2E):** Simulação de interação real de usuários em navegadores headless via Playwright quando aplicável.
 
-1. **Acessibilidade Universal:** O site de documentação **NÃO DEVE** depender de etapas de compilação complexas para visualização básica; HTML/CSS/JS puros ou geradores ultra-leves são encorajados.
-2. **Segurança HTTP:** O diretório de publicação **DEVE** conter cabeçalhos HTTP mínimos de segurança (arquivo `_headers` ou equivalente):
-   - `X-Content-Type-Options: nosniff`
-   - `X-Frame-Options: DENY`
-   - `Referrer-Policy: strict-origin-when-cross-origin`
-3. **Publicação Contínua:** A documentação **DEVE** ser publicada automaticamente via pipeline de CI/CD a cada push no branch principal (`main`).
+### 7.2 Delegação de Cobertura para a Esteira
+* **Piso Mínimo Inviolável:** A cobertura global de testes automatizados **DEVE** ser de no mínimo **`90%`**, com meta de **`100%`** no domínio.
+* **Aferição na Esteira Remota:** A verificação estrita de cobertura com quebra de build é critério bloqueante delegado categoricamente à esteira remota hermética (`ci.yml`), liberando o fluxo de desenvolvimento local de overhead excessivo.
+* **Testes sem Asserção:** Teste desprovido de asserção verificável **não conta** para a cobertura nem para a prova de vermelho da Fase 4 (§5.3).
 
-### 8.1 Tipologia de Vitrines Web (`site_type: doc` vs `site_type: app`)
-A norma GOST reconhece a distinção categórica entre repositórios cujo artefato público é a documentação técnica e repositórios cuja vitrine hospeda a própria aplicação gráfica/interativa:
-
-1. **Repositórios de Documentação / Bibliotecas / CLI (`site_type: doc`):**
-   - O diretório `./site/` serve diretamente a vitrine de documentação do software.
-   - O arquivo `./site/index.html` apresenta a documentação técnica, tutoriais ou especificação do projeto.
-2. **Repositórios de Aplicação Web / SPA / WASM (`site_type: app`):**
-   - O diretório `./site/` hospeda o próprio software em execução no cliente (ex: bundles WASM em Dioxus, SPAs interativas como Navalha, Joaju ou KokoroSim).
-   - O arquivo `./site/index.html` atua como ponto de montagem da interface gráfica do usuário (`<div id="main"></div>`).
-   - A documentação de usuário, manuais, guias de presets e help **DEVEM** residir sob o subdiretório `./site/doc/` (ex: `https://<app>.2lp.in/doc`), preservando a raiz limpa para a experiência da aplicação.
-
-### 8.2 Single Source of Truth para Documentação e Proibição de Duplicação
-Para eliminar a divergência crônica entre READMEs, arquivos de especificação e páginas web estáticas:
-1. **Redação Exclusiva em Markdown:** Todo conteúdo documental, manuais de usuário, presets e especificações de engenharia **DEVEM** ser mantidos e versionados exclusivamente em arquivos Markdown (`README.md`, `SPEC.md`, `profile.md`, `CUSTOM.md` ou diretório `docs/`).
-2. **Proibição de Duplicação Manual em HTML:** É expressamente vedado manter cópias manuais de textos longos em arquivos HTML estáticos. A documentação web (seja em `site/index.html` para `site_type: doc` ou em `site/doc/` para `site_type: app`) **DEVE** consumir, referenciar ou compilar automaticamente os arquivos Markdown fonte através do pipeline do CCCP ou de micro-renderizadores client-side ultra-leves.
-3. **README da Raiz como Portal Enxuto:** Em repositórios com documentação web abrangente, o `README.md` na raiz do repositório deve operar como portal conciso (até 50 linhas com propósito, badges, como iniciar e links para a vitrine oficial), evitando duplicar manuais completos que já habitam a vitrine.
-
-### 8.3 Segregação Canônica: Vitrine Estática vs. Serviços Dinâmicos
-* **Papel do `./site`:** A vitrine pública estática (publicada em `*.2lp.in` via Cloudflare Workers / Pages) destina-se estritamente à documentação, tutoriais e interfaces de demonstração estáticas.
-* **Isolamento de Backends:** Aplicações dinâmicas, APIs, REPLs e daemons locais **NÃO DEVEM** expor credenciais, chaves ou sockets diretamente no diretório estático.
-* **Guia de Conectividade:** A documentação estática de projetos dinâmicos **DEVE** conter uma seção clara descrevendo como acessar o serviço vivo (portas padrão, variáveis de ambiente e topologia de acesso).
-
-### 8.2 Padrão de Resiliência para Clientes Móveis e Redes Instáveis
-Sistemas que exponham interfaces web para uso em smartphones ou sob redes suscetíveis a oscilações (4G/5G, trocas de antenas, conexões móveis fracas) **DEVEM** adotar o padrão assíncrono resiliente:
-1. **Idempotência no Envio:** Cada requisição do cliente deve portar um identificador exclusivo (`client_id`). Retentativas automáticas sob perda de sinal nunca devem duplicar ações no servidor.
-2. **Desacoplamento de Requisição:** O backend deve persistir o job na fila e devolver resposta imediata (`HTTP 200/202`) em milissegundos, liberando a conexão de rede móvel.
-3. **Short Polling Indestrutível:** Preferência por sondagem curta periódica sobre conexões persistentes contínuas (WebSockets/SSE), as quais tendem a quebrar silenciosamente durante trocas de torres de celular ou transições de rede.
-
-### 8.3 Rodapé Canônico em Duas Linhas (Autoria, Identidade & Soberania)
-Todo aplicativo com interface gráfica, vitrine pública ou documentação estática (`./site`) **DEVE** exibir o rodapé canônico formatado em **duas linhas rigorosamente estruturadas**:
-* **Linha 1 — Afirmação Identitária & Transfeminista:**  
-  `Orgulhosamente produzido por uma [travesti latina](https://travesti.2lp.in/<lang>/) 🏳️‍⚧️ :)`  
-  - O termo *travesti* permanece rigorosamente sem tradução em todos os idiomas; o adjetivo adapta-se gramaticalmente à língua nativa com link direcionado à definição canônica.
-* **Linha 2 — Metadados de Soberania, Autoria e Licença:**  
-  `{Nome do App} v{Versão} • por [Lumen Pink](https://lumen.pink) • {País / Brasil} 🇧🇷 • [{Licença}](LICENSE)`  
-  - Identifica o nome da aplicação, versão extraída de `VERSION`, autoria soberana, bandeira e link direto para o arquivo de licença.
+### 7.3 Mutação Restrita ao Diff
+Na Fase 7 local, as ferramentas de teste de mutação devem operar restritas ao diff de alterações (`--in-diff` ou `--git-diff-lines`), deixando baterias globais de mutação para esteiras de auditoria periódica.
 
 ---
 
-## 9. Integração e Validação Contínua (CI/CD)
+## 8. Análise Estática e Tolerância Zero a Avisos (*Zero Warnings*)
 
-### 9.1 Separação Obrigatória de Jobs: Testes vs. Publicação
-Todo pipeline de CI **DEVE** declarar seus estágios em jobs estritamente separados:
+### 8.1 Tolerância Zero a Warnings
+Linters e analisadores estáticos devem operar com severidade máxima (ex: `-D warnings`). Avisos são tratados como erros fatais e bloqueiam a integração. É proibida a permanência de tokens de depuração (`dbg!`, `debugger;`, `var_dump`, `dd()`, `print_r`) em código final.
 
-* **Job `test`** (obrigatório em todo repositório):
-  - Lint, análise estática e Zero Warnings
-  - Execução completa da suíte de testes (unitários, funcionais, integração, E2E)
-  - Gate de cobertura (≥ 90%)
-  - Auditoria de dependências
-* **Job `deploy-*`** (somente quando aplicável):
-  - **DEVE** declarar `needs: [test]` — nunca roda sem testes aprovados
-  - **DEVE** condicionar execução ao branch principal (`if: github.ref == 'refs/heads/main'`)
-  - Publica artefatos, documentação estática ou binários de release
-
-A separação explícita garante que os estágios de validação ocorram de forma isolada, e que cada etapa seja inspecionável nos logs de CI.
-
-* **Compilação Soberana Exclusiva na Esteira e Proibição de Builds de Release Locais:** Todo e qualquer binário final de distribuição, pacote executável ou artefato de release **DEVE** ser compilado exclusivamente através da esteira automatizada de CI/CD (Forgejo Actions / GitHub Actions) em containers herméticos a partir da branch principal integrada. É **TERMINANTEMENTE PROIBIDO** compilar releases pesadas (`cargo build --release`, cross-compilação ou empacotamento para distribuição) no ambiente local de desenvolvimento. A estação local de trabalho destina-se estritamente às fases ágeis de especificação, testes unitários rápidos, formatação (`fmt`), linter (`clippy`) e inspeção de tipos, operando obrigatoriamente com limite conservador de concorrência (`jobs = 1` no compilador).
-* **Deploy Exclusivo via Esteira Automatizada de CI/CD:** Todo e qualquer deploy de aplicações, serviços, daemons e documentação **DEVE** ocorrer exclusivamente através da esteira remota de CI/CD da forja a partir da branch principal devidamente integrada. É **TERMINANTEMENTE PROIBIDO** realizar deploys manuais ou ad-hoc a partir da máquina local do desenvolvedor ou de agentes de inteligência artificial.
-
-### 9.2 Gate Leve de Pre-Push e Gate Pré-Tag com `act`
-Para harmonizar agilidade no desenvolvimento local com rigor máximo nas entregas:
-
-1. **Pre-Push Leve e Instantâneo:** O hook `pre-push` executado pelo Git **NÃO DEVE** disparar executores de containers pesados (`act`) durante o fluxo diário de trabalho. O `pre-push` atua estritamente como um gate de conformidade semântica leve: valida a sincronia do arquivo `VERSION`, integridade de referências a tickets e consistência de tags Git, permitindo `git push` imediato.
-2. **Gate Pré-Tag com `act` (Auditoria de Release):** O gate de validação em container via `act` (com infraestrutura idêntica ao runner remoto) **DEVE** ser acionado exclusivamente como **Gate Pré-Tag** no comando de criação de release (`cccp tag`). Nenhuma tag de release estável pode ser selada ou assinada sem aprovação integral prévia na auditoria do container.
-
-### 9.3 Degradação Graciosa do Gate Pré-Tag
-Se o ambiente de execução de containers (Docker daemon ou socket) não estiver disponível no momento do `cccp tag`, o gate **DEVE**:
-- Emitir aviso claro indicando a ausência do executor local.
-- Permitir bypass consciente exclusivamente mediante confirmação explícita do desenvolvedor (`--force` ou `--skip-ci`), registrando a exceção nos logs.
-
-### 9.4 Distribuição Canônica Soberana na Banca e Armazenamento em R2
-
-Para preservar as forjas Git (Codeberg/Forgejo) contra inchaço (*bloat*) e garantir distribuição atômica resiliente:
-
-1. **A Banca como Vitrine e Repositório Soberano Oficial:**
-   - A **Banca** (`https://banca.2lp.in/downloads/`) é a autoridade canônica soberana para catálogo, consulta e distribuição de binários, ferramentas CLI e instaladores do ecossistema.
-   - Todo software executável distribuído **DEVE** disponibilizar subcomando de auto-atualização atômica (`<app> update` e `<app> check-update`) que consome o catálogo oficial da Banca.
-2. **Proibição Absoluta de Bloat na Forja Git:**
-   - Binários compilados, executáveis estáticos (`musl`), bibliotecas, instaladores e tarballs de release **NUNCA DEVEM** ser hospedados nas releases da forja Git nem comitados no histórico do repositório.
-3. **Armazenamento Canônico em Object Storage (Cloudflare R2):**
-   - Todos os artefatos de release compilados pela esteira **DEVEM** ser publicados diretamente em Object Storage (Cloudflare R2) sob o domínio unificado `*.2lp.in`.
-   - Acesso e distribuição ocorrem via CDN global sem cobrança de taxa de saída (*egress-free*), com suporte a *HTTP Range Requests* (RFC 7233) e hashes criptográficos (`sha256`).
-4. **Política de Retenção Estrita (5 Stables e 10 Nightlies):**
-   - As esteiras de CI/CD **DEVEM** impor rotina de limpeza automatizada mantendo estritamente no storage:
-     - **Canal Estável (`stable`)**: Até **5 versões estáveis** mais recentes, mantendo um alias simbólico fixo apontando para a última versão (`stable-latest`).
-     - **Canal Nightly (`nightly`)**: Até **10 compilações atômicas de commit** mais recentes, mantendo um alias simbólico fixo apontando para a última compilação (`nightly-latest`).
-   - Versões que ultrapassem o teto de retenção devem ser expurgadas automaticamente do bucket.
-5. **Manifesto Atômico `index.json`:**
-   - A esteira **DEVE** gerar e atualizar atomicamente um manifesto `index.json` por aplicação na raiz de seu diretório no storage (`downloads/<app>/index.json`), contendo metadados de versões, datas, arquiteturas suportadas e hashes, servindo como fonte da verdade para updaters de terminal e interfaces web.
-6. **Higiene de Branches de Publicação / Pages (Stateless Single-Commit & Force Push):**
-   - Quando a publicação de documentação estática envolver espelhamento em branch Git dedicado (ex: branch `pages`), o pipeline **NÃO DEVE** acumular commits históricos de builds sucessivos.
-   - O pipeline **DEVE** purgar commits antigos criando uma árvore órfã isolada (`--orphan`), contendo rigorosamente um único commit limpo do snapshot atual (`docs(site): deploy [skip ci]`), publicado via `git push --force origin <temp>:pages`.
+### 8.2 Formatação Determinística e `.editorconfig`
+Todo projeto deve adotar um formatador oficial determinístico verificado com flags `--check`. O arquivo `.editorconfig` é obrigatório na raiz e padroniza UTF-8, LF, newline final e remoção de espaços em branco.
 
 ---
 
-## 10. Internacionalização (Intl)
+## 9. Vitrine Pública, SSOT e Banners
 
-A norma GOST impõe disciplina linguística em camadas para conciliar cooperação global com acessibilidade multilíngue irrestrita.
+### 9.1 Topologia de Vitrine e Arquétipos de Aplicação (`APP_TYPE` / `site_type`)
+Todo repositório deve declarar sua natureza estrutural através do metadado `APP_TYPE` (ou `site_type` em `.gost/metadata.json`), categorizado sob quatro arquétipos canônicos:
+1. **`web` (Webapps Autônomas e Autorais):** O componente principal é uma aplicação gráfica interativa web (*ex.: Navalha, Lírica*). A frontpage é a própria aplicação ou manifesto vivo, com liberdade estética e de design absoluta. Documentação técnica e de apoio é embutida sob rota `/docs` ou diretório `docs/`.
+2. **`hybrid` (Aplicações Híbridas):** O foco principal reside no utilitário binário ou serviço compilado, acompanhado de uma interface web por conveniência (*ex.: Lacraia, Lauda*). A frontpage apresenta o produto e documentação de usuário (`docs/user/`), reservando subdiretório dedicado (`web/` ou subrota `/app/`) para a webapp interativa.
+3. **`binary` (Utilitários Binários Puros):** Ferramentas de linha de comando (CLI) ou daemons sem interface web interativa (*ex.: compiladores, utilitários de sistema e motores de auditoria*). O site institucional é 100% voltado à apresentação, manuais de usuário, documentação técnica e notas de versão, gerado de forma determinística por motor SSG padronizado.
+4. **`manifesto` (Documentações e Manifestos Puros):** Projetos estritamente textuais, normativos ou literários sem compilação binária (*ex.: GOST, Travesti*). O site é uma publicação editorial de alta legibilidade, índice remissivo e preservação integral dos textos.
 
-### 10.1 Língua Primária e Segregação por Camadas
-1. **Língua Primária do Repositório (Padrão CCCP):** Cada repositório **DEVE** declarar sua língua de trabalho primária na configuração do CCCP (`agent_var_lang`). Ela atua como idioma canônico para especificação de requisitos, fonte primária para as traduções e **fallback obrigatório** em runtime caso uma chave de tradução em outro idioma não esteja presente.
-2. **Código-Fonte e Identificadores:** **DEVEM** ser escritos estritamente em **Inglês** (nomes de variáveis, funções, tipos, constantes e endpoints de API).
-3. **Histórico de Commits e Tags:** **DEVEM** ser redigidos em **Inglês** seguindo a especificação de Conventional Commits (`feat:`, `fix:`, `docs:`, etc.).
-4. **Triagem de Tickets:** Usuários **PODEM** relatar problemas e descrever features em qualquer idioma; ferramentas automatizadas de triagem (ex: `diva`) **DEVEM** estruturar o ticket na língua primária configurada no CCCP.
+### 9.2 SSOT em Markdown e README Enxuto
+* **SSOT:** Documentações, manuais e guias residem estritamente em Markdown. É proibido duplicar textos extensos manualmente em HTML.
+* **README Enxuto:** O arquivo `README.md` na raiz deve ter um teto rígido de **50 linhas**, servindo como portal rápido para a vitrine oficial.
 
-### 10.2 A Matriz Canônica das 10 Línguas Oficiais (App e Documentação)
-**TODO O APLICATIVO** (interfaces de usuário, CLI, menus, mensagens de erro e logs amigáveis) e **TODA A DOCUMENTAÇÃO PÚBLICA** (`./site`) **DEVEM** fornecer paridade completa de tradução nas **10 Línguas Oficiais da Norma GOST**:
+### 9.3 Banner Open Graph Minimalista
+* **Resolução:** `1200 × 630 px` com Safe Zone centralizada 4:3 (`720–840px` $\times$ `500px`).
+* **Conteúdo Visual:** Apenas o ícone/logo sobre as cores do tema e o texto `{title} — {tagline}` ($\le 65$ caracteres). Veto a badges de linguagem ou links impressos diretamente na imagem.
+* **Sincronia de Meta Tags:** `<meta property="og:title">` deve equivaler a `{title} — {tagline}`, e `<meta property="og:description">` ao `{summary}` ($\le 140$ caracteres).
 
-| Código ISO | Idioma | Endônimo Nativo | Direção | Papel / Escopo |
-|:---:|---|---|:---:|---|
-| **`en`** | English | English | LTR | Baseline técnico universal e de engenharia |
-| **`pt`** | Portuguese | Português (Brasil / Portugal) | LTR | Língua nativa do ecossistema central |
-| **`es`** | Spanish | Español | LTR | Integração ibérica e América Latina |
-| **`fr`** | French | Français | LTR | Comunidade internacional e difusão francófona |
-| **`de`** | German | Deutsch | LTR | Engenharia e ecossistema de software europeu |
-| **`it`** | Italian | Italiano | LTR | Comunidade técnica e polo de computação mediterrâneo |
-| **`ru`** | Russian | Русский | LTR | Referência estética e técnica da linhagem soviética / GOST |
-| **`zh`** | Chinese | 中文 (简体中文) | LTR | Maior base populacional e polos tecnológicos da Ásia |
-| **`ja`** | Japanese | 日本語 | LTR | Vanguarda técnica, comunidade open source e estética |
-| **`ar`** | Arabic | العربية | **RTL** | Grande bloco linguístico global e representação do Oriente Médio |
+### 9.4 Rodapé Canônico em Duas Linhas
+Aplicações e documentações estáticas devem exibir rodapé em duas linhas:
+* **Linha 1 — Afirmação Identitária:** Definida e parametrizada conforme o perfil adotado.
+* **Linha 2 — Metadados de Versão e Licença:** `{Nome do App} v{Versão} • [{Licença}](LICENSE)`.
 
-### 10.3 Requisito de Direcionalidade (RTL) no App e na Doc
-* Tanto a interface gráfica/CLI do aplicativo quanto as páginas de documentação para o Árabe (`ar`) **DEVEM** implementar suporte nativo a layouts **Right-to-Left** (`dir="rtl"`).
-* O design de interface e CSS **DEVE** utilizar propriedades lógicas bidirecionais (ex: `margin-inline-start`, `padding-inline`, `start`/`end`) para alternância fluida entre LTR e RTL sem quebras visuais.
-
-### 10.4 Arquitetura de Localização no Aplicativo e no Site
-1. **No Aplicativo:** Pacotes de tradução mantidos em formato estruturado (ex: `locales/<lang>.json` ou catálogos nativos da linguagem) contendo 100% de paridade de chaves com relação à língua primária do CCCP. Em caso de ausência de chave em tempo de execução, o sistema **DEVE** recorrer ao texto na língua primária configurada no CCCP.
-2. **Na Documentação:** Subdiretórios dedicados `./site/<lang>/index.html`. A raiz `./site/index.html` atua como roteador cliente:
-   - Detecta preferência salva em `localStorage.getItem('doc_lang')`.
-   - Detecta idioma do cliente via `navigator.language`.
-   - Redireciona com fallback seguro para a língua primária do CCCP (ou `en/`).
-   - Expõe links canônicos `rel="alternate" hreflang="<lang>"` para indexação de motores de busca.
+### 9.5 Cabeçalhos HTTP de Segurança
+A vitrine estática deve declarar cabeçalhos `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` e `Referrer-Policy: strict-origin-when-cross-origin` em `site/_headers` ou `wrangler.jsonc`.
 
 ---
 
-## 11. Metadados Sociais e Cards de Compartilhamento (Padrão KokoroSim)
+## 10. Esteira Hermética de CI/CD
 
-O compartilhamento de links de repositórios em plataformas sociais e mensageiros (WhatsApp, Telegram, Twitter/X, Discord, LinkedIn, iMessage) exige blindagem técnica contra recortes arbitrários e truncamento de texto.
+### 10.1 Arquivos de Esteira e Hermeticidade
+* **Dois Caminhos Legítimos, Um Arquivo por Caminho:** A automação reside em **um único arquivo por caminho**: `.forgejo/workflows/ci.yml` (esteira da forja de casa) e/ou `.github/workflows/ci.yml` (checks no espelho). A unicidade canônica (§2.4) é por caminho e por responsabilidade: nunca dois arquivos com a mesma responsabilidade no mesmo caminho.
+* **Divisão "Checks Fora, Publica em Casa":**
+  - O arquivo `.github/workflows` é **somente de checks** (`fmt`, `clippy`, testes), executados no espelho: **sem segredos, sem registro interno e sem nenhum passo de publicação**. Formato obrigatório com a guarda contra disparo duplicado pelo *fallback* da forja: `if: github.server_url == 'https://github.com'`.
+  - **Publicação é ato dos serviços de casa, não de job de workflow:** quem publica é o ecossistema de casa (Gossnab/Kombinat/`cccp release`), a partir de checks verdes — a versão `dev` é publicada pelo Kombinat sob despacho do Gossnab, acionado pelo webhook de checks verdes no espelho; artefatos compilados seguem a camada própria do §10.8; imagens de contêiner publicam-se direto no GHCR e os destinos de casa apenas as puxam no deploy. Nenhuma credencial de escrita de casa reside em CI externa.
+  - Os checks externos leem os pacotes públicos do registro da casa por **leitura anônima**, sem token: pacote público não exige segredo para ser lido por uma esteira de checks.
+* **Hermeticidade (nos dois caminhos):** São proibidos comandos de download ou instalação em runtime (`apt-get`, `apk add`, `pip install`, `npm i -g`, `cargo install`, `wget`, `curl`). Todas as ferramentas necessárias devem estar pré-instaladas na imagem do runner (família de imagens `gost-ci`, servida pelo GHCR); ferramenta que falta se resolve na imagem, nunca com passo de instalação no workflow.
 
-### 11.1 Dimensões e Formato do Banner Gráfico
-* **Resolução Obrigatória:** Exatamente **1200 × 630 pixels** (proporção 1.91:1, formato PNG otimizado, RGB).
-* **Localização Padrão:** `./site/assets/og_preview.png`.
+### 10.2 Filas Canônicas e Dependência Estrita
+* Filas padronizadas: `test` (Quality Gate), `build`/`release` e `deploy`.
+* A fila `test` é obrigatória; todas as filas posteriores devem declarar expressamente `needs: [test]`.
+* Builds de release e empacotamento ocorrem exclusivamente na esteira; é proibido compilar releases pesadas na máquina local.
+* As filas de publicação (`build`/`release`/`deploy`) executam-se pelos serviços de casa (§10.1); o arquivo de checks externo contém apenas a fila `test` e suas dependências de verificação.
 
-### 11.2 Safe Zone 4:3 Centralizada (Anti-Recorte)
-Plataformas móveis (notadamente o WhatsApp) costumam recortar o banner em **1:1 (quadrado)** ou em balões estreitos de chat. Para garantir legibilidade absoluta:
-* **Miolo Central Útil:** Todo o conteúdo textual, logotipos, badges e selos **DEVE** estar contido dentro de um retângulo central com largura entre **720px e 840px** e altura de **500px**.
-* **Sangrias Laterais de Segurança:** As faixas de **180px a 240px** em cada lateral **NÃO DEVEM** conter texto nem elementos essenciais, servindo unicamente para gradiente ou textura de fundo.
-* **Margens Verticais:** Top padding mínimo de **52px** e Bottom padding mínimo de **85px** (para evitar que carimbos de hora, URLs de rodapé ou botões de sobreposição encubram a mensagem).
+### 10.3 Zero Binários no Histórico Git (Regra `GOST-24`)
+É expressamente proibido versionar artefatos compilados, arquivos ELF, pacotes ou tarballs (`.exe`, `.dll`, `.so`, `.tar.gz`, `.zip`, `.deb`, `.rpm`, `.apk`) no repositório Git.
 
-### 11.3 Limites Rígidos de Caracteres (Anti-Truncamento)
-Para impedir que redes sociais apliquem elipses (`...`) decepando palavras:
+### 10.4 Arquitetura de Distribuição Desacoplada e Retenção de Artefatos
+* **Modelo Produtor–Curador Desacoplado:** A publicação de softwares opera sob divisão estrita de responsabilidades:
+  - **Produtor (Repositório do Software):** Compila o código na esteira, calcula os hashes de integridade criptográfica (SHA-256), envia os artefatos diretamente para o storage de distribuição e notifica a autoridade curadora de catálogo via evento estruturado.
+  - **Curador (Repositório Central de Catálogo):** Ouve os eventos, executa auditoria estrita de rede e integridade de checksum dos arquivos novos e do histórico ativo, gerencia a retenção no storage e publica o catálogo consolidado.
+* **Política Mandatória de Retenção e Ciclo de Vida:** Todo catálogo ou esteira de distribuição **DEVE** adotar política formal de retenção e rotação de artefatos por canal de entrega (`stable`, `dev`, etc.), purgando compilações antigas excedentes para impedir a proliferação desgovernada de ativos e garantir previsibilidade de armazenamento. As cotas numéricas e particularidades operacionais são fixadas nos perfis operacionais.
+* **Tolerância Zero a Links Quebrados:** Se qualquer artefato declarado (novo ou histórico ativo) falhar na verificação de rede ou apresentar divergência de checksum, a publicação do catálogo **DEVE** ser abortada preventivamente e um chamado/issue automático **DEVE** ser emitido para o repositório produtor.
 
-1. **Meta Tag `<meta property="og:title">` e `twitter:title`:**
-   - **Faixa Segura:** **50 a 65 caracteres** (limite absoluto: 70 caracteres).
-2. **Meta Tag `<meta property="og:description">` e `twitter:description`:**
-   - **Faixa Segura:** **120 a 155 caracteres** (limite absoluto: 160 caracteres).
-   - Deve ser auto-contida e evitar redundância com o título.
-3. **Badge Superior Impresso na Imagem:**
-   - **Máximo:** **35 caracteres**, em caixa alta (ex: `OPEN SOURCE // RUST + WASM`).
-4. **Título Principal na Imagem:**
-   - **Máximo:** **35 a 45 caracteres** (distribuído em 1 ou 2 linhas nítidas, tipografia bold de alto contraste).
-5. **Subtítulo / Linha de Apoio na Imagem:**
-   - **Máximo:** **50 a 60 caracteres** em linha única.
-6. **Rodapé Integrado na Imagem:**
-   - Indicador de URL canônica limpa (`<repo>.2lp.in`) e termo de licença contidos na largura de 720px.
+### 10.5 Publicação dos Repos Normativos Somente por Tag
+* **Âmbito Restrito:** Esta regra vale **exclusivamente** para os 4 repositórios normativos (`gost`, `gosplan`, `gost-profile-kollontai` e `gost-profile-lilya`). Os demais repositórios seguem com os canais `dev` + `stable` definidos nos perfis, sem este portão.
+* **Portão de Publicação:** Nos repositórios normativos, a publicação (o job `deploy-site` da esteira) dispara **somente em tag `v*`**: o gatilho de `push` inclui `tags: ['v*']` e o job de publicação exige `startsWith(github.ref, 'refs/tags/v')`. Push comum na `main` **não publica nada** nesses repositórios.
+* **Motivo:** O consumidor lê a norma do site publicado e versionado (`versions.json` + `{versão}/RULES.*`), nunca da `main`. Sem o portão, editar o snapshot `site/<versão-vigente>/` e mergear mudaria o texto daquela versão em produção sem que nenhuma versão nova existisse — norma alterada sem versão é indistinguível de norma vigente.
+* **Rito de Release:** A publicação normativa ocorre pelo rito de release do Maestro (auditoria pré-tag, CHANGELOG consolidado, `VERSION` limpo): a versão do pacote sai do arquivo `VERSION`, e tag e `VERSION` **DEVEM** coincidir. Publicar a partir de `VERSION` em `-dev` cai no canal `nightly` e não constitui publicação normativa.
+* **Curadoria do Snapshot:** O snapshot `site/<versão>/` é curado a partir das fontes permanentes da norma; edição de fonte sem atualização do snapshot não chega ao consumidor. A curadoria é passo do rito de release, fora do gatilho automático.
+
+### 10.6 Publicação Dupla de Crates (Registro da Casa × crates.io)
+Esta seção **revoga** a regra antiga de "só registro local" para crates e estabelece a publicação em dois registros. Ao falar em publicar crate, o registro **DEVE** ser nomeado explicitamente (registro da casa ou crates.io) — "publicar" sem registro nomeado é frase incompleta.
+* **Canal `dev` — registro Cargo da casa (Gambi):** As versões de desenvolvimento (`-dev.N`, geradas automaticamente pelo Maestro) publicam-se **somente** no registro da casa, que é o barramento interno da cascata de dependências (o código da cascata é amarrado a `registry = "gambi"`). O registro da casa é público para leitura anônima (§10.1).
+* **Canal estável — crates.io, só via tag:** O crates.io recebe **apenas versões estáveis, publicadas a partir de tag** pelo rito de release. Nenhuma versão `dev` ou pré-estável toca o crates.io.
+* **Prerelease só em casa, sem canal beta:** Não existe rito de beta manual em nenhum registro (nada de `-beta.N` publicado à mão): as únicas versões pré-estáveis são as `dev` automáticas do Maestro, e elas vivem só no registro da casa.
+* **Executor da publicação `dev`:** Quem publica a `dev` é o **Kombinat**, sob despacho do Gossnab: checks verdes no espelho disparam o webhook, o Gossnab valida repo e SHA e despacha, e o Kombinat publica com `cargo publish --no-verify` a partir do mesmo commit testado — só o SHA aprovado. A CI externa não publica artefato nenhum e nenhuma credencial de escrita de casa reside fora de casa. Webhook perdido não trava o fluxo: webhook gerencia o estado, polling só reconcilia.
+* **Critério Interno × Público:** Vai ao crates.io a crate **pública por desenho**: biblioteca ou ferramenta destinada a consumidores fora da fábrica, sem dependência de infraestrutura interna. Ficam **só no registro da casa**: crates internas de suporte ao ecossistema, forks de projetos de terceiros e crates que embutam endereços ou credenciais de infraestrutura interna.
+* **Guardas do Release:** O rito de release **recusa** publicar aplicação Rust com dependência em versão `dev` — estabiliza-se a dependência antes, na ordem topológica da cascata. A reescrita de manifesto para o crates.io (remoção do `registry = "gambi"` das dependências internas) ocorre **somente na cópia do artefato de release**, nunca na `main`.
+* **Cascata sem Verificação Local:** Ao propagar um bump de dependência, a cascata **não** executa verificação local (`cargo check`): o portão é a CI do PR do bump no espelho, e o merge — ato exclusivo da forja (§5.1, Cláusula 10) — só ocorre com o verde lido no run. Em vermelho, o PR do bump fica aberto e visível na forja, sem laço de repetição.
+* **Descomissionamento do `crates.2lp.in`:** O registro antigo é desligado ao fim da migração, em **ordem obrigatória**: primeiro migram-se todos os consumidores para a nova fonte (registro da casa), e só depois o registro antigo é desligado. Desligar antes de migrar é violação desta norma.
+
+#### 10.6.1 Convenção de Nomes Públicos no crates.io
+* **Prefixo `gost-` para a toolchain normativa:** As ferramentas do ecossistema GOST publicam no crates.io com o prefixo `gost-` no nome público do pacote: `gost-cccp`, `gost-gossnab`, `gost-lunokhod`, `gost-kombinat` (nomes verificados livres no crates.io em 2026-12-15). O prefixo não é enfeite: é disponibilidade (o nome puro `cccp` pertence a terceiro desde 2018) e identidade do ecossistema.
+* **Produtos fora da toolchain:** Aplicações e produtos que não são toolchain normativa usam o nome próprio do produto; quando o nome puro estiver ocupado ou for ambíguo, usa-se sufixo descritivo — caso canônico: o CLI do Fuxico publica como `fuxico-cli` (`fux` é de terceiro).
+* **Pacote × binário:** A convenção renomeia **somente o pacote** (o campo `name` do `Cargo.toml`). O **binário mantém o nome original**, declarado explicitamente via `[[bin]]` — nenhum binário é renomeado por causa desta convenção.
+* **Âmbito:** A convenção vale apenas para o nome público no crates.io. No registro da casa e no uso interno, os nomes seguem **sem prefixo**, como sempre foram.
+
+### 10.7 Pacotes Públicos e Imagens de CI
+* **Packages Públicos, Leitura Anônima:** Os packages do registro da casa (crates, pacotes genéricos e demais artefatos de registro) são **públicos**: qualquer consumidor os lê **sem token** — inclusive os checks externos (§10.1) e a cascata de dependências. Fica **aposentada** a peça de desenho "token `read:package` como secret": nenhum texto normativo ou desenho derivado prescreve token para leitura de pacote ou imagem. Público é o acesso de **leitura**; a escrita continua sendo ato credenciado dos serviços de casa (§10.1, §10.6).
+* **Imagens de Contêiner Fora do Registro Local:** Abandona-se a publicação de imagens de contêiner no registro local. As imagens de CI (família `gost-ci`) publicam-se no **GHCR** — decisão de 2026-12-15, com o Docker Hub descartado pelo limite de pulls anônimos. As referências de imagem nos workflows apontam para o GHCR, e os destinos de casa apenas **puxam** a imagem pronta no deploy, sem construir nem hospedar registro local de imagens.
+
+### 10.8 Camada de Artefatos Compilados
+Crates são **fonte** (§10.6); artefato compilado é **outra camada**, com fluxo próprio — esta seção é a norma da camada.
+* **Quem Compila:** O artefato é compilado pela CI externa (GitHub Actions), **no mesmo workflow e commit dos checks**: artefato só nasce de commit com checks verdes.
+* **Release no GitHub:** O artefato é anexado a uma release no próprio GitHub — a versão estável, na tag; o canal `dev`, em **prerelease rolante**. Quem publica a release é o **token embutido do Actions**, de escopo restrito àquele repositório: nenhuma credencial pessoal participa do fluxo.
+* **Redistribuição pelo Kombinat:** Release pública é download público sem autenticação: o **Kombinat** busca o artefato na release e o redistribui aos destinos de casa declarados na entrega (`delivery.toml`), que seguem como vitrines de casa.
+* **Inventário Canônico de Artefatos e Destinos:**
+  - APK da La Craia → Banca → índice da Pratilera (com canal `dev` contínuo a partir da `main`);
+  - biblioteca C-ABI do lunokhod (`.so`) e binários das ferramentas → Banca;
+  - imagens de contêiner → **GHCR direto** (§10.7): fogem deste passeio, e os destinos de casa só as puxam no deploy;
+  - pacotes de site → registro da casa via Gossnab: fluxo próprio, **fora** desta camada.
+* **Distinção Obrigatória — Entrega × Verificação:** **Compilação de entrega** (esta seção: produzir o artefato que chega ao destino) não se confunde com **compilação de verificação** da cascata de dependências — que é a CI do PR do bump (§10.6), sem `cargo check` local. Esta seção trata somente de artefatos de entrega.
 
 ---
 
-## 12. Arquitetura de Domínio e SOLID Pragmático
+## 11. Internacionalização (Intl)
 
-A longevidade, manutenibilidade e velocidade de evolução de um projeto dependem do desacoplamento estrito entre as regras centrais de negócio e os subsistemas voláteis de entrada/saída (I/O). O GOST adota uma abordagem de arquitetura hexagonal (Portas e Adaptadores) pragmática, orientada à hermeticidade e avessa a overengineering.
+### 11.1 Paridade Matemática de Chaves nas 10 Línguas
+Projetos internacionalizados devem manter paridade estrita de chaves nos 10 idiomas canônicos: `en`, `pt`, `es`, `fr`, `de`, `it`, `ru`, `zh`, `ja` e `ar`.
 
-### 12.1 Desacoplamento de Domínio e DIP (Ports & Adapters)
-1. **Inversão de Dependência (DIP):** Módulos centrais de alto nível (*Core / Domínio*) **NÃO DEVEM** depender de módulos de baixo nível (bancos de dados, frameworks web, bibliotecas de rede, filesystem, drivers de terminal). Ambos **DEVEM** depender de abstrações (interfaces ou traits).
-2. **Direção Unidirecional de Dependências:** A dependência aponta invariavelmente para dentro. O Core **NUNCA DEVE** importar ou referenciar adaptadores de infraestrutura.
-3. **Portas de Entrada (*Driving / Input Ports*):** Interfaces expostas pelo Core que definem os casos de uso do sistema (invocadas por controllers HTTP, comandos CLI, consumidores de fila).
-4. **Portas de Saída (*Driven / Output Ports*):** Contratos (interfaces/traits) declarados pelo Core para suprir suas necessidades de comunicação externa (persistência, envio de eventos, relógio do sistema, clientes HTTP). Os adaptadores de infraestrutura implementam esses contratos.
+### 11.2 Suporte RTL e Propriedades Lógicas
+O idioma árabe (`ar`) requer ativação do atributo `dir="rtl"`. Interfaces devem empregar propriedades lógicas em CSS (`margin-inline`, `padding-inline`), banindo propriedades físicas horizontais estáticas.
 
-### 12.2 Hermeticidade Absoluta e Testes em Memória
-1. **Determinismo em Milissegundos:** A suíte de testes unitários do Core **DEVE** executar em isolamento absoluto de I/O, rodando em microssegundos ou milissegundos sem depender de sockets, containers, daemons externos ou arquivos em disco.
-2. **Adoção Canônica de In-Memory Fakes:** Para satisfazer as Portas de Saída nos testes de domínio, o projeto **DEVE** priorizar o uso de **Adaptadores em Memória** (*In-Memory Fakes* ou *stubs* leves) em vez de bibliotecas pesadas de mock dinâmico.
-3. **Repositórios em Memória:** Estruturas simples baseadas em arrays, listas ou mapas nativos da linguagem que simulam o armazenamento preservando a semântica da porta. Isso elimina complexidade de mocking frágil, facilita refatorações seguras e garante hermeticidade total.
+---
 
-### 12.3 Filosofia de Tipos Primitivos e Validação na Borda (*Parse, Don't Validate*)
-1. **Princípio Anti-Bloat:** O GOST rejeita o excesso de cerimônia de *Value Objects* anêmicos (proliferação de classes invólucro vazias para cada string ou número básico sem comportamento real associado).
-2. **Validação e Parse na Borda (*Edge Validation*):** Toda entrada de dados brutos (requisições HTTP, argumentos de linha de comando, mensagens de fila, payloads JSON) **DEVE** ser sanitizada, validada e tipada na borda do sistema (adaptadores de entrada, DTOs de request, validadores de borda).
-3. **Primitivos Confiáveis no Core:** Uma vez que os dados ultrapassam a fronteira da borda e adentram o Core, este opera com tipos primitivos nativos da linguagem (`string`, `int`, `float`, `bool`, tuplas, structs transparentes) ou tipos agregados claros, confiando nos dados já parsed. Tipos dedicados são reservados para conceitos que realmente encerram invariantes complexas ou regras de negócio vivas.
+## 12. Arquitetura de Domínio, DDD e SOLID (Regra `GOST-27`)
 
-### 12.4 Modelagem de Estados Finitos com Enums Nativos
-1. **Proibição de Tipos Fracos para Estado:** É estritamente **PROIBIDO** o uso de strings soltas (*stringly-typed*) ou inteiros arbitrários para representar estados de processos, status de ciclo de vida ou categorias fixas.
-2. **Enums Nativos da Linguagem:** Estados de entidades e máquinas de estado finitas **DEVEM** ser expressos através de `enum` nativo da linguagem (ex: *backed enums* em PHP 8.1+, `enum` em Rust).
-3. **Coesão Comportamental:** Métodos de verificação de transições válidas, predicados e propriedades derivadas **DEVEM** ser encapsulados no próprio enum ou no modelo de domínio, permitindo verificação estática de exaustividade em tempo de compilação ou análise estática (Zero Warnings).
+### 12.1 Pureza de Domínio (Zero I/O no Core)
+O diretório e módulos de domínio/core (`src/domain/`, `lib/core.sh`, `internal/domain/`, etc.) **NÃO DEVEM** conter operações ou importações diretas de I/O (rede, filesystem, banco de dados, variáveis de ambiente ou chamadas a processos de sistema).
 
-### 12.5 Princípio de Gradação Arquitetural para Ferramentas e Serviços
-A estrutura arquitetural do repositório **DEVE** ser proporcional à sua responsabilidade:
-1. **Micro-ferramentas e Scripts Únicos:** Utilitários de CLI de escopo restrito ou filtros de terminal **NÃO DEVEM** adotar camadas excessivas de indireção. Devem manter estrutura modular direta (ex: arquivo único ou módulo único contendo funções puras e ponto de entrada).
-2. **Aplicações e Serviços:** Sistemas com regras de domínio ricas, múltiplos casos de uso ou múltiplos adaptadores de transporte **DEVEM** implementar a segregação estrita entre Core (Domínio/Aplicação) e Infraestrutura (Adaptadores/Configuração).
+### 12.2 Inversão de Dependência e In-Memory Fakes
+* O Core comunica-se com o mundo externo exclusivamente através de abstrações (Portas).
+* Mocks dinâmicos pesados são rejeitados em favor de adaptadores em memória leves (*In-Memory Fakes*) baseados em tipos nativos da linguagem.
+* Fakes e adaptadores reais compartilham a mesma suíte de testes de contrato (LSP).
+
+### 12.3 Validação na Borda e Primitivos Confiáveis
+A entrada de dados é validada e sanitizada nas bordas do sistema (*Parse, Don't Validate*). O Core opera com tipos confiáveis e enums nativos da linguagem para modelar estados finitos.
 
 ---
 
 ## 13. Aderência a Padrões de Sistema e Operação (XDG, 12-Factor & OCI)
 
-A integridade e interoperabilidade do software exigem conformidade com convenções maduras do ecossistema Unix/Linux e da computação em nuvem moderna.
+### 13.1 Diretórios do Sistema (XDG Base Directory)
+Aplicações devem respeitar `$XDG_CONFIG_HOME`, `$XDG_DATA_HOME`, `$XDG_STATE_HOME`, `$XDG_CACHE_HOME` e `$XDG_RUNTIME_DIR`. É terminantemente proibido criar arquivos e pastas ocultas soltas na home do usuário (`~/.app`). Devem oferecer suporte a `NO_COLOR`.
 
-### 13.1 Diretórios e Sistema de Arquivos (XDG Base Directory)
-Todo software em conformidade com o GOST que manipule configurações, dados persistentes, caches ou sockets em disco **DEVE** seguir a especificação [XDG Base Directory](https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html).
-* **Proibição de Poluição da `$HOME`:** É estritamente proibido criar arquivos e diretórios ocultos soltos na raiz de `$HOME` (ex: `~/.app` ou `~/.app_history`).
-* **Mapeamento de Variáveis e Fallbacks Canônicos:** Caso a variável de ambiente não esteja definida ou esteja em branco, o software **DEVE** aplicar obrigatoriamente os seguintes caminhos padrão:
-  - **Configurações:** `$XDG_CONFIG_HOME` ➔ Fallback: `~/.config/<app>/`
-  - **Dados Persistentes:** `$XDG_DATA_HOME` ➔ Fallback: `~/.local/share/<app>/`
-  - **Estado Dinâmico & Histórico:** `$XDG_STATE_HOME` ➔ Fallback: `~/.local/state/<app>/`
-  - **Cache Volátil:** `$XDG_CACHE_HOME` ➔ Fallback: `~/.cache/<app>/`
-  - **Sockets e IPC em Runtime:** `$XDG_RUNTIME_DIR` ➔ Fallback: `/run/user/$UID/<app>/` (ou `/tmp/<app>-$UID/` com permissão restrita).
-* **Permissões de Segurança:** Diretórios e arquivos contendo credenciais, tokens ou certificados sob o padrão XDG **DEVEM** ser criados com permissões restritas de acesso (`chmod 0700` para diretórios e `chmod 0600` para arquivos).
-
-### 13.2 Precedência de Configuração e Formato de Parâmetros
-O software **DEVE** resolver parâmetros operacionais seguindo a seguinte hierarquia estrita de precedência (da **maior** para a **menor** prioridade):
-1. **Flags de Linha de Comando (CLI):** Parâmetros passados explicitamente na chamada (`--port 8080`).
-2. **Variáveis de Ambiente do Processo:** Variáveis exportadas no shell ou container (`APP_PORT=8080`).
-3. **Arquivo `.env` Local:** Arquivo de conveniência no diretório atual de execução (*cwd*).
-4. **Configuração Local do Projeto:** Arquivos de projeto no repositório (`./config.env` ou `./.apprc`).
-5. **Configuração de Usuário no XDG:** `$XDG_CONFIG_HOME/<app>/config.env`.
-6. **Configuração Global do Sistema:** `/etc/<app>/config.env`.
-7. **Defaults Embutidos no Binário:** Valores padrão seguros compilados internamente.
-
-* **Formato de Configuração Plano (`CHAVE=VALOR`):** Para garantir interoperabilidade direta com scripts POSIX Shell sem dependências pesadas de compilação ou parsing (anti-bloat), arquivos de configuração editáveis **DEVEM** adotar formato de pares chave-valor compatíveis com Shell (`KEY="value"`). Para metadados hierárquicos complexos que ultrapassem chave-valor simples, o formato canônico é o **JSON**.
-
-### 13.3 Filosofia Universal Twelve-Factor (12-Factor)
-O manifesto [Twelve-Factor App](https://12factor.net/) **DEVE** orientar o design não apenas de microsserviços web, mas universalmente de qualquer serviço, daemon, bot ou ferramenta de linha de comando:
-1. **I. Codebase Único:** Rastreado em controle de versão com histórico rastreável via tickets (Seção 5).
-2. **II. Dependências Explícitas:** Declaradas em manifestos e congeladas em arquivos de lock (`Cargo.lock`, `composer.lock`), sem dependências implícitas do sistema hospedeiro.
-3. **III. Configurações no Ambiente:** Toda configuração que varie entre execuções ou ambientes (dev, test, prod) reside estritamente em variáveis de ambiente.
-4. **IV. Backing Services como Recursos Anexados:** Bancos de dados, filas e serviços de terceiros são vinculados por endereços/URLs configuráveis via ambiente.
-5. **V. Segregação de Build, Release, Run:** O processo de compilação produz artefato imutável; a execução apenas injeta o ambiente.
-6. **VI. Processos Stateless:** O processo pode ser encerrado ou replicado a qualquer momento; estado persistente reside em backing services ou no caminho XDG correto.
-7. **VII. Port & Socket Binding:** A aplicação provê serviços conectando-se diretamente a portas TCP ou a Unix Domain Sockets locais.
-8. **VIII. Concorrência via Modelo de Processos:** Escala através da multiplicação de processos independentes.
-9. **IX. Descartabilidade (*Disposability*):** Inicialização instantânea e encerramento gracioso reagindo a `SIGTERM` e `SIGINT`.
-10. **X. Paridade Dev/Prod:** Minimização de divergências entre ambiente local e produção (validada via gate de pre-push com `act`).
-11. **XI. Logs como Fluxos de Eventos (*Event Streams*):** O software **NUNCA** gerencia ou rotaciona arquivos de log internamente. Ele escreve eventos contínuos em `stdout`/`stderr` e delega a coleta ao ambiente (systemd journal, docker logging).
-12. **XII. Processos de Administração Pontuais:** Migrações e tarefas de manutenção rodam como processos pontuais efêmeros.
-
-### 13.4 Disciplina de Streams Unix, Sinais POSIX e `NO_COLOR`
-1. **Segregação de Streams:**
-   - `stdout` é reservado **exclusivamente para a saída de dados útil** (payloads puros para encadeamento em pipes `|`).
-   - `stderr` **DEVE** concentrar todos os logs, avisos, spinners interativos de progresso e mensagens de erro.
-2. **Aderência ao Padrão `NO_COLOR`:** O software **DEVE** aderir à especificação [no-color.org](https://no-color.org/). Se a variável de ambiente `NO_COLOR` estiver presente (com qualquer valor), todas as sequências de escape ANSI de cores **DEVEM** ser desativadas.
-3. **Detecção Automática de TTY:** Quando `stdout` ou `stderr` não estiverem conectados a um terminal interativo (`!isatty()`), cores, animações e spinners interativos devem ser desabilitados automaticamente, prevenindo poluição em logs de automação e pipelines CI.
-4. **Tratamento de Sinais:** Daemons **DEVEM** interceptar `SIGINT` e `SIGTERM` para graceful shutdown (finalizando transações e destruindo sockets/locks) e `SIGHUP` para recarregar arquivos de configuração em tempo de execução.
-5. **Códigos de Saída (Exit Codes):** `0` para sucesso; `1` para falhas gerais; `2` ou `64` (`EX_USAGE`) para erros de argumentos de CLI; `130` quando interrompido por `SIGINT` (Ctrl+C).
-
-### 13.5 Protocolos de Rede, Criptografia e Transporte
-1. **Banimento de Protocolos Obsoletos:** É estritamente **PROIBIDO** o uso ou suporte a SSLv2, SSLv3, TLS 1.0 e TLS 1.1 (conforme RFC 8996). O piso aceito é **TLS 1.2**, com padrão mandatório em **TLS 1.3**.
-2. **Hierarquia de Transporte:** Comunicações de rede e APIs web **DEVEM** priorizar a pilha moderna: **QUIC / HTTP/3** > **HTTP/2 (Multiplexado sobre TLS 1.3)** > **HTTP/1.1**.
-3. **Unix Domain Sockets para IPC Local:** Serviços e daemons comunicando-se na mesma máquina **DEVEM** priorizar **UNIX Domain Sockets** em vez de binds em loopback TCP `127.0.0.1`, reduzindo latência de rede e aplicando controle de acesso nativo baseado no UID/GID do processo chamador.
-
-### 13.6 Padrões Normativos para Docker e OCI Containers
-* **Containerização Mandatória Universal e Proibição de Bare Metal:** Todo aplicativo, daemon, microsserviço ou API em ambientes de desenvolvimento, homologação e produção **DEVE** rodar estritamente containerizado em conformidade com as normas OCI (Docker / Podman / compose.yaml). É expressamente **PROIBIDO** executar aplicações de serviço diretamente em *bare metal* (no sistema operacional hospedeiro sem isolamento de container), prevenindo conflitos de dependências, mutabilidade de estado e vazamento de portas/sockets no host.
-
-Projetos que distribuem imagens ou executam via containers OCI **DEVEM** satisfazer:
-1. **Multi-Stage Builds:** Todo `Dockerfile` **DEVE** separar explicitamente a etapa de compilação/build da imagem final de distribuição.
-2. **Imagens Finais Mínimas:** Imagens de runtime **NÃO DEVEM** conter compiladores, headers ou utilitários dispensáveis. Binários compilados (Rust/Go) devem utilizar bases `scratch` ou `distroless`; stacks interpretadas (PHP) devem utilizar `alpine` ou `debian-slim`.
-3. **Execução Obrigatória Sem Root (*Non-Root User*):** É proibido executar o serviço como `root`. O `Dockerfile` **DEVE** declarar explicitamente um usuário não privilegiado (`USER 1000:1000`, `USER app` ou `USER nobody`) antes do ponto de entrada.
-4. **Banimento da Tag `:latest`:** Imagens base **DEVEM** fixar versões imutáveis semânticas (ex: `debian:bookworm-slim`, `rust:1.80-alpine3.20`), prevenindo quebras silenciosas por mutação externa de tags.
-5. **Arquivo `.dockerignore`:** Presente na raiz, bloqueando a cópia acidental de `.git`, `.env*`, credenciais locais, caches e diretórios de build para as camadas da imagem.
-6. **Gerenciamento de PID 1:** Aplicações em container devem utilizar gerenciadores de init leves (ex: `tini` ou flag `--init`) caso o processo não trate diretamente sinais de encerramento do kernel.
-7. **Padrão `compose.yaml`:** A orquestração local para múltiplos serviços deve adotar o nome canônico aberto `compose.yaml` (especificação aberta do Compose).
-
-### 13.7 Autenticação Single-User com Chave de API
-Para microsserviços, APIs e daemons sob operação de usuário único:
-1. **Esquema de Autorização:** A autenticação HTTP **DEVE** aceitar o cabeçalho `Authorization: Bearer <CHAVE>` (com suporte a `X-Api-Key: <CHAVE>` para flexibilidade).
-2. **Injeção de Credenciais e Padrão `_FILE`:** A chave deve ser lida a partir de variável de ambiente (`<APP>_API_KEY`) ou via arquivo através do sufixo `_FILE` (`<APP>_API_KEY_FILE=/run/secrets/key`), garantindo suporte nativo a Docker e Systemd Secrets.
-3. **Comparação Timing-Safe:** A verificação da chave de API em memória **DEVE** utilizar comparação em tempo constante (`hash_equals` em PHP, `subtle::ConstantTimeEq` em Rust), blindando contra ataques de temporização (*timing attacks*).
+### 13.2 Contêineres OCI e Compose
+* Manifestos de orquestração devem adotar o nome canônico `compose.yaml`.
+* Dockerfiles devem implementar build multi-stage, execução sob usuário não-root, healthchecks e banimento de tags `:latest`. É proibido o uso de Watchtower.
 
 ---
 
-## 14. Perfis de Implementação (*Profiles*)
+## 14. Perfis de Implementação e Política de Waivers
 
-Esta norma GOST estabelece requisitos agnósticos a fornecedores e tecnologias. Ambientes específicos (organizações, indivíduos ou ecossistemas) **DEVEM** declarar suas escolhas concretas de infraestrutura em documentos de perfil desacoplados da norma raiz, referenciados através de `GOST_PROFILE_URL` no arquivo `GOSTVER` e baseados no modelo canônico disponível em `profiles/template.md`.
+### 14.1 Herança em Cascata de Perfis e `.gost/profile.toml`
+Repositórios declaram a URL base, versão imutável e linguagens do perfil folha em `.gost/profile.toml` (`url`, `version`, `languages`, `locales`). Perfis derivados (`{base_url}/{version}/RULES.md`) especializam e complementam a norma central em ordem hierárquica de precedência através do bloco `inherits_from` (ou diretiva `extends`) apontando exclusivamente para URLs versionadas.
 
-Um perfil de implementação define:
-- Qual forja de código hospeda os repositórios (Codeberg, GitHub, GitLab, Forgejo auto-hospedado, etc.).
-- Qual infraestrutura serve o portal de documentação e sites públicos (Cloudflare Workers, Pages, Nginx, etc.).
-- Quais ferramentas e CLI gerenciam versionamento, tickets e hooks (ex: `cccp`).
-- Quais frameworks e utilitários executam a suíte de testes, medem cobertura/mutação e aplicam linters com Zero Warnings.
-- Como são gerados e validados os banners com Safe Zone 4:3 e os pacotes de internacionalização.
-- Onde se localiza o catálogo central de descoberta de projetos.
+### 14.2 Mecanismo de Waivers Auditados
+O waiver é o mecanismo de exceção **individual** desta norma: dispensa uma regra para um caso concreto, mediante decisão registrada em ticket. É um freio cognitivo deliberado — a sua função é tornar a dispensa uma decisão consciente e auditável, jamais um atalho silencioso. Não se confunde com as exceções **gerais** escritas na própria norma (ex.: §5.1, Cláusula 7), que valem para todos os casos enquadrados sem ticket específico.
+* **Formas de Registro:** Arquivo `custom_rules.json`, declarando `rule_id`, `reason` ($\ge 20$ caracteres) e o ID do ticket que aprovou a dispensa; ou diretiva inline `gost-ignore: <RULE_ID> (ticket #<id> - <motivo>)`.
+* **Condição de Validade:** Waiver só é válido se trouxer a **referência ao ticket que aprovou a dispensa**, acompanhada do **motivo**. Referência e motivo são constitutivos do waiver, não formalidade acessória.
+* **Waiver sem Referência é Inexistente:** Waiver desprovido da referência ao ticket (ou do motivo) **não produz efeito algum**: é tratado como inexistente, e a regra original aplica-se integralmente ao caso.
+* **Cláusula de Proibição de Agente de IA:** Agente de IA é **terminantemente proibido de criar ou editar waiver**, em qualquer das formas de registro. A dispensa é ato humano deliberado; ao agente é permitido apontar a necessidade de uma dispensa, jamais formalizá-la.
 
-### 14.1 Herança em Cascata de Perfis e Diretiva `extends`
-Para conciliar padrões organizacionais com necessidades personalizadas de projetos ou autores individuais sem duplicar definições, os perfis de implementação suportam **herança em cascata (*profile inheritance*)**:
+**Exemplo de waiver válido:**
+```text
+gost-ignore: GOST-24 (ticket #123 - binário de fixture gerado em build-time e removido antes do release)
+```
+**Exemplo de waiver inválido (inexistente):**
+```text
+gost-ignore: GOST-24
+```
+Sem referência a ticket e sem motivo, a diretiva acima não produz efeito: a regra `GOST-24` aplica-se integralmente.
 
-1. **Declaração do Pai (`extends`):** Um perfil derivado **PODE** declarar uma URL pai através do campo `extends:` em seus metadados (no cabeçalho YAML/Markdown ou tabela de identificação):
-   ```yaml
-   ---
-   id: lumen
-   name: "Perfil de Implementação Lumen"
-   extends: "https://kollontai.2lp.in/profile.md"
-   target_gost: "1.4.0"
-   maintainer: "Lumen Pink <hi@lumen.pink>"
-   ---
+---
+
+## 15. Governança de Fronteira e Quarentena de Branches (`inbox/*`)
+
+### 15.1 Topologia de Remotes Git
+O remote `origin` na forja primária é o único destino autorizado para operações de push. Espelhos remotos públicos operam exclusivamente como mirrors de consulta e devem ser configurados com `pushurl = no_push`.
+
+### 15.2 Quarentena de Contribuições Externas
+Contribuições externas e Pull Requests vindos de espelhos são recebidos sob isolamento no namespace `refs/heads/inbox/*`, sujeitos a esteiras não-confiáveis offline antes de qualquer integração.
+
+---
+
+## 16. Taxonomia e Contratos dos Escopos de Avaliação de Regras
+
+As regras e verificações declaradas em toda a hierarquia normativa (`rules.toml`) operam sob escopos canônicos de avaliação que delimitam estritamente o momento do ciclo de vida, o alvo inspecionado e o contexto dos dados injetados:
+
+1. **Escopo `commit-msg` (Interceptação Atômica de Commit):**
+   - **Gatilho de Execução:** Hook de interceptação `commit-msg` ou comando do Maestro Local.
+   - **Alvo:** Mensagem e corpo do commit em preparação (`.git/COMMIT_EDITMSG`).
+   - **Responsabilidade:** Validação de convenções sintáticas de Conventional Commits, referências obrigatórias a tickets, declaração explícita de fase DD-TDD e completude do laudo estruturado de fechamento na Fase 9.
+2. **Escopo `project` (Auditoria Estática de Repositório):**
+   - **Gatilho de Execução:** Auditoria local pelo Motor de Avaliação Normativa e esteiras de integração contínua (CI).
+   - **Alvo:** Sistema de arquivos da árvore de trabalho do projeto.
+   - **Responsabilidade:** Validação da anatomia mínima da raiz, metadados (`VERSION`, `CHANGELOG.md`, arquivos de configuração de perfil), manifestos de contêineres OCI, contratos OpenAPI e higiene documental permanente.
+3. **Escopo `pre-push` (Interceptação de Envio Remoto):**
+   - **Gatilho de Execução:** Hook `pre-push` ou comando de envio do Maestro Local.
+   - **Alvo:** Branches locais contra referências remotas.
+   - **Responsabilidade:** Prevenção de commits diretos na branch principal, confirmação de fechamento de tickets associados e checagens rápidas de integridade pré-publicação.
+4. **Escopo `git-history` (Integridade Retroativa):**
+   - **Gatilho de Execução:** Auditoria retroativa e checagem de integridade profunda.
+   - **Alvo:** Grafo e cadeia de commits da branch contra a base canônica.
+   - **Responsabilidade:** Garantia de que a sequência de fases DD-TDD e laudos históricos não foram alterados ou corrompidos.
+5. **Escopo `post-build` (Sanidade e Conformidade de Artefatos Compilados):**
+   - **Gatilho de Execução:** Pós-compilação em auditorias locais pelo Motor de Avaliação Normativa, rotinas de build e esteiras de integração contínua (CI/CD).
+   - **Alvo:** Artefatos executáveis ou empacotados gerados em `target/debug`, `target/release` ou `dist/`.
+   - **Responsabilidade:** Verificação funcional dinâmica (*smoke tests*), prevenção de falhas de segmentação (`SIGSEGV`) ou *panics* imediatos de inicialização, integridade de ligação dinâmica (*dynamic linking* / bibliotecas compartilhadas ausentes) e conformidade das interfaces mínimas (`--help`, `--version` idêntico à versão canônica e subcomandos de ciclo de vida).
+
+---
+
+## 17. Diretriz de Severidades em Camadas
+
+Toda regra declarada em qualquer camada da hierarquia normativa carrega uma severidade, que expressa o **raio de dano** da violação — não a preferência estética de quem a escreveu. Esta diretriz é a classificação canônica; os perfis derivados herdam-na e derivam dela.
+
+1. **Severidade `error` (bloqueante):** Reservada ao **estrutural**: integridade do ciclo DD-TDD e da rastreabilidade, anatomia do repositório e metadados canônicos, segurança e contratos entre camadas e consumidores. A violação de regra `error` é *hard fail* imediato no escopo em que a regra é avaliada (fail-fast, §2.3).
+2. **Severidade `warn` (não bloqueante):** Regras de **forma e estética** — apresentação documental, convenções de estilo e higiene não estrutural. A violação gera aviso registrado e **não bloqueia** commit, ciclo nem publicação.
+3. **Critérios de Classificação:** Uma regra classifica-se como `error` quando a sua violação: (a) quebra o ciclo DD-TDD ou a rastreabilidade de tickets e fases; (b) viola a anatomia mínima ou os metadados canônicos; (c) expõe risco de segurança; ou (d) rompe contrato com outra camada ou consumidor. Não atendendo a nenhum desses critérios, a regra é `warn`.
+4. **Rito de Promoção de `warn` a Bloqueio:** Regras `warn` são promovidas a bloqueio **exclusivamente em auditoria periódica**, executada nos escopos `git-history` e `post-build` (§16) — nunca como portão de todo commit. Na auditoria periódica, o acúmulo de violações `warn` é tratado como não conformidade a sanear antes do fechamento do período auditado.
+5. **Herança pelas Camadas Derivadas:** As camadas estratégica, tática e operacional declaram os seus catálogos de regras sob esta diretriz e classificam as regras próprias pelos mesmos critérios. Nenhuma camada derivada pode **rebaixar** a severidade de regra herdada de camada superior.
+
+---
+
+<!-- ===================================================================== -->
+<!-- CAMADA 2: https://gosplan.2lp.in/1.2.0/RULES.md -->
+<!-- ===================================================================== -->
+
+---
+standard: "gosplan"
+tier: "strategic"
+version: "1.2.0"
+locale: "pt-br"
+authority: "Standards Committee"
+published_at: "2026-12-16"
+inherits_from:
+  standard: "gost"
+  tier: "fundamental"
+  version: "3.2.0"
+  base_url: "https://gost.2lp.in/3.2.0/"
+---
+
+# GOSPLAN — Norma Estratégica Plurianual
+
+## 1. Escopo e Propósito
+O **GOSPLAN** define as diretrizes estratégicas plurianuais de desenvolvimento de software, a filosofia metodológica orientada a testes e documentação e os protocolos canônicos de ciclo de vida para todo o ecossistema.
+Subordina-se estritamente à Metanorma Fundamental GOST v3.2.0.
+
+---
+
+## 2. A Regra de Ouro do GOSPLAN: Registro Prévio Universal de Tickets
+1. **Antecedência Obrigatória:** Toda e qualquer alteração de código ou documentação é estritamente precedida por um ticket aberto na forja canônica.
+2. **Totalidade Prévia nos Planos:** Em qualquer plano que envolva mais de uma etapa ou entrega, **o primeiro passo executório mandatório é criar e registrar na forja a totalidade dos tickets que compõem o plano completo**, antes de codificar ou alterar a primeira linha do primeiro ticket.
+3. **Proibição de Tickets Ad-hoc Tardios:** É vedado avançar planos operacionais gerando tickets "sob demanda" durante o percurso. Todos os tickets devem existir como entidades públicas rastreáveis desde o momento zero da aprovação do plano.
+
+---
+
+## 3. O Ciclo Metodológico GOST DD-TDD e a Tipologia dos Três Ciclos
+
+O desenvolvimento de software no ecossistema diferencia o rito metodológico conforme a natureza da alteração, assegurando o máximo rigor de testes onde há lógica e agilidade onde há documentação ou manutenção:
+
+### 3.1 Ciclo Completo (*Full*): `feat`, `fix`, `perf`, `refactor`
+Aplica-se a qualquer alteração de código de produção, novas capacidades funcionais ou correções de bugs, exigindo o percurso estrito das 9 fases ordinais:
+1. **Fase 1 (Ticket):** Abertura prévia do ticket na forja documentando contexto e requisitos.
+2. **Fase 2 (Branch):** Criação de branch dedicada isolada vinculada ao ID do ticket (`<tipo>/<id>-<descricao>`).
+3. **Fase 3 (Doc/Spec):** Atualização da documentação viva e permanente do repositório (`docs/` e `README.md`) refletindo o novo estado ou capacidade pretendida, antes de qualquer código de produção. É estritamente vedada a criação de arquivos incrementais efêmeros de especificação por ticket no sistema de arquivos do repositório (ex.: `docs/specs/<id>-...md`). A especificação técnica contextual do ticket é registrada no corpo do commit da Fase 3 (`ref #<id> - ph3`) e como comentário oficial no ticket na forja.
+4. **Fase 4 (Red Test):** Criação de teste automatizado comprovadamente falho que ateste a ausência da funcionalidade. A **prova de vermelho é portão mecânico**: o teste novo DEVE ser executado contra o código anterior à mudança e DEVE falhar, com o vermelho comprovado e registrado. A prova é executada pelo Maestro (`cccp`) no commit da Fase 4 e **repetida na esteira de CI**; sem ela, o ciclo não avança para a Fase 5. **Teste sem asserção não conta**: não produz vermelho válido nem conta para a cobertura.
+5. **Fase 5 (Green Implement):** Implementação do código estritamente necessário para fazer os testes passarem.
+6. **Fase 6 (Refactor):** Melhoria da legibilidade, performance e desacoplamento com testes 100% verdes.
+7. **Fase 7 (Mutation Test):** Execução de testes de mutação para aferir que os testes quebram se a lógica for corrompida. A Fase 7 é **obrigatória para `fix` e para código de domínio**; nos demais casos do ciclo completo, é condicional.
+8. **Fase 8 (Fast Local Hygiene):** Execução de formatadores determinísticos (`fmt --check`) e linters estáticos (`-D warnings`).
+9. **Fase 9 (Finish & Close):** Commit de encerramento contendo o Laudo Textual obrigatório estruturado (`[Summary]:` [ou `[Resumo]:`], `[Solution]:` [ou `[Solução]:`], `[Rejected Decisions]:` [ou `[Decisões Recusadas]:`] detalhando trade-offs e alternativas descartadas, `[Validation]:` [ou `[Validação]:`]) com teto de $\ge 15$ linhas e tag `(closes #<id> - ph9)`, merge na branch canônica e fechamento da issue na forja com a postagem integral do Laudo.
+
+### 3.2 Ciclo Curto (*Short*): `docs`, `style`
+Aplica-se exclusivamente a alterações documentais, traduções, ajustes tipográficos e padronização visual de código. Por não envolver lógica de negócio, é isento de testes Red/Green e de mutação:
+1. **Fase 1 (Ticket):** Abertura prévia do ticket na forja.
+2. **Fase 2 (Branch):** Criação de branch dedicada (`docs/<id>-...` ou `style/<id>-...`).
+3. **Fase 3 (Doc/Style):** Alteração direta dos arquivos de documentação ou formatação visual.
+4. **Fase 8 (Fast Local Hygiene):** Validação de links, formatação determinística e conformidade documental.
+5. **Fase 9 (Finish & Close):** Commit de encerramento com Laudo Textual sucinto (`closes #<id> - ph9`) e merge.
+
+### 3.3 Ciclo Administrativo / Manutenção (*Chore*): `chore`, `ci`, `build`
+Aplica-se a tarefas de manutenção de repositório, bumps de dependências, atualização de pipelines de CI/CD, configurações de build ou setup inicial de projetos:
+1. **Fase de Abertura:** Abertura do ticket na forja e checkout da branch vinculada (`chore/<id>-...`, `ci/<id>-...`, `build/<id>-...`).
+2. **Fase de Execução:** Alteração dos manifestos, dependências ou scripts (commits com convenção padrão `chore: ... (ref #<id>)` sem obrigatoriedade de numeração de fases intermediárias `ph3..ph7`).
+3. **Fase de Conclusão:** Encerramento direto via `(closes #<id>)` ou `(closes #<id> - chore)` com Laudo de Encerramento objetivo e merge na branch canônica.
+4. **Exceção Delimitada (sem ticket, sem branch):** Em delimitação expressa à antecedência de ticket do §2, commits dos tipos `chore`, `ci` e `build` PODEM ser feitos **diretamente na `main`, sem ticket e sem branch**, desde que cumpram cumulativamente: (a) tratar-se de correção pequena; e (b) não envolver nenhum código de produto — apenas arquivos de configuração, documentação, CI ou build. É a mesma exceção da Cláusula 7 do §5.1 da GOST, da qual esta tipologia não diverge. Fora dessas condições, `chore`, `ci` e `build` seguem o ciclo administrativo com ticket e branch, como acima.
+
+### 3.4 Vinculação aos Escopos de Regras
+Os portões de qualidade das regras da governança interceptam os ciclos conforme seu escopo canônico:
+- **`commit-msg`:** Intercepta cada commit em edição, validando a sintaxe, a referência obrigatória ao ticket ativo e as regras específicas do ciclo selecionado (`full`, `short` ou `chore`).
+- **`project`:** Audita o sistema de arquivos e integridade permanente da árvore de trabalho (higiene de living docs, contêineres, manifestos e metadados).
+- **`pre-push`:** Intercepta a operação de push, garantindo a integridade dos tickets e branches antes da publicação remota.
+- **`git-history`:** Audita a conformidade do histórico git, integridade de branches e ausência de commits anômalos.
+
+### 3.5 Rito Estratégico dos Tipos de Ticket
+
+As definições formais dos tipos de ticket são canônicas na Metanorma GOST (§5.4 da GOST) e **não se duplicam** nesta camada. O que o GOSPLAN registra é o **rito estratégico** correspondente: como o planejamento usa cada tipo, quando cada um nasce e como se ligam uns aos outros.
+
+| Tipo | Papel no planejamento estratégico |
+| :--- | :--- |
+| **Ticket Atômico** | A unidade normal de planejamento e de entrega: um requisito indivisível, um único ciclo DD-TDD. É o único tipo que recebe branches de trabalho e commits de fase. |
+| **Ticket Agregador** | O agrupamento obrigatório de tickets dependentes entre si. Nome formal do "ticketzão" — o apelido vive só no uso comum e **não** consta da norma. Mantém **lista viva** de membros com o estado de cada um e fecha exclusivamente via tracker, após a conclusão de todos os membros. |
+| **Ticket Secundário (Subticket)** | A fração delimitada de um agregador ou de um épico. Não existe solto: nasce com referência explícita ao pai e, como entrega, é ele próprio atômico e percorre o ciclo completo. |
+| **Épico** | O empreendimento de grande porte: além de agrupar tickets, possui **esteira de CI própria** e **estratégia de deploy própria** (canal alpha, cf. §3.7 e Cláusula 9 do §5.1 da GOST). Não é um agregador maior — o que o distingue é a infraestrutura de entrega independente. |
+| **Branch Permanente** | A forma de governança da versão viva: uma versão maior segue em desenvolvimento ativo e separado (ex.: a v1 em branch permanente enquanto a `main` avança na v2), e os tickets de manutenção dessa versão referenciam a branch permanente e integram somente nela. |
+
+**Rito de abertura (gatilho mecânico):**
+1. Ao planejar qualquer entrega, o primeiro ato é **identificar as dependências** entre os tickets do plano.
+2. Constatados **3 (três) ou mais tickets dependentes** entre si, a abertura do **ticket agregador é obrigatória e anterior** a qualquer trabalho nos membros — não é recomendação nem iniciativa facultativa de quem executa.
+3. Pela Regra de Ouro (§2), a **totalidade dos tickets do plano** — agregador e membros — nasce na forja antes da primeira linha de código ou de documentação do primeiro ticket.
+4. Necessidade descoberta no meio do caminho **não entra ad-hoc**: volta à decomposição, nasce como ticket secundário do agregador ou épico correspondente, entra na lista viva e só então é trabalhada, no seu próprio ciclo.
+
+### 3.6 Arquétipos por Porte na Estratégia
+
+Todo projeto do ecossistema enquadra-se num arquétipo de **porte** — **Yoju**, **Honju** ou **Daikaju** — que calibra o peso do planejamento e das exigências ao risco real do projeto. Os critérios de enquadramento e as exigências por porte são canônicos na GOST (§2.6); esta camada registra a leitura estratégica dos arquétipos, **sem divergir de nenhum critério**.
+
+**Regra de enquadramento (idêntica à da GOST):** o porte se decide por **vida esperada e raio de dano** — nunca por tamanho de código, contagem de linhas ou esforço de implementação. O teste é mecânico e se resolve nesta ordem estrita: **primeiro Daikaju, depois Yoju; o que não se enquadrar em nenhum dos dois é Honju**.
+
+**Gatilhos Daikaju** — basta **um** sim: (1) roda como serviço contínuo (daemon, API ou processo sempre ativo); (2) trata, guarda ou processa dados de outras pessoas; (3) outro repositório ou sistema consome a sua saída via API ou contrato; (4) expõe superfície pública acessível a terceiros; (5) mantém estado compartilhado entre usuários ou processos; (6) custodia segredos de terceiros.
+
+**Condições Yoju** — exigem-se **todas**: (1) propósito único e delimitado; (2) execução sob demanda ou em lote curto (não é serviço contínuo); (3) dados apenas da própria autora ou públicos não pessoais; (4) nenhum consumidor externo da saída; (5) nenhuma superfície pública; (6) uma falha não produz efeito algum sobre terceiros.
+
+**Leitura estratégica de cada porte:**
+- **Yoju (pequeno):** anatomia reduzida ao mínimo aplicável e cobertura com piso declarado no perfil — mas o **ciclo DD-TDD é integral e não relaxa**: ticket, branch, fases e laudo valem como em qualquer porte. Porte pequeno não é atalho de processo.
+- **Honju (médio):** o porte padrão e o planejamento de referência — o texto integral da norma, sem reduções nem acréscimos.
+- **Daikaju (grande):** sobre o Honju, o planejamento DEVE prever desde o início: contrato formal de API (OpenAPI 3.1 *type-first*) quando houver API, suíte de contrato de adaptadores, backup com restauração ensaiada, observabilidade (logs e métricas estruturados), migração de dados declarada, deploy com *rollback* e retenção formal de dados.
+
+**Declaração e promoção de porte:** o porte é declarado na inauguração do repositório (rito do Dia Zero, §4) e não muda por inércia. Quando um projeto passa a atender a um gatilho de porte maior, a **promoção é formalizada em ticket próprio de reenquadramento**, executado como `chore` em fast-track **com ticket** (fases 1, 2, 3, 5, 8 e 9), registrando o novo porte, os gatilhos que o impõem e as exigências que passam a valer.
+
+### 3.7 Rito de Épicos e Subtickets
+
+Os tipos envolvidos — épico, ticket agregador e ticket secundário — estão definidos formalmente na GOST (§5.4) e têm o seu rito de abertura registrado no §3.5 desta norma. Esta seção detalha o **rito metodológico de execução** de um plano grande, do nascimento à consolidação. Nenhuma definição nova nasce aqui: onde o texto emprega os tipos, valem as definições e o regime da GOST (Cláusula 9 do §5.1).
+
+1. **Nascimento como épico:** Plano de coisa grande — que exige **esteira de CI própria** e **estratégia de deploy própria** — nasce como **épico**. O corpo do épico traz, desde a abertura: objetivo, fronteiras (o que ele explicitamente não é e não cobre), lista viva de subtickets e critério de pronto. A branch de integração `epic/<slug>`, quando existir, publica exclusivamente no **canal alpha** e nunca promove artefato ao canal estável.
+2. **Decomposição total antes do código:** Pela Regra de Ouro (§2), o plano é decomposto **por inteiro** em subtickets na forja antes da primeira linha de código ou de documentação. Dentro do épico, constatados **3 ou mais tickets dependentes** entre si, o agrupamento deles em **ticket agregador é obrigatório** (gatilho mecânico do §3.5) — alteração grande se planeja como agregador mais seus membros, nunca como lista solta de tickets dependentes.
+3. **Ligação dos subtickets:** Cada subticket declara o pai no corpo, na forma `Pai: #<id>`, e consta da **lista viva** do épico (ou do agregador que o reúne), com o estado atualizado a cada abertura ou fechamento de membro. Necessidade descoberta durante a execução volta à decomposição: nasce como subticket novo, entra na lista viva e só então é trabalhada.
+4. **Execução subticket a subticket:** Cada subticket é uma entrega atômica com ciclo DD-TDD completo e laudo próprio de Fase 9. É proibido comitar fases referenciando o épico ou o agregador: o histórico git permanece 100% atômico, vinculado exclusivamente aos subtickets de entrega.
+5. **Fechamento consolidado:** O épico fecha **exclusivamente via tracker**, somente após a conclusão e o fechamento de todos os subtickets vinculados, com **laudo consolidado** postado no encerramento — construído a partir dos laudos de Fase 9 dos subtickets, que o consolidado referencia um a um. É no fechamento que a branch de integração se integra à `main` e o canal alpha se encerra, promovendo o resultado ao canal estável.
+
+---
+
+## 4. O Protocolo do Dia Zero (Gênese / Ticket #1)
+
+A gênese de qualquer novo projeto no ecossistema obedece ao seguinte rito canônico, em **3 passos, nesta ordem e sem inversão**. Os critérios normativos de criação (quando um projeto ganha repo próprio, conteúdo mínimo do ticket de inauguração, enquadramento de arquétipo) são os da GOST (§5.5); este é o rito estratégico que os executa:
+
+1. **Passo 1 — Forja:** Criação do repositório remoto vazio na forja.
+2. **Passo 2 — Ticket de inauguração:** Abertura do Ticket #1 (`chore(init): constituir anatomia inicial e genesis do repositorio`) com a descrição do aplicativo — o que é, para quem, o que não é —, o arquétipo de porte declarado e a licença pretendida, conforme o conteúdo mínimo da GOST (§5.5). O ticket de inauguração é o #1 e **precede qualquer arquivo**.
+3. **Passo 3 — `gossnab new`:** Quem executa a gênese é o `gossnab new`, com parâmetros obrigatórios: nome do repositório, forja e norma/perfil. **Antes de qualquer ação**, ele verifica se o ticket de inauguração já existe na forja (por padrão o #1; parâmetro opcional para outro número, caso de especificação ou tickets criados antes, conferindo existência e estado aberto) — se não existir, **aborta sem criar nada**. Existindo, o `gossnab new` faz o `init` e executa o `cccp start 1`, abrindo o ciclo do ticket #1; só então nasce a anatomia essencial (`README.md`, `CHANGELOG.md`, `VERSION`, `LICENSE`, `.gitignore`, `.gost/profile.toml`, `.gost/metadata.json`, `.gost/delivery.toml`), já dentro do ciclo, na branch do ticket #1. Fechamento via Fase 9 com Laudo Textual e merge na branch principal (`main`).
+
+**Proibição expressa:** é vedado gravar qualquer arquivo — de anatomia, de código ou de documentação — antes do `cccp start 1` do Passo 3. Anatomia nascida fora do ciclo é não conformidade do rito, não variação legítima.
+
+**Conferência aplicável a um repo novo:** o ticket #1 existe e é anterior ao primeiro commit de arquivo do repositório; o primeiro ciclo aberto é o do ticket #1.
+
+---
+
+## 5. Diretriz Estratégica de Conteinerização Universal de Serviços
+
+1. **Obrigatoriedade Universal de Containers:** Todo e qualquer serviço, microsserviço, daemon, API ou backend do ecossistema DEVE ser executado e distribuído em containers compatíveis com OCI (Open Container Initiative), garantindo portabilidade hermética e independência absoluta do sistema operacional hospedeiro.
+2. **Proibição de Daemons Nativos no Host:** É expressamente proibida a execução ou instalação de serviços de backend diretamente no sistema operacional do host (bare-metal/systemd nativo sem isolamento).
+3. **Segregação de Exposição de Rede:** Apenas o serviço que atua como ponto único de contato externo (Gossnab) deve possuir porta de ingresso exposta publicamente. Serviços de orquestração interna e entrega contínua (Kombinat) devem operar estritamente confinados na rede privada interna, com comunicação estritamente unidirecional para a infraestrutura de distribuição.
+
+---
+
+## 6. Governança Estratégica de Contratos de API (OpenAPI 3.1 Type-First)
+
+Para mitigar quebras silenciosas e garantir resiliência e fail-fast em sistemas distribuídos:
+1. **Padrão Provedor (`docs/openapi.yaml`):**
+   - Todo serviço que proveja endpoints HTTP (APIs públicas ou privadas) DEVE formalizar seu contrato sob a especificação **OpenAPI 3.1**.
+   - O schema DEVE ser derivado deterministicamente a partir da tipagem de código (*Type-First*, como `utoipa` no ecossistema Rust), mantendo documentação rica em linguagem natural nos campos `description` e `summary`.
+   - O arquivo `docs/openapi.yaml` DEVE ser gerado ou validado como invariante obrigatória nas suítes de testes de integração.
+2. **Padrão Consumidor (`docs/external/<provedor>.yaml`):**
+   - Todo serviço ou ferramenta consumidora de APIs (internas ou forjas de terceiros como Forgejo, GitHub, SourceHut) DEVE versionar o snapshot contratual esperado em `docs/external/<provedor>.yaml`.
+   - O cliente de consumo DEVE adotar deserialização estrita com *fail-fast* (ex.: `#[serde(deny_unknown_fields)]`), garantindo que campos ausentes ou corrompidos falhem ruidosamente na entrada.
+3. **Propagação Automatizada em Cascata:**
+   - O gestor de CD e orquestração contínua (Kombinat) DEVE incluir atualizações de `docs/openapi.yaml` a montante no ciclo de propagação automática em cascata, sincronizando `docs/external/<provedor>.yaml` nos repositórios a jusante e disparando seus testes de conformidade.
+
+---
+
+## 7. Diretriz de Documentação Canônica, SSOT e Topologia
+
+1. **Topologia Canônica em `docs/`:**
+   - **`docs/user/`:** Manuais de usuário, tutoriais práticos, guias de tarefas, FAQs e apresentações de recursos. Linguagem clara, acessível e sem jargões de implementação.
+   - **`docs/dev/`:** Decisões arquiteturais (ADRs), contratos de integração, modelos de domínio, diagramas de dados e especificações de contribuição técnica.
+   - **`SPEC.md`:** Especificação normativa viva do repositório.
+2. **Princípio da Referência Unidirecional:**
+   - Documentos técnicos (`docs/dev/` e `SPEC.md`) referenciam documentos de usuário (`docs/user/`) para contextualizar o comportamento visível sem reescrever a explicação.
+   - Documentos voltados ao usuário (`docs/user/`) nunca devem conter acoplamento ou dependência direta com detalhes internos de `docs/dev/`.
+3. **SSOT Única com Motores de SSG:**
+   - Os geradores de site (como o Tachinha) e esteiras de publicação devem consumir diretamente os arquivos Markdown em suas localizações canônicas.
+   - É estritamente proibido criar arquivos Markdown duplicados dentro do diretório do site (`site/`).
+
+---
+
+## 8. Vitrine de Produto e Banner Institucional Obrigatórios
+
+1. **Vitrine Estática Obrigatória (`site/`):** Todo projeto de produto do ecossistema DEVE gerar e manter uma vitrine pública através do diretório `site/`, contendo a documentação e identidade do software pronta para publicação estática.
+2. **Presença Obrigatória de Banner:** Todo projeto DEVE conter um banner institucional identificador (`assets/banner.png` ou `site/assets/banner.png` ou `banner.png`). A regulamentação técnica de dimensões e proporção é delegada ao perfil tático (Kollontai).
+
+---
+
+## 9. Esteira Hermética de CI e Topologia Multilíngue
+
+1. **Pipeline Único e Hermético:** Toda a esteira de validação, compilação e qualidade deve residir em um arquivo único `.forgejo/workflows/ci.yml`.
+2. **Topologia de Documentação Multilíngue:** Quando internacionalizada, a documentação e site adotam subdiretórios canônicos por idioma (`/<lang>/`), permitindo navegação limpa, seletores acessíveis e aviso amigável quando um documento específico ainda estiver em fallback.
+3. **Quarentena de Remotos e Contribuições Externas:** Forjas secundárias operam como espelhos de leitura; contribuições de branches externas ou desconhecidas são quarentenadas em `inbox/` até auditoria de conformidade.
+
+---
+
+## 10. Catálogo Canônico de Diretrizes Estratégicas (GOSPLAN-001 a GOSPLAN-012)
+
+| ID | Nome Canônico | Escopo | Severidade | Descrição Sumária |
+| :--- | :--- | :--- | :--- | :--- |
+| **GOSPLAN-001** | `TICKET-REQUIRED-BEFORE-ACTION` | `commit-msg` | `error` | Referência obrigatória a ticket ativo (`ref #` ou `closes #`). |
+| **GOSPLAN-002** | `DD-TDD-PHASE-DISCIPLINE` | `commit-msg` | `error` | Tag explícita de fase do ciclo DD-TDD (`- ph<n>`). |
+| **GOSPLAN-003** | `PHASE-9-REPORT-MANDATORY` | `commit-msg` | `error` | Laudo com seções universais Summary, Solution, Rejected Decisions e Validation ($\ge 15$ linhas). |
+| **GOSPLAN-004** | `BRANCH-DEDICATED-TICKET` | `git-history` | `error` | Branch dedicada vinculada ao ticket (`type/<id>-description`). |
+| **GOSPLAN-005** | `LIVING-DOCS-NO-EPHEMERAL-SPECS` | `project` | `error` | Proibição de arquivos incrementais efêmeros de especificação em `docs/specs/`. |
+| **GOSPLAN-006** | `DOCS-TOPOLOGY-AND-SSOT` | `project` | `error` | Topologia `docs/user/` e `docs/dev/`, referência unidirecional e zero duplicação em `site/`. |
+| **GOSPLAN-007** | `PORTAL-SHOWCASE-MANDATORY` | `project` | `error` | Presença de vitrine estática no diretório `site/`. |
+| **GOSPLAN-008** | `BANNER-PRESENCE-MANDATORY` | `project` | `warn` | Presença de banner institucional (`assets/banner.png` ou `site/assets/banner.png`). |
+| **GOSPLAN-009** | `CI-HERMETIC-PIPELINE` | `project` | `error` | Esteira de CI unificada e hermética em `.forgejo/workflows/ci.yml`. |
+| **GOSPLAN-010** | `I18N-DOCS-TOPOLOGY` | `project` | `warn` | Topologia multilíngue em subdiretórios `/<lang>/` para documentação internacionalizada. |
+| **GOSPLAN-011** | `REMOTES-AND-INBOX-QUARANTINE` | `project` | `error` | Forja canônica única, push desativado em mirrors e quarentena de branches em `inbox/`. |
+| **GOSPLAN-012** | `RED-PROOF-GATE` | `git-history` | `error` | Portão da prova de vermelho: branch de ciclo completo (`feat`, `fix`, `perf`, `refactor`) com commit de Fase 5 exige commit de Fase 4 anterior do mesmo ticket; teste sem asserção não produz vermelho válido. |
+
+### 10.1 Severidades em Camadas do Catálogo
+
+As severidades abaixo aplicam a diretriz em camadas da GOST (§17): `error` é reservado ao estrutural — (a) integridade do ciclo DD-TDD e da rastreabilidade, (b) anatomia mínima e metadados canônicos, (c) segurança, (d) contrato com outra camada ou consumidor. Não atendendo a nenhum desses critérios, a regra é `warn`, promovível a bloqueio **somente em auditoria periódica** (escopos `git-history` e `post-build`), nunca como portão de todo commit. Reclassificação registrada (antes: todas as regras constavam como `error`):
+
+| ID | Antes | Depois | Justificativa de camada |
+| :--- | :--- | :--- | :--- |
+| **GOSPLAN-001** | `error` | `error` | (a) Sem referência a ticket, quebra-se a rastreabilidade do ciclo. |
+| **GOSPLAN-002** | `error` | `error` | (a) A disciplina de fases é a integridade do próprio ciclo. |
+| **GOSPLAN-003** | `error` | `error` | (a) O laudo da Fase 9 é o registro de fechamento do ciclo. |
+| **GOSPLAN-004** | `error` | `error` | (a) Branch fora do padrão rompe o vínculo ticket–branch–ciclo. |
+| **GOSPLAN-005** | `error` | `error` | (a)+(d) Spec efêmera fragmenta a especificação fora dos documentos permanentes, quebrando a disciplina documental do ciclo e o contrato de fonte única com quem consome a documentação. |
+| **GOSPLAN-006** | `error` | `error` | (b)+(d) Topologia e SSOT são estrutura canônica; duplicar em `site/` rompe o contrato com o gerador e os consumidores do site. |
+| **GOSPLAN-007** | `error` | `error` | (b) A vitrine `site/` integra a anatomia mínima canônica do repositório. |
+| **GOSPLAN-008** | `error` | **`warn`** | Forma e apresentação: o banner é ativo de identidade visual; a sua ausência não quebra ciclo, anatomia, segurança nem contrato. Bloqueio só por promoção em auditoria periódica. |
+| **GOSPLAN-009** | `error` | `error` | (b)+(d) A esteira hermética em arquivo único integra a anatomia canônica e é o contrato de verificação das demais camadas. |
+| **GOSPLAN-010** | `error` | **`warn`** | Forma documental: a topologia multilíngue organiza a apresentação da documentação; divergência não quebra ciclo, anatomia mínima, segurança nem contrato. Bloqueio só por promoção em auditoria periódica. |
+| **GOSPLAN-011** | `error` | `error` | (c) Espelho com push ativo é risco de segurança e de fronteira da forja canônica. |
+| **GOSPLAN-012** | `error` | `error` | (a) Fase 5 sem prova de vermelho anterior anula o portão central do ciclo completo. |
+
+---
+
+<!-- ===================================================================== -->
+<!-- CAMADA 3: https://kollontai.2lp.in/2.4.0/RULES.md -->
+<!-- ===================================================================== -->
+
+---
+standard: "kollontai"
+tier: "tactical"
+version: "2.4.0"
+locale: "pt-br"
+authority: "Standards Committee"
+published_at: "2026-12-16"
+inherits_from:
+  standard: "gosplan"
+  tier: "strategic"
+  version: "1.2.0"
+  base_url: "https://gosplan.2lp.in/1.2.0/"
+---
+
+# Perfil de Implementação GOST: Kollontai
+
+> **Sobre este Perfil:**  
+> O perfil **Kollontai** (em homenagem à revolucionária soviética, feminista e diplomata Alexandra Kollontai) define o ferramental tático de engenharia, os contratos de interface do ecossistema de governança, a matriz de versões de compiladores, o protocolo de auto-atualização de binários e a arquitetura de distribuição para projetos aderentes ao padrão **GOST**.  
+> Ele é agnóstico a domínios pessoais e identidades individuais, servindo como perfil base para coletivos, laboratórios ou perfis autorais derivados (como o perfil Lilya).
+
+---
+
+## 1. Contratos e Interfaces do Ecossistema Tático de Governança
+
+No perfil Kollontai, a governança definida na norma GOST é decomposta em cinco interfaces táticas funcionais e universais:
+
+### 1.1 Contrato da Ferramenta de Ciclo de Vida Local (Maestro Local)
+Responsável exclusivo pela orquestração do ciclo de vida local do repositório, execução das 9 fases DD-TDD, interceptação de convenções de commit, higiene de código e integração segura de branches.
+
+#### Contrato de Comandos do Maestro Local:
+| Comando / Ação | Fase / Escopo | Contrato Funcional |
+| :--- | :---: | :--- |
+| `start <id> [--base <b>]` | **Fase 2** | Lê os metadados do ticket `#<id>`, atualiza a base (`main`, `vN` ou `epic/*`) e cria/alterna para a branch de trabalho `<tipo>/<id>-<slug>`. |
+| `status` | **Fases 1–9** | Inspeciona o histórico da branch ativa, audita a fase alcançada (`ph3`..`ph9`) e indica o próximo passo obrigatório. |
+| `commit "<resumo>"` | **Fases 3–8** | Deduz o ticket e a fase atual (`ph3`..`ph8`), valida as travas da fase e grava o commit convencional com `<tipo>: <resumo> (ref #<id> - ph<N>)`. |
+| `mutate` | **Fase 7** | Executa a ferramenta de teste de mutação da linguagem restrita ao diff da branch. |
+| `hygiene` / `fix` | **Fase 8** | Executa formatadores determinísticos e linters estáticos com tolerância zero a avisos (`-D warnings`). |
+| `close "<resumo>"` | **Fase 9** | Exige o corpo com o **Laudo Textual de Resolução** (`[Resumo]:`, `[Solução]:`, `[Validação]:`) e grava o commit canônico de fechamento `(closes #<id> - ph9)`. |
+| `merge` | **Pós-Fase 9** | Valida a presença da tag canônica `(closes #<id>)` e integra localmente a branch de trabalho na base (`main`), eliminando a branch local efêmera. |
+| `push [--multidev]` | **Publicação** | Bloqueia push de branches efêmeras de ticket e envia branches persistentes (`main`, `vN`, `epic/*`) ao remote autorizado. |
+| `release <patch|minor|major>` | **Release** | Executa auditoria pré-tag, consolida `CHANGELOG.md`, atualiza `VERSION` e sela a tag semântica. |
+
+### 1.2 Contrato da Ferramenta de Governança de Forja e Abastecimento
+Responsável pela interface com forjas remotas (API), ciclo de vida de issues/tickets, triagem assistida e catalogação multi-repositório.
+
+#### Contrato de Comandos de Forja e Abastecimento:
+| Comando / Ação | Finalidade | Contrato Funcional |
+| :--- | :--- | :--- |
+| `init` / `new` | **Dia Zero** | Inicializa repositório local e remoto na forja primária, gera anatomia inicial e registra no catálogo. |
+| `ticket create` | **Abertura** | Cria issue na forja com tipo semântico, contexto e critérios de aceite. |
+| `ticket list` | **Consulta** | Lista issues ativas com filtros por estado, marco ou responsável. |
+| `ticket comment` | **Comentário** | Insere anotações ou laudos de progresso na issue remota. |
+| `ticket close` | **Encerramento** | Fecha formalmente a issue na forja com mensagem conclusiva. |
+| `divan` / `triage` | **Triagem Assistida** | Sessão interativa assistida por modelo de inteligência para refinamento e planejamento. |
+| `catalog scan` / `list` | **Inventário** | Varre workspaces e cataloga repositórios e seus metadados (`.gost/metadata.json`). |
+| `batch push` | **Operação em Lote** | Executa envio de atualizações sincronizadas através dos repositórios do catálogo. |
+
+### 1.3 Contrato do Validador Normativo de Conformidade
+Responsável pela avaliação de regras declarativas (`rules.toml`) e emissão de laudos padronizados de conformidade.
+
+#### Contrato de Comandos do Validador:
+| Comando / Ação | Contrato Funcional |
+| :--- | :--- |
+| `check [--strict] [--lang <l>] [--scope <s>] [--json]` | Avalia regras declaradas com filtros de escopo (`project`, `post-build`, etc.) e emite laudos em texto ou JSON. Retorna código 0 em aprovação e código 1 em falha (ou avisos em modo estrito). |
+| `test` | Valida sintaxe e integridade das regras declarativas do catálogo local. |
+| `eval <expressão>` | Executa script ou expressão isolada com acesso aos primitivos de runtime normativos. |
+
+### 1.4 Contrato da Ferramenta de Entrega Contínua e Despacho de Artefatos (CD)
+Responsável pelo pipeline de entrega contínua após a aprovação da integração contínua (CI), garantindo que nenhum binário de produção seja compilado ou empacotado em estações de trabalho não-reprodutíveis.
+
+#### Contrato Funcional de Entrega Contínua:
+| Operação / Capacidade | Finalidade | Contrato Funcional |
+| :--- | :--- | :--- |
+| `ingest` | **Ingestão de Staging** | Consome binários e pacotes compilados na esteira hermética de CI da forja e valida suas assinaturas e hashes criptográficos SHA-256. |
+| `dispatch` | **Despacho Externo** | Publica os artefatos nos storages autorizados de distribuição e atualiza os canais de entrega semântica (`stable`, `dev`). |
+| `purge` | **Higiene de Staging** | Remove imediatamente da forja primária os pacotes temporários de staging recém-despachados, prevenindo saturação de disco. |
+| `deploy-stack` | **Deploy de Servidores** | Aciona remotamente a atualização de serviços conteinerizados via SSH na rede privada com verificação de healthcheck e rollback automático. |
+| `cascade` | **Propagação em Cascata** | Propaga atualizações de versão a montante (*upstream*) para os manifestos de dependência dos módulos a jusante (*downstream*). |
+
+### 1.5 Contrato do Controlador de Fronteira e Sincronia de Espelhos
+Responsável pela proteção e telemetria nas fronteiras públicas do ecossistema, isolando contribuições não-confiáveis e gerando paridade entre espelhos.
+
+#### Contrato Funcional de Fronteira:
+| Operação / Capacidade | Finalidade | Contrato Funcional |
+| :--- | :--- | :--- |
+| `sync-infra` | **Sincronia de Espelhos** | Configura espelhos de envio passivo (`pushurl = no_push`), garantindo paridade de metadados, descrição e tópicos. |
+| `reconcile` | **Reconciliação Anti-Drift** | Executa conciliação periódica de eventos de forja e webhooks perdidos através de buffers de lookback. |
+| `inbox-quarantine` | **Quarentena de PRs** | Isola Pull Requests externos de espelhos públicos no namespace de quarentena `refs/heads/inbox/*` antes de qualquer execução de CI. |
+| `inbox-clean` | **Higiene de Fronteira** | Remove branches locais `inbox/*` associadas a Pull Requests já encerrados ou rejeitados. |
+
+---
+
+## 2. Topologia de Forjas, Espelhos e Fronteira
+
+### 2.1 Autoridade da Forja Primária e Espelhamento Passivo
+1. **Unidirecionalidade Local (`Zero Dual Push`):** O ambiente local mantém o remote `origin` apontando exclusivamente para a forja primária definida no perfil final. A replicação de código para espelhos externos (Codeberg, GitHub) é responsabilidade exclusiva do *Push Mirror* automático da forja primária (`sync_on_commit: true`).
+2. **Sinalização de Espelhos e Paridade de Metadados:**
+   - O Controlador de Fronteira mantém `description` (extraído de `summary`), `website` e `topics` (extraídos de `tags` no `.gost/metadata.json`) idênticos entre a forja primária e os espelhos.
+   - Nos espelhos secundários, a descrição recebe automaticamente o prefixo canônico:
+     `[MIRROR / BACKUP] {summary} — Repositório canônico: {primary_forge_url}`
+3. **Configuração Obrigatória de Remotes para Ingestão de PRs:**
+   Para permitir que o controlador de fronteira baixe Pull Requests externos sem risco de push acidental para os espelhos, o `.git/config` **DEVE** ser mantido pelo `cccp` no seguinte formato:
+   ```ini
+   [remote "origin"]
+       url = <primary_ssh_url>
+       fetch = +refs/heads/*:refs/remotes/origin/*
+
+   [remote "codeberg"]
+       url = https://codeberg.org/<mirror_owner>/<slug>.git
+       fetch = +refs/pull/*/head:refs/remotes/codeberg/pr/*
+       pushurl = no_push
+
+   [remote "github"]
+       url = https://github.com/<mirror_owner>/<slug>.git
+       fetch = +refs/pull/*/head:refs/remotes/github/pr/*
+       pushurl = no_push
    ```
-2. **Resolução e Precedência em Cascata:**
-   - O perfil filho herda integralmente todas as seções, diretivas e convenções do perfil pai.
-   - Qualquer seção, chave ou diretiva declarada no perfil filho possui **precedência estrita e soberana (*deep override*)**, sobrescrevendo a definição correspondente herdada do perfil pai.
-   - Caso uma diretiva não seja declarada no filho, a regra do pai é aplicada automaticamente.
-3. **Resolução na Ponta:** Projetos declaram em seu arquivo `GOSTVER` exclusivamente a URL do perfil folha (`GOST_PROFILE_URL`). As ferramentas de auditoria e conformidade (`cccp gost sync`, `gost-conform.sh`) resolvem a cadeia recursiva de herança garantindo conformidade uniforme.
-
-### 14.2 Cascata de Especificações por Linguagem e Matriz de Regras (`rules.json`)
-A herança em cascata estende-se simetricamente aos guias de linguagem e às matrizes de regras:
-
-1. **Especificações de Linguagem (`.gost/languages/<lang>.md`):**
-   - A especificação base é herdada da norma central (`specs/languages/<lang>.md`).
-   - Perfis intermediários (Kollontai) e derivados (Lumen) especializam ferramentas, compiladores e linters (ex: Rust 1.99, PHP 8.5/Pest, Biome, Shellspec).
-   - O compilador do perfil anexa e sobrepõe essas camadas em ordem de precedência.
-2. **Matriz de Regras de Conformidade (`.gost/rules.json`):**
-   - O arquivo de regras é fundido via *deep merge* por identificador (`id`).
-   - Se um perfil filho redefinir uma regra existente (ex: alterando `threshold` de cobertura de testes em `GOST-06-TEST-COVERAGE` de 90% para 95%), a definição do perfil filho sobrepõe o pai.
-   - Regras inéditas adicionadas por perfis são integradas ao conjunto executado pela auditoria do CCCP.
-
-### 14.3 Sobreposição Soberana Local do Repositório (`CUSTOM.md` e `custom_rules.json`)
-Quando um repositório necessitar de regras estritas exclusivas que não pertencem a nenhum perfil compartilhado:
-1. **Regras Documentais (`CUSTOM.md`):** Qualquer arquivo `CUSTOM.md` presente na raiz do projeto é anexado como camada final soberana na compilação do `.gost/GOST.md`.
-2. **Exceções e Calibragens Locais:** Orientações presentes no `CUSTOM.md` (como idioma oficial do projeto, exceções justificadas de arquitetura ou diretrizes específicas de empacotamento) possuem precedência máxima sobre todos os perfis herdados.
-3. **Regras de Validação Locais (`custom_rules.json`):** Se presente, aplica o merge final sobre o `.gost/rules.json`.
 
 ---
 
-## 15. Governança de Fronteira e Quarentena de Branches (`inbox/*`) — Emenda v1.6.0
+## 3. Matriz de Toolchains Homologadas (*Toolchain Pinning*)
 
-Para manter o núcleo da norma GOST estritamente focado em anatomia de repositório, hermeticidade e ciclo DD-TDD, toda a mecânica de distribuição, espelhamento ativo e ingestão de contribuições externas reside no Perfil de Governança de Fronteira (`gost-profile-border`).
+As regras arquiteturais (DDD/Hexagonal), estruturas de diretórios, templates de `Dockerfile` e comandos de cada linguagem residem nos módulos `specs/languages/<lang>.md` da norma GOST. O perfil Kollontai fixa as versões mínimas homologadas para execução local e nas imagens da esteira:
 
-### 15.1 Declaração de Topologia de Fronteira
-Repositórios declaram sua topologia através de tópicos na forja primária ou metadados de empacotamento:
-* `gost-mirror-gh`: Habilita o espelhamento passivo de saída e a ingestão ativa de tickets/PRs a partir do GitHub.
-* `gost-mirror-cb`: Habilita o espelhamento passivo de saída e a ingestão ativa de tickets/PRs a partir do Codeberg.
-* `gost-public-inbox`: Habilita a recepção de tickets anônimos e a materialização de Pull Requests externos sob quarentena.
+| Stack (`.gost/profile.toml`) | Versão Canônica / Runtime | Runner de Testes & Cobertura (≥90%) | Mutação (Fase 7) | Linter (`-D warnings`) & Formatador |
+| :--- | :--- | :--- | :--- | :--- |
+| **`rust`** | `rustc >= 1.100.0` (`edition = "2024"`, target estático `musl`) | `cargo test` + `cargo-llvm-cov` | `cargo-mutants` (`--in-diff`) | `clippy` + `rustfmt` + `cargo-audit` |
+| **`php`** | `PHP >= 8.5.0` (compatibilidade reversa `>= 8.2`, `strict_types=1`) | `pest --coverage --min=90` | `infection` (`--git-diff-lines`) | `phpstan --level=max` (target 8.2) + `pint` + `composer audit` |
+| **`shell`** | POSIX `/bin/sh` estrito (ou `Bash >= 5.2` justificado) | `shellspec --kcov` | Revisão de borda (Boundary/Subshells) | `shellcheck` + `shfmt -d -i 2 -ci -bn` |
+| **`javascript`** | `Node.js >= 24.16.0 LTS` (ESM nativo) + `TypeScript >= 5.8` (`strict`) | `vitest` (v8 coverage) + `playwright` (E2E) | `stryker` | `biome check` + `npm audit` |
+| **`r`** | `R >= 4.4.1` + `renv` (lockfile imutável `renv.lock`) | `testthat` (3e) + `covr` | Revisão de invariantes (`NA`/`NaN`/`Inf`) | `lintr` + `styler` + `roxygen2` |
+| **`go`** | `Go >= 1.22+` (cgo desabilitado para binário estático puro) | `go test -race` + `go tool cover` | `gremlins` | `golangci-lint` + `gofmt` + `govulncheck` |
+| **`python`** | `Python >= 3.12+` (tipagem estrita mypy, Poetry/uv) | `pytest --cov` | `mutatest` | `ruff check/format` + `mypy --strict` + `pip-audit` |
 
-### 15.2 Quarentena Estrita de Branches (`inbox/*`) — Regra GOST-25
-O namespace `refs/heads/inbox/*` é de reserva exclusiva de controladores automatizados de fronteira:
-1. **Zona Não-Confiável de CI:** O Gosplan CI trata branches com prefixo `inbox/*` como zona estritamente não-confiável. A execução é restrita a validação de linting, compilação e testes determinísticos offline, com bloqueio absoluto a segredos de produção, chaves criptográficas de assinatura e deploys.
-2. **Operações Soberanas:** Toda integração de código vindo de fora ocorre via merge formal para a branch `main` no Forgejo primário. O espelhamento passivo propaga a alteração e comanda o fechamento do PR original na forja externa.
-
----
-
-## 16. Padronização Canônica de Taxonomia e Metadados do Projeto — Regra GOST-26
-
-Para garantir consistência semântica e evitar discrepâncias entre forjas, vitrines e catálogos:
-1. **Campos Obrigatórios de Identificação:**
-   * `slug`: Identificador único minúsculo em kebab-case (ex: `kontur`, `resenha`).
-   * `title`: Nome próprio legível do aplicativo ou biblioteca (ex: `Kontur`, `Resenha`).
-   * `tagline`: Subtítulo resumido em uma frase clara, expressando a utilidade concreta da ferramenta sem jargões técnicos.
-   * `description`: Descrição textual focada no benefício e no propósito de uso, acessível a pessoas leigas.
-2. **Proibição de Jargão Técnico nas Vitrines e Catálogos:**
-   Descrições destinadas ao usuário final não devem conter menções a linguagens de implementação (ex: "em Rust puro"), tecnologias de runtime (ex: "WASM"), arquiteturas internas ("hexagonal", "borda", "SSOT") ou termos repetitivos e vazios ("soberano"), exceto termos que definem a própria proposta funcional do projeto (como `anti-design` na Navalha).
+### 3.1 Framework Canônico de Interface Gráfica: Dioxus 0.8
+Para aplicações gráficas multiplataforma em Rust (Web WASM, Desktop via Tao/Wry e Mobile Android/iOS), o perfil Kollontai adota o **Dioxus 0.8** (`dioxus = "0.8"`):
+* **Ergonomia Mobile Obrigatória:** Respeito a `env(safe-area-inset-top)` / `env(safe-area-inset-bottom)`, alvos de toque mínimos de `48px` com `touch-action: manipulation` e navegação adaptativa (barra inferior em telas `< 640px` e barra lateral compacta em `640px–1024px`).
 
 ---
 
+## 4. Protocolo de Auto-Atualização (XDG) e Manifesto de Distribuição
+
+Todas as ferramentas de linha de comando (CLI) e aplicações desktop distribuídas sob o perfil Kollontai **DEVEM** implementar o protocolo de auto-atualização conectado ao catálogo de distribuição central (a **Banca**) e interoperável com a **Jornaleira**.
+
+### 4.1 Caminhos XDG e Formato de Configuração (`config.env`)
+Para manter conformidade com a regra anti-bloat da norma GOST (Seção 13.2), a configuração e o cache de estado residem estritamente em caminhos XDG:
+1. **Configuração do Usuário:** `${XDG_CONFIG_HOME:-~/.config}/<slug>/config.env`  
+   Formato plano canônico `CHAVE="VALOR"` (compatível com POSIX Shell, Rust, Go e C):
+   ```sh
+   UPDATE_CHANNEL="stable"           # Canal rastreado: "stable" ou "nightly"
+   UPDATE_PINNED="false"             # Se "true", bloqueia atualizações e silencia alertas
+   UPDATE_PIN_VERSION=""             # Versão fixada quando UPDATE_PINNED="true"
+   UPDATE_AUTO_CHECK="true"          # Verificação periódica não-bloqueante em modo autônomo
+   UPDATE_CHECK_INTERVAL_HOURS="12"  # Frequência padrão de consulta (12 horas)
+   UPDATE_AUTO_UPDATE="false"        # Substituição atômica sem confirmação (opt-in estrito)
+   UPDATE_MANAGED_BY_JORNALEIRA=""   # Override: "" (auto-detectar), "true" ou "false"
+   ```
+   *Precedência de Resolução:* Flags CLI (`--channel`, `--pin`) > Variáveis de ambiente (`<SLUG_UPPER>_UPDATE_*` / `UPDATE_*`) > `${XDG_CONFIG_HOME}/<slug>/config.env` > Padrões normativos Kollontai.
+
+2. **Estado e Cache de Runtime:** `${XDG_STATE_HOME:-~/.local/state}/<slug>/update_check.json`  
+   Registro estruturado compartilhado entre o aplicativo e a Jornaleira:
+   ```json
+   {
+     "last_check_timestamp": 1729411200,
+     "current_version": "0.1.0",
+     "latest_remote_version": "0.1.2",
+     "channel": "stable",
+     "update_available": true,
+     "last_check_status": "success",
+     "managed_by": "jornaleira"
+   }
+   ```
+
+### 4.2 A Jornaleira como Gestora Primária e Comportamento em Runtime
+1. **Hegemonia da Jornaleira:** A Jornaleira atua como a gestora primária do ecossistema.  
+   * **Detecção:** Se `UPDATE_MANAGED_BY_JORNALEIRA="true"` ou se `command -v jornaleira >/dev/null 2>&1` retornar sucesso (sem override explícito `"false"`):
+     * O **auto-check nativo dos aplicativos no startup permanece sumariamente desativado**.
+     * Nenhuma requisição de rede ou consulta DNS é disparada durante a invocação normal de comandos do aplicativo.
+     * A consulta remota periódica e a substituição de binários passam a ser orquestradas exclusivamente pelos timers e rotinas centrais da Jornaleira.
+2. **Modo Autônomo (Sem Jornaleira):**  
+   * Se a Jornaleira não estiver presente (ou `UPDATE_MANAGED_BY_JORNALEIRA="false"`), o utilitário assume a responsabilidade de verificar atualizações de forma não-bloqueante no startup caso o intervalo de 12 horas tenha expirado, com timeout estrito de $\le 1\text{s}$ descartando falhas silenciosamente.
+3. **Alerta Não-Intrusivo em `stderr`:**  
+   Se o arquivo `${XDG_STATE_HOME}/<slug>/update_check.json` indicar `update_available: true`, emite alerta exclusivamente em `stderr` (preservando pipelines em `stdout`):
+   * *Quando sob gestão da Jornaleira:*
+     ```text
+     💡 [<slug>] Nova versão disponível: vX.Y.Z (atual: vA.B.C). Execute 'jornaleira update <slug>' para atualizar.
+     ```
+   * *Quando em modo autônomo:*
+     ```text
+     💡 [<slug>] Nova versão disponível: vX.Y.Z (atual: vA.B.C). Execute '<slug> update' para atualizar.
+     ```
+
+### 4.3 Contrato de Subcomandos CLI e Persistência de Canais
+Todo binário distribuído **DEVE** responder aos subcomandos:
+* `<slug> check-update [--channel <stable|nightly>] [--stable] [--nightly]`  
+  Realiza consulta remota síncrona não-bloqueante na Banca, atualiza o arquivo `${XDG_STATE_HOME}/<slug>/update_check.json` e informa o status.
+* `<slug> update [--channel <stable|nightly>] [--stable] [--nightly] [--pin <ver>] [--force] [--dry-run]`  
+  Efetua a substituição atômica pelo binário mais recente da Banca respeitando o canal solicitado.
+* `<slug> config show | set-channel <c> | pin [<ver>] | unpin | set-auto-check <bool> | set-auto-update <bool>`  
+  Exibe ou altera de forma persistente as opções em `${XDG_CONFIG_HOME}/<slug>/config.env`.
+
+#### **Garantia de Persistência do Canal Dev / Nightly:**
+* A preferência declarada em `UPDATE_CHANNEL` (em `config.env`) define a assinatura duradoura de atualizações do usuário (`stable` ou `dev`/`nightly`).
+* O comando pontual `<slug> update --stable` (ou `--channel stable`) instala a compilação estável requisitada naquele momento, **mas NUNCA altera o valor de `UPDATE_CHANNEL`** no arquivo `config.env`.
+* A reconfiguração persistente do canal exige comando explícito (`<slug> config set-channel stable` ou flag `--save-channel`).
+* Enquanto `UPDATE_CHANNEL="dev"` (ou `"nightly"`), o verificador continuará consultando e alertando sobre novas compilações do canal `dev` assim que publicadas na Banca, mesmo que o executável local em execução seja momentaneamente uma versão estável.
+
+### 4.4 Topologia de Armazenamento e Distribuição Desacoplada
+A esteira de publicação opera sob o modelo **Produtor–Curador Desacoplado**:
+* **Produtor (Repositório do Software):** Compila o código na esteira, calcula os hashes de integridade (SHA-256), envia os artefatos diretamente para o storage de distribuição, atualiza a cópia de alias e despacha um evento de notificação via API (`repository_dispatch`).
+* **Curador (Repositório Central / Catálogo Dinâmico):** Ouve os eventos via webhook/esteira (`repository_dispatch`), executa auditoria estrita de existência e integridade dos arquivos novos e do histórico ativo, gerencia a retenção no storage conforme o perfil operacional e atualiza o catálogo dinâmico da API SSOT.
+* **Topologia do Storage (Bucket Único Particionado):**
+  Todos os artefatos são mantidos sob o prefixo `banca-artifacts/{app}/{channel}/`:
+  - `{app}-{versao}-{target}.{ext}` e respectivo `.sha256`
+  - Cópias físicas de alias sobrescritas: `{app}-latest-{target}.{ext}` (em `stable`) ou `{app}-dev-latest-{target}.{ext}` (em `dev`), juntamente com seus arquivos `.sha256`.
+
+### 4.5 Nomenclatura de Canais e Aliases Canônicos
+A publicação e o consumo de artefatos de distribuição respeitam os canais canônicos:
+1. **Canal Estável (`stable`):**
+   - Rótulo na interface: *Versão Recomendada*.
+   - Sufixo / padrão de versão: SemVer 2.0 (`x.y.z`).
+   - Alias canônico: `*-latest.*` (ex.: `{app}-latest-{target}.{ext}`).
+   - Possui **exclusividade absoluta** sobre o alias primário `latest` e versões desprovidas de sufixo.
+2. **Canal de Desenvolvimento (`dev`):**
+   - Rótulo na interface: *Versão Experimental*.
+   - Sufixo / padrão de versão: `x.y.z-dev.{n}+{YYYYMMDD}.{commit}`.
+   - **Semântica Canônica de `{n}` (Commit Count):** O contador `{n}` representa estritamente o número de commits desde a última tag estável (`git rev-list vX.Y.Z..HEAD --count`), mensurando a distância relativa do incremento em relação à versão estável base. É expressamente proibido utilizar a contagem acumulada absoluta de commits do repositório (`git rev-list --count HEAD`), prevenindo contaminações e saltos artificiais de numeração no SemVer. Quando o `HEAD` coincidir com a tag estável, `{n}` é `0`. Se o repositório não possuir tags estáveis anteriores (estado inaugural/gênese), `{n}` recai sobre a contagem a partir da gênese sobre a base `0.0.0-dev.{n}`.
+   - Alias canônico: `*-dev-latest.*` (ex.: `{app}-dev-latest-{target}.{ext}`).
+3. **Consumo de Versões Canônicas Recomendado:**
+   - Em manifestos de build (`Cargo.toml`, etc.), a fixação em versões canônicas exatas (`=`) é formalmente **recomendada** (*SHOULD* / *DEVERIA*) para garantir reprodutibilidade hermética em cascata.
+4. **Tolerância Zero a Links Quebrados:**
+   - Se qualquer artefato declarado (novo ou histórico ativo) falhar na verificação de rede ou apresentar divergência de checksum, a publicação do catálogo é abortada imediatamente.
+
+---
+
+## 5. Esteiras de CI/CD: Checks Fora, Publica em Casa
+
+Em conformidade com a Seção 10 da norma GOST (§10.1 e §10.2), a esteira canônica Kollontai divide-se em **dois caminhos de responsabilidades disjuntas**: um **arquivo de checks** no espelho (`.github/workflows/ci.yml`) e a **publicação executada pelos serviços de casa**. Não existe arquivo de workflow de publish: o workflow `.forgejo/workflows` de publicação está **aposentado**, e nenhum passo de publicação roda em CI externa.
+
+### 5.1 Arquivo Canônico de Checks (`.github/workflows/ci.yml`)
+
+Um único arquivo por repositório, **somente de checks**, executado no espelho (GitHub Actions):
+
+* **Somente a fila `test`** (Quality Gate): formatação determinística (`fmt --check`), análise estática com zero warnings e a suíte de testes com o portão de cobertura. Sem passo de publicação, sem segredos e sem escrita em registro interno.
+* **Guarda contra disparo duplicado (obrigatória):** todo job declara `if: github.server_url == 'https://github.com'`. A Forgejo também lê `.github/workflows` pelo *fallback*; sem a guarda, o mesmo arquivo dispararia duas vezes, uma em cada forja.
+* **Hermeticidade:** proibido baixar ou instalar em runtime (nada de `apt-get`, `pip install`, `cargo install`, `wget` ou `curl` de ferramenta). Toda ferramenta está pré-instalada na imagem do runner — família **`gost-ci`**, servida pelo **GHCR** (GOST §10.7). Ferramenta que falta se resolve na imagem, nunca com passo de instalação no workflow.
+* **Leitura anônima:** os checks leem os pacotes públicos do registro da casa **sem token** — pacote público não exige segredo para ser lido por uma esteira de checks (GOST §10.7).
+* **Isolamento da Quarentena (`inbox/*`):** em branches `refs/heads/inbox/*`, apenas os checks são executados, em modo desprivilegiado (sem acesso a segredos de qualquer natureza).
+
+```yaml
+name: "CI (checks)"
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  test:
+    name: "Quality Gate (Lint, Tests, Coverage >= 90%, Audit)"
+    # Guarda: se a Forgejo ler este arquivo pelo fallback, o job é pulado.
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - name: "Checkout Code"
+        uses: actions/checkout@v4
+      - name: "Execute GOST Compliance & Test Suite"
+        run: |
+          cccp check
+          cccp test --coverage-min 90
+```
+
+### 5.2 Publicação em Casa (Serviços, não Workflow)
+
+A publicação é **ato dos serviços de casa**, nunca job de workflow (GOST §10.1):
+
+* **Canal `dev`:** checks verdes no espelho disparam o webhook de conclusão; o **Gossnab** — o serviço de porta pública da fábrica — valida repositório e SHA e despacha; o **Kombinat** publica a versão `dev` a partir do **mesmo commit testado** (em crates, `cargo publish --no-verify` no registro da casa). Webhook perdido não trava o fluxo: webhook gerencia o estado, *polling* só reconcilia.
+* **Canal estável:** somente via tag, pelo rito de release do Maestro (`cccp release`): auditoria pré-tag, CHANGELOG consolidado, `VERSION` limpo e coincidente com a tag. Crates estáveis publicam no crates.io somente a partir de tag (GOST §10.6).
+* **Artefatos compilados:** camada própria (GOST §10.8), com o workflow canônico descrito na §5.5 deste perfil — compilação na CI externa junto dos checks, release no GitHub e redistribuição pelo Kombinat.
+* **Imagens de contêiner:** publicam **direto no GHCR**; os destinos de casa apenas **puxam** a imagem pronta no deploy — não há registro local de imagens nem construção de imagem nos destinos.
+* **Nenhuma credencial de escrita de casa reside em CI externa:** o espelho só verifica; quem escreve em registros e destinos é o ecossistema de casa.
+
+
+### 5.3 Contrato de Notificação via API (`repository_dispatch`)
+O repositório produtor do software notifica a esteira central da Banca via chamada HTTP:
+`POST /api/v1/repos/{owner}/banca/dispatches` com `event_type: "release-published"`.
+
+#### Schema do Payload (`client_payload`):
+```json
+{
+  "event_type": "release-published",
+  "client_payload": {
+    "app": "slug",
+    "channel": "stable",
+    "version": "x.y.z",
+    "commit": "hash",
+    "repo_slug": "owner/slug",
+    "run_id": "1842",
+    "assets": [
+      {
+        "filename": "app-0.1.0-linux-x86_64.tar.gz",
+        "alias": "app-latest-linux-x86_64.tar.gz",
+        "type": "archive",
+        "format": "tar.gz",
+        "target": "linux-x86_64",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ]
+  }
+}
+```
+
+### 5.4 Idempotência na Publicação e Pre-Delete de Aliases Mutáveis
+Para forjas de pacotes que rejeitam sobrescrita direta de arquivos com o mesmo nome sob uma versão (como os Generic Packages do Forgejo, gerando erros `HTTP 409 Conflict`), a esteira de CI/CD **DEVE** garantir idempotência:
+* Antes de executar o envio (`PUT`) para aliases mutáveis (`latest-dev`, `${BASE_VERSION}-dev`, `latest`), a esteira deve executar uma limpeza prévia com deleção idempotente (`curl -s -X DELETE ... || true`).
+* Essa prática previne falhas espúrias de publicação e assegura que a forja atualize o ponteiro do alias sem interrupções.
+
+### 5.5 Workflow Canônico de Artefatos Compilados
+
+Crates são **fonte** (GOST §10.6); artefato compilado é **outra camada**, com workflow canônico próprio — este é o formato tático da norma da camada (GOST §10.8, lumen/gost#66):
+
+* **Job de artefato junto dos checks:** no mesmo arquivo `.github/workflows/ci.yml` da §5.1, no mesmo workflow e no mesmo commit — o job de artefato declara `needs: [test]`: **artefato só nasce de commit com checks verdes**.
+* **Release no GitHub com o token embutido:** o job compila o artefato e o anexa a uma release **no próprio GitHub**, autenticado pelo token embutido do Actions (`github.token`), de escopo restrito àquele repositório. **Nenhuma credencial pessoal participa do fluxo, em nenhum passo.**
+* **Canal estável:** a release é criada **somente na tag** (`v*`), com os artefatos daquela versão.
+* **Canal `dev`:** **uma única prerelease rolante**, atualizada a cada publicação dev — sem acumular prereleases antigas: a rolante é substituída sobre o commit novo.
+* **Redistribuição pelo Kombinat:** release pública é download público sem autenticação; o **Kombinat** busca o artefato na release e o redistribui aos destinos de casa declarados na entrega (`delivery.toml`) — a Banca e os demais destinos seguem como vitrines de casa.
+* **Exclusões explícitas:** imagens de contêiner estão **fora** deste workflow — publicam direto no GHCR (§5.2) e os destinos só puxam no deploy; pacotes de site também estão **fora** — seguem no registro da casa via Gossnab, em fluxo próprio.
+* **Aplicabilidade:** o formato cobre, sem credencial pessoal em nenhum passo, os casos do inventário da GOST §10.8 — o APK da La Craia (→ Banca → índice da Pratilera, com canal `dev` contínuo), a biblioteca C-ABI do lunokhod (`.so`) e os binários das ferramentas (→ Banca).
+
+```yaml
+  artifacts:
+    name: "Build Artifacts & GitHub Release"
+    # Mesma guarda do arquivo de checks (§5.1): sem disparo pela Forgejo.
+    if: github.server_url == 'https://github.com'
+    needs: [test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # somente o token embutido do Actions, escopo deste repo
+    steps:
+      - name: "Checkout Code"
+        uses: actions/checkout@v4
+      - name: "Compile Artifacts"
+        run: cccp ci build-artifacts
+      - name: "Publish Release (stable on tag, rolling prerelease on dev)"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            gh release create "${{ github.ref_name }}" dist/* --title "${{ github.ref_name }}"
+          else
+            gh release delete dev --yes || true
+            gh release create dev dist/* --prerelease --title "dev (rolante)"
+          fi
+```
+
+---
+
+## 6. Vitrine Web, Internacionalização e Gerador de Banners
+
+### 6.1 Roteador Estático Cliente (`site/index.html`) para `site_type: doc`
+A página raiz atua como roteador leve para os 10 subdiretórios de idioma (`en`, `pt`, `es`, `fr`, `de`, `it`, `ru`, `zh`, `ja`, `ar`), respeitando `localStorage.getItem('doc_lang')`, `navigator.language` e o fallback primário do `.cccprc`:
+
+```html
+<script>
+  (function() {
+    var supported = ['en', 'pt', 'es', 'fr', 'de', 'it', 'ru', 'zh', 'ja', 'ar'];
+    var saved = localStorage.getItem('doc_lang');
+    if (saved && supported.indexOf(saved) !== -1) {
+      window.location.replace(saved + '/');
+      return;
+    }
+    var nav = (navigator.language || 'pt').toLowerCase().substring(0, 2);
+    window.location.replace((supported.indexOf(nav) !== -1 ? nav : 'pt') + '/');
+  })();
+</script>
+```
+
+### 6.2 Geração Determinística do Banner Minimalista
+O banner `site/assets/og_preview.png` (`1200 × 630 px`, Safe Zone 4:3 de `720px–840px` × `500px`) é gerado deterministicamente a partir do `.gost/metadata.json`:
+* Renderiza o fundo com `theme.bg_color` e detalhes de contraste com `theme.accent_color`.
+* Posiciona o `icon` oficial e imprime exclusivamente a chamada curta **`{title} — {tagline}`** ($\le 65$ caracteres), sem textos secundários.
+
+### 6.3 Template Estrutural do Rodapé Canônico em Duas Linhas
+O perfil Kollontai estabelece o contrato de renderização do rodapé nas 10 línguas oficiais, parametrizando as variáveis de identidade (`{author_affirmation_i18n}`, `{author_name}`, `{author_url}`, `{country_i18n}`) que são preenchidas pelo perfil final:
+
+```html
+<footer class="gost-footer">
+  <p>{author_affirmation_i18n}</p>
+  <p>{title} v{version_full} • <a href="{author_url}" target="_blank" rel="noopener">{author_name}</a> • {country_i18n} • <a href="LICENSE">{license_spdx}</a></p>
+</footer>
+```
+
+---
+
+## 7. Configuração Declarativa (`.gost/profile.toml`) e Catálogo Dinâmico
+
+Todo repositório declara seu perfil folha, versão imutável, linguagens e idiomas em `.gost/profile.toml` (SSOT local), enquanto seus metadados estruturais residem em `.gost/metadata.json` e são indexados dinamicamente pelo serviço de abastecimento via API:
+
+```toml
+# .gost/profile.toml
+url = "https://kollontai.2lp.in"
+version = "2.4.0"
+languages = ["rust"]
+locales = ["pt-br", "en"]
+```
+
+```json
+{
+  "schema_version": "1.0.0",
+  "slug": "<slug>",
+  "title": "<title>",
+  "tagline": "<tagline>",
+  "summary": "<summary>",
+  "tags": ["<tag1>", "<tag2>", "<tag3>"],
+  "license": "<spdx>",
+  "site_type": "doc"
+}
+```
+
+---
+
+## 8. Padrões Táticos de Conteinerização Obrigatória de Serviços
+
+Em cumprimento à diretriz estratégica do GOSPLAN, todo serviço de backend, microsserviço ou daemon distribuído no perfil Kollontai DEVE atender aos seguintes padrões de conteinerização:
+
+### 8.1 Anatomia de Imagem (`Dockerfile` / `Containerfile`)
+1. **Multi-Stage Hermético:** O estágio de build compila o software hermeticamente; o estágio final copia apenas o binário compilado e artefatos estritamente necessários para uma imagem base minimalista (`alpine` ou `scratch`).
+2. **Execução Desprivilegiada Mandatória:** O container DEVE executar sob usuário não-root explicitamente (`user: "1000:1000"`). É proibida a execução contínua como `root`.
+3. **Imutabilidade e Efemeridade:** O sistema de arquivos do container é considerado volátil, delegando persistência a volumes nomeados ou bind-mounts explicitados no compose.
+
+### 8.2 Orquestração Declarativa Local (`compose.yaml`)
+1. **Extensão Canônica:** A declaração de orquestração utiliza estritamente o nome `compose.yaml` (sendo expressamente banido o uso da extensão obsoleta `.yml`).
+2. **Política de Reinício e Healthcheck:** Todo serviço em produção declara `restart: unless-stopped` e uma probe ativa de integridade (`healthcheck` com `interval`, `timeout` e `retries`).
+3. **Isolamento de Rede:** Serviços internos operam em redes privadas OCI (`networks: default: internal: true` ou isoladas). Portas só devem ser expostas se o serviço for explicitamente um ponto de ingresso público.
+
+---
+
+## 9. Padrão Tático de Sanidade Pós-Compilação (*Smoke Tests*)
+
+Todo artefato executável gerado no perfil Kollontai está sujeito a validação no escopo canônico `post-build`:
+
+1. **Execução Dinâmica Rápida:** O binário gerado é executado com argumentos de inspeção inofensivos em tempo limite estrito ($\le 3$ segundos).
+2. **Prevenção de Falhas Críticas:** O teste detecta e bloqueia falhas de segmentação (`SIGSEGV` / sinal 11), *panics* imediatos de runtime ou ausência de dependências dinâmicas compartilhadas (*shared libraries* faltantes no ambiente).
+3. **Isolamento e Limpeza:** A execução não deve deixar processos zumbis ou arquivos temporários não tratados no host.
+
+
+---
+
+## 10. Decretos Regulamentadores de Engenharia (KOLLONTAI-001 a KOLLONTAI-018)
+
+O catálogo tático do perfil Kollontai estabelece parâmetros objetivos de engenharia e conformidade técnica para todos os projetos subordinados:
+
+| ID | Nome Canônico | Escopo | Severidade | Descrição Sumária |
+| :--- | :--- | :--- | :--- | :--- |
+| **KOLLONTAI-001** | `README-MAX-LINES` | `project` | `warn` | Teto rigoroso de 50 linhas para o arquivo `README.md`. |
+| **KOLLONTAI-002** | `BANNER-DIMENSIONS-AND-RATIO` | `project` | `warn` | Banner institucional exatamente em 1200x630 (proporção 1.91:1) com safe zone. |
+| **KOLLONTAI-003** | `DDD-DOMAIN-PURITY` | `project` | `error` | Pureza de domínio: `src/domain/` com zero I/O, rede ou dependências de frameworks. |
+| **KOLLONTAI-004** | `STATIC-ANALYSIS-ZERO-WARNINGS` | `ci` | `error` | Linters e análise estática executando com zero advertências (`-D warnings` ou `--strict`). |
+| **KOLLONTAI-005** | `FORMAT-CHECK-DETERMINISTIC` | `ci` | `warn` | Verificação determinística de formatação de código (`fmt --check`) na esteira. |
+| **KOLLONTAI-006** | `SITE-SECURITY-HEADERS` | `project` | `error` | Cabeçalhos de segurança HTTP em `site/_headers` (anti-sniffing e anti-framing). |
+| **KOLLONTAI-007** | `COMPOSE-NON-ROOT-USER` | `project` | `error` | Usuário desprivilegiado `user: "1000:1000"` obrigatório em manifestos compose. |
+| **KOLLONTAI-008** | `COMPOSE-HEALTHCHECK-REQUIRED` | `project` | `error` | Sonda de integridade ativa (`healthcheck:`) obrigatória em manifestos compose. |
+| **KOLLONTAI-009** | `DOCKERFILE-NON-ROOT-USER` | `project` | `error` | Usuário desprivilegiado `USER 1000:1000` obrigatório em Dockerfiles. |
+| **KOLLONTAI-010** | `API-CONTRACT-OPENAPI` | `project` | `error` | Contratos de API em `docs/openapi.yaml` ou `docs/external/` em padrão OpenAPI 3.x. |
+| **KOLLONTAI-011** | `FORBIDDEN-TERMS` | `docs` | `warn` | Tabela curada de termos proibidos (sem etiqueta imperialista na norma). |
+| **KOLLONTAI-012** | `SMOKE-TEST-SANITY-POST-BUILD` | `post-build` | `error` | Smoke test pós-compilação atestando ausência de SIGSEGV (139) e panics. |
+| **KOLLONTAI-013** | `INTL-KEY-PARITY` | `project` | `error` | Paridade genérica de chaves entre dicionários das línguas listadas em `LANGUAGES`. |
+| **KOLLONTAI-014** | `RTL-LOGICAL-PROPERTIES-AUDIT` | `project` | `warn` | Auditoria de propriedades lógicas CSS e atributo `dir="rtl"` para idiomas RTL. |
+| **KOLLONTAI-015** | `I18N-SITE-FALLBACK-ENGLISH` | `project` | `warn` | Roteador cliente do site adota inglês (`en`) como fallback na ausência do idioma do visitante. |
+| **KOLLONTAI-016** | `FORBIDDEN-PATH-DEPENDENCIES` | `project` | `error` | Proibição de dependências locais via caminho (path = "...") em manifestos de pacotes. |
+| **KOLLONTAI-017** | `LICENSING-MATRIX-COMPLIANCE` | `project` | `error` | Conformidade da matriz de licenciamento (GPL-3.0 padrão em software e satélites modulares). |
+| **KOLLONTAI-018** | `GIT-HOOKS-MAESTRO-PARITY` | `project` | `error` | Hooks essenciais do Git instalados e ativamente gerenciados pelo maestro `cccp`. |
+
+### 10.1 Severidades em Camadas do Catálogo
+
+As severidades do catálogo aplicam a diretriz em camadas da GOST (§17): `error` é reservado ao estrutural — (a) integridade do ciclo DD-TDD e da rastreabilidade, (b) anatomia mínima e metadados canônicos, (c) segurança, (d) contrato com outra camada ou consumidor. Não atendendo a nenhum desses critérios, a regra é `warn`, com bloqueio **somente em auditoria periódica** (escopos `git-history` e `post-build`), nunca como portão de todo commit. **Toda** regra do catálogo tem severidade declarada. Reclassificação registrada (antes: todas constavam como `error`):
+
+| ID | Antes | Depois | Justificativa de camada |
+| :--- | :--- | :--- | :--- |
+| **KOLLONTAI-001** | `error` | **`warn`** | Forma documental: o teto de linhas do README é apresentação; a existência do README é anatomia, a sua extensão, não. |
+| **KOLLONTAI-002** | `error` | **`warn`** | Forma e apresentação: dimensões do banner são ativo visual; não quebram ciclo, segurança nem contrato. |
+| **KOLLONTAI-003** | `error` | `error` | (d) Pureza de domínio (GOST-27) é o contrato arquitetural que os adaptadores consomem. |
+| **KOLLONTAI-004** | `error` | `error` | (d) Zero warnings é o portão canônico de verificação (GOST §8): a esteira é o contrato de qualidade entre as camadas. |
+| **KOLLONTAI-005** | `error` | **`warn`** | Forma: formatação determinística é convenção de estilo verificável; divergência não quebra ciclo, segurança nem contrato. |
+| **KOLLONTAI-006** | `error` | `error` | (c) Cabeçalhos de segurança HTTP são proteção ativa do site publicado. |
+| **KOLLONTAI-007** | `error` | `error` | (c) Usuário desprivilegiado em compose é contenção de dano de execução. |
+| **KOLLONTAI-008** | `error` | `error` | (d) O healthcheck é o contrato de prontidão que o orquestrador consome para decidir o estado do serviço. |
+| **KOLLONTAI-009** | `error` | `error` | (c) Usuário desprivilegiado em Dockerfile é contenção de dano de execução. |
+| **KOLLONTAI-010** | `error` | `error` | (d) Contrato de API é, por definição, contrato com consumidores. |
+| **KOLLONTAI-011** | `error` | **`warn`** | Forma e linguagem: a tabela de termos é curadoria de vocabulário da norma; violação não quebra ciclo, segurança nem contrato técnico. |
+| **KOLLONTAI-012** | `error` | `error` | (d) Artefato que nasce quebrado (SIGSEGV/panic) rompe o contrato de entrega com quem o consome. |
+| **KOLLONTAI-013** | `error` | `error` | (d) Paridade matemática de chaves (GOST §11.1) é o contrato de internacionalização com as demais línguas. |
+| **KOLLONTAI-014** | `error` | **`warn`** | Forma e apresentação: propriedades lógicas CSS e RTL organizam a renderização; divergência não quebra ciclo, segurança nem contrato. |
+| **KOLLONTAI-015** | `error` | **`warn`** | Forma e apresentação: o fallback de idioma do roteador é comportamento de exibição do site; não quebra ciclo, segurança nem contrato. |
+| **KOLLONTAI-016** | `error` | `error` | (d) Dependência por caminho rompe a reprodutibilidade e o contrato de resolução pelos registros. |
+| **KOLLONTAI-017** | `error` | `error` | (d) A matriz de licenciamento (GOST §3) é contrato jurídico com quem recebe e redistribui o software. |
+| **KOLLONTAI-018** | `error` | `error` | (a) Os hooks do Maestro são a fiscalização local do ciclo; sem paridade, os portões de commit perdem a garantia. |
+
+
+---
+
+## 11. Especificações Técnicas Táticas de Linguagens (`languages/`)
+
+A autoridade tática de homologação de toolchains, compiladores e convenções de código é exercida pelo perfil Kollontai. As especificações por stack técnica residem no diretório canônico `languages/`:
+
+- **Rust:** `languages/rust.md` — Edição 2024, `rustc >= 1.100.0`, compilação estática musl, pureza de domínio e arquitetura Hexagonal.
+- **JavaScript & TypeScript:** `languages/javascript.md` — Node.js 24 LTS, TypeScript 5.8+, neutralidade WinterCG e ESM nativo.
+- **POSIX Shell & Bash:** `languages/shell.md` — Portabilidade `/bin/sh` prioritária e Bash 5.2+ para recursos avançados.
+- **Python:** `languages/python.md` — Python 3.12+, `mypy --strict`, linters modernos (`ruff`) e imutabilidade.
+- **Go:** `languages/go.md` — Go 1.22+, compilação atômica `CGO_ENABLED=0` e contêineres `FROM scratch`.
+- **PHP:** `languages/php.md` — PHP 8.5+ canônico, compatibilidade reversa 8.2+ e `declare(strict_types=1);`.
+- **R:** `languages/r.md` — R 4.3+ e reprodutibilidade matemática absoluta.
+
+As especificações de linguagem possuem versionamento SemVer subordinado à norma tática e são publicadas sob `https://kollontai.2lp.in/2.4.0/languages/<lang>.md`.
+
+---
+
+<!-- ===================================================================== -->
+<!-- CAMADA 4: https://lilya.2lp.in/2.4.0/RULES.md -->
+<!-- ===================================================================== -->
+
+---
+standard: "lilya"
+tier: "operational"
+version: "2.4.0"
+locale: "pt-br"
+authority: "Standards Committee"
+published_at: "2026-12-16"
+inherits_from:
+  standard: "kollontai"
+  tier: "tactical"
+  version: "2.4.0"
+  base_url: "https://kollontai.2lp.in/2.4.0/"
+---
+
+# Perfil de Implementação GOST: Lilya
+
+> **Sobre este Perfil:**  
+> O perfil **Lilya** é a especialização autoral, pessoal e de infraestrutura do padrão **[GOST 3.2.0](https://gost.2lp.in/3.2.0/RULES.md)**.  
+> Ele estende diretamente o perfil base **[Kollontai 2.4.0](https://kollontai.2lp.in/2.4.0/RULES.md)** (`inherits_from: https://kollontai.2lp.in/2.4.0/`), herdando a autoridade do Maestro **`cccp`**, a matriz de toolchains homologadas e os protocolos de distribuição, aplicando precedência estrita (*deep override*) para a forja canônica em `gambi.2lp.in`, publicação na borda (`*.2lp.in`), catálogo de binários (`banca.2lp.in`), afirmação identitária transfeminista no rodapé e entrega contínua nos servidores `obizero`, `obione` e `obitwo`.
+
+---
+
+## 1. Amarração Operacional de Binários Concretos da Fábrica Tulipa
+
+Em estrito alinhamento com a separação em camadas estabelecida pelo **GOST** (estratégico) e formalizada nos contratos abstratos de engenharia do **Kollontai** (tático), o perfil **Lilya** amarra operacionalmente os binários executáveis concretos da infraestrutura:
+
+| Papel Normativo Abstrato | Contrato Tático (Kollontai) | Binário Concreto Homologado (Lilya) | Repositório / Endpoint Canônico |
+| :--- | :--- | :--- | :--- |
+| **Maestro Local** | Ciclo DD-TDD, Branches, Commits, Fast-Hygiene, Merge e Push | **`cccp`** | `https://git.2lp.in/lumen/cccp` (`cccp.2lp.in`) |
+| **Autoridade de Forja e Abastecimento** | Tickets remotos, Triagem assistida (IA), Scaffolding e Catálogo Multi-repo | **`gossnab`** | `https://git.2lp.in/lumen/gossnab` (`gossnab.2lp.in/api/v1`) |
+| **Motor de Avaliação Normativa** | Auditoria de regras `rules.toml`, Laudos JSON/Texto e Avaliação sintática | **`lunokhod`** (`lk`) | `https://git.2lp.in/lumen/lunokhod` (`lunokhod.2lp.in`) |
+| **Agente de Entrega e Orquestração Contínua (CD)** | Despacho de artefatos, Purga de staging, Deploy de stacks e Cascata | **`kombinat`** | `https://git.2lp.in/lumen/kombinat` (`kombinat.2lp.in`) |
+| **Controlador de Fronteira e Sincronia** | Quarentena de PRs, Sincronia de espelhos e Ingestão de webhooks | **`kontur`** (`kt`) | `https://git.2lp.in/lumen/kontur` (`kontur.2lp.in`) |
+
+### 1.1 Tabela Operacional de Comandos Concretos
+A rotina de desenvolvimento na Fábrica Tulipa opera através das seguintes chamadas homologadas:
+* **Ciclo de Vida Local:** `cccp start <id>`, `cccp commit "<resumo>"`, `cccp mutate`, `cccp hygiene`, `cccp close "<resumo>"`, `cccp merge`, `cccp push`, `cccp release`.
+* **Forjas, Tickets e Catálogo:** `gossnab ticket <create|list|comment|close|sync>`, `gossnab divan` (triagem assistida via Gemini ou Ollama), `gossnab new <slug>`, `gossnab catalog scan/list`, `gossnab batch push`.
+* **Auditoria Normativa:** `lunokhod check --strict --lang pt-br [--scope <scope>] [--json]`, `lunokhod test`, `lunokhod eval "<expr>"`.
+* **Entrega Contínua e Deploy:** `kombinat` (daemon de CD / container em `stacks/kombinat/compose.yaml`).
+* **Telemetria e Fronteira:** `kt daemon`, `kt infra sync`, `kt reconcile`, `kt queue status/flush`, `kt inbox clean`.
+
+---
+
+## 2. Identidade, Forja Canônica (`gambi.2lp.in`) e Espelhos
+
+### 1.1 Parâmetros Canônicos do Maestro (`.cccprc`)
+No perfil Lilya, o Maestro `cccp` opera com os seguintes parâmetros canônicos de infraestrutura:
+
+```ini
+agent_var_lang = portuguese
+
+# Forja Primária Canônica (Forgejo em gambi.2lp.in)
+primary_forge_type = forgejo
+primary_forge_domain = gambi.2lp.in
+primary_owner = lumen
+primary_repo = <slug>
+primary_ssh_url = git@gambi.2lp.in:lumen/<slug>.git
+
+# Espelhos Passivos e Ingestão de Fronteira
+mirrors = codeberg,github
+mirror_owner = lumenpink
+```
+
+### 1.2 Topologia de Repositórios e Push Mirrors Duplos
+1. **Forja Primária Canônica:** Hospedada em `https://gambi.2lp.in/lumen/<slug>` (acesso SSH via porta 22 padrão em `git@gambi.2lp.in:lumen/<slug>.git`).
+2. **Push Mirrors Automatizados (`sync_on_commit: true`):** A instância `gambi.2lp.in` replica imediatamente todo push recebido na branch `main` (e tags/branches persistentes) para dois espelhos externos de vitrine e preservação:
+   - **Espelho FOSS:** Codeberg (`https://codeberg.org/lumenpink/<slug>`)
+   - **Espelho Comunitário:** GitHub (`https://github.com/lumenpink/<slug>`)
+3. **Remotes Locais e Ingestão de PRs:**
+   - O desenvolvedor e os agentes de IA executam `cccp push` exclusivamente para o `origin` (`git@gambi.2lp.in:lumen/<slug>.git`).
+   - Os remotes `codeberg` e `github` são mantidos pelo `cccp` com `pushurl = no_push` e refspec `+refs/pull/*/head:refs/remotes/<remote>/pr/*` para ingestão segura na quarentena `inbox/*`.
+
+### 1.3 Allowlist Estrita de Rede na Esteira (`ci.yml`)
+Na auditoria da regra `GOST-10-CI-HERMETIC-SINGLE-FILE`, a esteira `.forgejo/workflows/ci.yml` nos runners do ecossistema Lilya **SÓ PODE** referenciar recursos e espelhos internos sob os domínios:
+* **`gambi.2lp.in`** (Actions espelhadas internamente ou relativas sem prefixo de servidor).
+* **`crates.2lp.in`** (Registry interno e espelho de pacotes).
+* **`banca.2lp.in`** (Despacho de artefatos compilados na fila `release`).
+* Chamadas a outros domínios de rede pública quebram o `cccp check --strict` imediatamente.
+
+---
+
+## 3. Rodapé Canônico em Duas Linhas (Afirmação Identitária & Autonomia)
+
+O perfil Lilya preenche o template estrutural de rodapé herdado do perfil Kollontai com a afirmação identitária transfeminista sul-americana nas 10 línguas oficiais da norma GOST.
+
+### 2.1 Estrutura HTML Canônica
+Todo aplicativo com interface gráfica, TUI/CLI com rodapé formatado, vitrine pública ou documentação estática (`./site`) **DEVE** renderizar as duas linhas rigorosamente nesta estrutura:
+
+```html
+<footer class="footer">
+  <p>Orgulhosamente produzido por uma <a href="https://travesti.2lp.in/pt/" target="_blank" rel="noopener">travesti latina</a> 🏳️‍⚧️ :)</p>
+  <p>{title} v{version_full} • por <a href="https://lumen.pink" target="_blank" rel="noopener">Lumen Pink</a> • Brasil 🇧🇷 • <a href="LICENSE">{license_spdx}</a></p>
+</footer>
+```
+
+### 2.2 Regras Invioláveis de Renderização do Rodapé
+1. **Intraduzibilidade Política do Termo `travesti`:** O substantivo *travesti* permanece rigorosamente sem tradução nos 10 idiomas oficiais, preservando sua singularidade histórica e geopolítica latino-americana. O adjetivo concorda gramaticalmente com o idioma ativo e aponta para `https://travesti.2lp.in/<lang>/`.
+2. **Versão Short vs. Versão Long:**
+   - Cabeçalhos, títulos de janela e badges no topo da página exibem estritamente a **Versão Short** (`v{MAJOR}.{MINOR}.{PATCH}`, truncada antes do `+`).
+   - A Linha 2 do rodapé exibe obrigatoriamente a **Versão Long** (string integral do arquivo `VERSION`, incluindo metadados de build `+YYYYMMDD`, ex: `v0.1.0+20261026`).
+
+### 2.3 Matriz Oficial de Tradução do Rodapé (10 Línguas)
+
+| ISO | Linha 1 (Afirmação Identitária Transfeminista) | Linha 2 (Metadados de Autonomia e Licença) |
+|:---:|---|---|
+| **`pt`** | Orgulhosamente produzido por uma [travesti latina](https://travesti.2lp.in/pt/) 🏳️‍⚧️ :) | {title} v{ver} • por [Lumen Pink](https://lumen.pink) • Brasil 🇧🇷 • [{lic}](LICENSE) |
+| **`en`** | Proudly produced by a [Latin American travesti](https://travesti.2lp.in/en/) 🏳️‍⚧️ :) | {title} v{ver} • by [Lumen Pink](https://lumen.pink) • Brazil 🇧🇷 • [{lic}](LICENSE) |
+| **`es`** | Orgullosamente producido por una [travesti latinoamericana](https://travesti.2lp.in/es/) 🏳️‍⚧️ :) | {title} v{ver} • por [Lumen Pink](https://lumen.pink) • Brasil 🇧🇷 • [{lic}](LICENSE) |
+| **`fr`** | Fièrement produit par une [travesti latino-américaine](https://travesti.2lp.in/fr/) 🏳️‍⚧️ :) | {title} v{ver} • par [Lumen Pink](https://lumen.pink) • Brésil 🇧🇷 • [{lic}](LICENSE) |
+| **`de`** | Mit Stolz entwickelt von einer [lateinamerikanischen Travesti](https://travesti.2lp.in/de/) 🏳️‍⚧️ :) | {title} v{ver} • von [Lumen Pink](https://lumen.pink) • Brasilien 🇧🇷 • [{lic}](LICENSE) |
+| **`it`** | Orgogliosamente prodotto da una [travesti latinoamericana](https://travesti.2lp.in/it/) 🏳️‍⚧️ :) | {title} v{ver} • da [Lumen Pink](https://lumen.pink) • Brasile 🇧🇷 • [{lic}](LICENSE) |
+| **`ru`** | С гордостью создано [латиноамериканской travesti](https://travesti.2lp.in/ru/) 🏳️‍⚧️ :) | {title} v{ver} • от [Lumen Pink](https://lumen.pink) • Бразилия 🇧🇷 • [{lic}](LICENSE) |
+| **`zh`** | 由一位[拉美 travesti](https://travesti.2lp.in/zh/) 自豪制作 🏳️‍⚧️ :) | {title} v{ver} • 来自 [Lumen Pink](https://lumen.pink) • 巴西 🇧🇷 • [{lic}](LICENSE) |
+| **`ja`** | [ラテンアメリカの travesti](https://travesti.2lp.in/ja/) によって誇りを持って制作されました 🏳️‍⚧️ :) | {title} v{ver} • 制作: [Lumen Pink](https://lumen.pink) • ブラジル 🇧🇷 • [{lic}](LICENSE) |
+| **`ar`** | صُنع بكل فخر بواسطة [travesti أمريكية لاتينية](https://travesti.2lp.in/ar/) 🏳️‍⚧️ :) | {title} v{ver} • بواسطة [Lumen Pink](https://lumen.pink) • البرازيل 🇧🇷 • [{lic}](LICENSE) |
+
+---
+
+## 4. Publicação Web na Borda (`*.2lp.in`) e Empacotamento Dioxus
+
+### 3.1 Hospedagem Estática via Cloudflare Workers (`wrangler.jsonc`)
+Toda vitrine pública (`./site`) é publicada sob o domínio `<slug>.2lp.in` através de `wrangler.jsonc` na raiz:
+
+```jsonc
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "<slug>",
+  "compatibility_date": "2026-01-01",
+  "routes": [
+    {
+      "pattern": "<slug>.2lp.in",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./site"
+  }
+}
+```
+
+* **Redundância Estática:** A fila `deploy` da esteira publica simultaneamente o snapshot em branch órfã stateless `pages` para o Codeberg Pages (`https://lumenpink.codeberg.page/<slug>/`).
+
+### 3.2 Identificador de Bundle Canônico (`Dioxus.toml`)
+Para aplicações gráficas e mobile construídas com Dioxus 0.8, o namespace reverso e o publisher são fixados como:
+
+```toml
+[application]
+name = "<slug>"
+default_platform = "web"
+
+[bundle]
+identifier = "in.2lp.<slug>"
+publisher = "Lumen Pink"
+icon = ["site/assets/icon.png"]
+```
+
+---
+
+## 5. Distribuição e Catálogo da Banca (`banca.2lp.in` e Cloudflare R2)
+
+A autoridade central de distribuição de executáveis e pacotes definida na Seção 4 do perfil Kollontai opera sob o modelo **Produtor–Curador Desacoplado** servido via Cloudflare R2 e publicado na borda:
+
+* **Topologia Física de Storage (Cloudflare R2):**
+  Todos os artefatos são mantidos sob o prefixo:
+  ```text
+  banca-artifacts/{app}/{channel}/
+  ```
+  - Artefatos versionados e hashes: `{app}-{versao}-{target}.{ext}` e `.sha256`.
+  - Cópias físicas de aliases sobrescritas: `{app}-latest-{target}.{ext}` (em `stable`) ou `{app}-dev-latest-{target}.{ext}` (em `dev`), juntamente com seus arquivos `.sha256`.
+* **Cotas Operacionais e Política de Retenção Estrita:**
+  - **Canal `stable` (Versão Recomendada):** Retém estritamente as **5 versões mais recentes** (`x.y.z`), com alias canônico `*-latest.*`.
+  - **Canal `dev` (Versão Experimental):** Retém estritamente as **10 versões mais recentes** (`x.y.z-dev.{n}+{YYYYMMDD}.{commit}`), com alias canônico `*-dev-latest.*`.
+  - Artefatos e hashes `.sha256` excedentes que ultrapassarem essas cotas são permanentemente purgados do bucket R2 pela esteira da Banca.
+* **Transição para o Gossnab e Banimento de Manifestos Estáticos:**
+  - **Banimento de `catalog.json` e `kombinat.toml` em Repositórios:** É expressamente banido manter arquivos estáticos de manifesto como `catalog.json` ou `kombinat.toml` dentro de repositórios de código.
+  - **SSOT Centralizado Vivo (`gossnab`):** O serviço vivo **`gossnab`** (`https://gossnab.2lp.in/api/v1`) é a Fonte Única da Verdade para metadados de release, canais, inventário de artefatos e versionamento do ecossistema.
+  - Durante o período de transição, a Banca gera e sincroniza views de compatibilidade retroativa em `https://banca.2lp.in/downloads/<slug>/index.json` consumindo a API viva do Gossnab.
+* **Comando Universal de Instalação e Vitrine:**
+  - Vitrine: `https://banca.2lp.in/downloads/#<slug>` (design brutalista/cyberpunk em Vanilla HTML/CSS/JS com cópia rápida de comando `curl` e tabela de hashes SHA-256).
+  ```sh
+  curl -sSf https://banca.2lp.in/downloads/<slug>/install.sh | sh
+  ```
+* **Protocolo de Auto-Update XDG:** Os binários CLI consultam diretamente a API viva do Gossnab (`https://gossnab.2lp.in/api/v1/apps/<slug>/update`) para o protocolo de auto-atualização (`<slug> check-update` / `<slug> update`), com fallback para `index.json`.
+* **Tolerância Zero a Links Quebrados:** Se qualquer artefato declarado (novo ou histórico ativo nas cotas 5/10) falhar na verificação de rede ou divergência de checksum SHA-256, o deploy na Cloudflare é abortado imediatamente e um ticket automático é aberto na forja do projeto de origem (`POST /api/v1/repos/{repo_slug}/issues`).
+
+---
+
+## 6. Segregação Arquitetural: Gambi (CI) vs. Kombinat (CD)
+
+Para eliminar atritos operacionais e garantir desacoplamento total entre integração contínua e entrega contínua, o perfil Lilya estabelece fronteiras estritas de responsabilidade:
+
+### 6.1 O Papel da Gambi: Integração Contínua (CI)
+* **Escopo:** Compilação, execução de testes unitários e de integração, verificação de linters/formatação e empacotamento.
+* **Publicação Efêmera de Staging:** A esteira de CI em `gambi.2lp.in` publica artefatos compilados exclusivamente no Generic Package Registry da própria forja via `PUT /api/packages/{owner}/generic/{package_name}/{version}/{filename}`.
+* **Isolamento de Produção:** A CI da Gambi **NÃO** efetua conexões SSH em servidores de produção nem realiza uploads diretos para storages externos (Cloudflare R2 / Banca / Pratilera).
+
+### 6.2 O Papel do Kombinat: Entrega Contínua (CD) e Propagação em Cascata
+* **Ingestão e Despacho de Binários:** O Kombinat consome os artefatos efêmeros de staging da Gambi, valida assinaturas e hashes SHA-256, e realiza a publicação externa definitiva na Banca (Cloudflare R2) e Pratilera.
+* **Purga Imediata de Staging:** Imediatamente após a confirmação do despacho com sucesso, o Kombinat remove os artefatos efêmeros do registro da Gambi emitindo `DELETE /api/packages/{owner}/generic/{package_name}/{version}/{filename}`, mantendo a forja limpa e sem acúmulo de storage.
+* **Propagação Automatizada em Cascata:** Ao detectar uma nova versão canônica de desenvolvimento publicada a montante (upstream), o Kombinat orquestra a propagação dos bumps exatos nos manifestos de compilação dos módulos a jusante (downstream). A fixação em versões canônicas exatas é recomendada, sem impor qualquer trava mandatória contra o uso prático de aliases.
+* **Eliminação de Tags Mutáveis em Build Determinístico:**
+  - É expressamente proibida a utilização de tags mutáveis (como `:latest`, `latest` flutuante ou referências dinâmicas não rastreadas) em scripts de compilação, dependências internas e imagens de base em pipelines de build determinístico.
+  - Todo build reprodutível e determinístico deve ancorar-se em tags SemVer imutáveis (`x.y.z` ou `x.y.z-dev.{n}+{YYYYMMDD}.{commit}`). Aliases de conveniência (`*-latest.*`) são reservados unicamente para links de consumo e vitrine externa da Banca / R2, nunca para acoplamento interno de compilação.
+* **Contrato Universal de FFI / C-ABI de Versão:**
+  - Toda crate Rust do ecossistema deve exportar a constante `pub const VERSION: &str = env!("CARGO_PKG_VERSION");` em sua raiz pública de biblioteca (`src/lib.rs`).
+  - Para projetos que compilam bibliotecas estáticas vinculadas via C-ABI (`crate-type = ["staticlib"]`), é mandatório expor o símbolo FFI externamente visível `#[no_mangle] pub extern "C" fn <crate_name>_version() -> *const std::os::raw::c_char` para introspecção determinística de linkagem estática.
+* **Inspeção Canônica de Ecossistema no CLI:**
+  - Binários de ponta com interface de comando devem implementar `--version --all` para listar a árvore completa de versões dos submódulos e bibliotecas estáticas C-ABI embutidas.
+  - Devem também implementar `--version --json` para emitir a árvore de dependências e diagnóstico do ecossistema em formato estruturado legível por máquina para o Kombinat.
+* **Entrega Contínua de Servidores (CD):** O Kombinat assume a responsabilidade de acionar as atualizações dos serviços conteinerizados via SSH nos servidores (`obizero`, `obione`, `obitwo`), disparando `docker compose pull && docker compose up -d` e restart de containers.
+
+### 6.3 Webhooks Multi-Forja e Loop de Reconciliação no Gossnab
+* **Ingestão Multi-Forja:** Repositórios registrados no Gossnab possuem webhooks ativos apontando para o Gossnab (suportando Forgejo/Gambi, GitHub e SourceHut).
+* **Loop de Reconciliação Anti-Drift:** Para mitigar falhas ou perdas de entrega de webhooks sem retentativa nativa, o Gossnab executa uma rotina periódica de conciliação a cada $N$ minutos, utilizando cabeçalhos condicionais HTTP (`ETag` e `If-Modified-Since`) para evitar requisições redundantes e rate limits.
+
+### 6.4 Registries Autônomos Integrados: Container Registry OCI e Cargo Registry (`git.2lp.in`)
+Para garantir independência de upstream, imunidade a cotas e rate limits externos (Docker Hub, GHCR, crates.io) e latência de loopback no nó central, a forja autônoma disponibiliza registries integrados:
+
+#### 1. Container Registry OCI / Docker
+* **Endpoint Canônico:** `git.2lp.in/<owner>/<image>:<tag>` (com alias `gambi.2lp.in/<owner>/<image>:<tag>`).
+* **Autenticação:** Autenticação padrão via `docker login git.2lp.in` utilizando Personal Access Token (PAT) com escopo de leitura/escrita em pacotes.
+* **Persistência de Armazenamento:** Os pacotes e camadas de contêiner são montados no storage persistente em `/media/hd1/forgejo/data/packages`, preservando o SSD do nó central contra desgaste e saturação de espaço em disco.
+* **Política de Tags:** Tags SemVer estritas para builds estáveis (`x.y.z`) e builds de desenvolvimento (`x.y.z-dev.{n}+{YYYYMMDD}.{commit}`).
+
+#### 2. Cargo Registry (Rust)
+* **Registro de Crates do Ecossistema:** Registro autônomo hospedado em `git.2lp.in` para distribuição e consumo de bibliotecas e crates compartilhadas entre os projetos do ecossistema.
+* **Configuração Canônica em `.cargo/config.toml`:**
+  ```toml
+  [registries.gambi]
+  index = "sparse+https://git.2lp.in/api/packages/lumen/cargo/"
+
+  [registry]
+  default = "gambi"
+  ```
+* **Publicação:** `cargo publish --registry gambi` autenticado via token canônico da forja.
+
+---
+
+## 7. Entrega Contínua de Servidores (CD em `obizero`, `obione` e `obitwo`)
+
+Para serviços conteinerizados autohospedados, o perfil Lilya opera com **Continuous Deployment (CD) Determinístico** orquestrado pelo **Kombinat CD** (eliminando etapas de SSH e deploy direto da esteira de CI), com banimento total do Watchtower.
+
+### 7.1 Padrão de Orquestração e Healthcheck Obrigatório
+Todos os serviços residem em `~/stacks/<slug>/compose.yaml` (estritamente com extensão `.yaml`, sendo banida a extensão `.yml`) e declaram probe ativa de saúde:
+
+```yaml
+services:
+  app:
+    image: lumenpink/<slug>:${APP_VERSION:-latest}
+    user: "1000:1000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:<port>/healthz || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+```
+
+### 7.2 Topologia de Deploy por Nó de Infraestrutura
+
+#### 1. Nó Central de Execução (`obizero` — Deploy Local via Socket)
+* O `forgejo-runner` executa no host `obizero` com o socket Docker montado.
+* A imagem recém-compilada na fila `build` já reside no daemon local (`lumenpink/<slug>:<version>`).
+* O deploy ocorre sem tráfego externo redundante:
+  ```sh
+  docker compose -f /home/lumen/stacks/<slug>/compose.yaml up -d --no-build <slug>
+  ```
+* **Verificação Síncrona de Saúde e Rollback Automático (15s):**
+  A esteira monitora o status do container por até 15 segundos. Caso o estado não atinja `healthy` (ou `running` estável), a esteira captura `docker logs --tail 50 <slug>`, reverte imediatamente para a tag estável anterior, executa `docker image prune -f` e falha o pipeline com código não-zero.
+
+#### 2. Nós de Borda Remotos (`obione` e `obitwo` — Deploy via Mesh VPN Tailscale)
+* Para serviços distribuídos nos nós de borda (acessíveis via rede privada WireGuard/Tailscale ou expostos via Cloudflare Tunnel `cloudflared` em `app.<slug>.2lp.in`):
+* A esteira publica a imagem e aciona a atualização remotamente via SSH sobre a malha Tailscale:
+  ```sh
+  ssh -o StrictHostKeyChecking=accept-new lumen@<no-tailscale> \
+    "docker compose -f ~/stacks/<slug>/compose.yaml pull && \
+     docker compose -f ~/stacks/<slug>/compose.yaml up -d && \
+     docker image prune -f"
+  ```
+
+### 7.3 Mandato de Conteinerização Universal em Stacks e Topologia de Rede
+1. **Banimento de Daemons no Host:** É estritamente proibido rodar serviços, APIs ou daemons de backend diretamente instalados no sistema operacional hospedeiro dos servidores (`obizero`, `obione`, `obitwo`). Todo serviço roda isolado via `~/stacks/<slug>/compose.yaml`.
+2. **Topologia de Segurança e Ingress:**
+   - **Ponto Único de Ingress Público:** Apenas o Gossnab possui porta pública exposta (via Cloudflare Tunnel / Gateway reverso) para recepção de webhooks das forjas externas e atendimento à Banca.
+   - **Isolamento do Kombinat:** O Kombinat opera estritamente confinado na rede privada interna, sem portas abertas para a internet pública, interagindo como cliente ativo unidirecional para tarefas de orquestração, build, assinatura, publicação externa e deploy via SSH.
+
+---
+
+## 8. Configuração Declarativa (`.gost/profile.toml`) e Fluxo do Dia Zero
+
+Todo repositório regulado pelo perfil **Lilya** declara sua adesão exclusivamente no manifesto `.gost/profile.toml` (SSOT local), extinguindo `GOSTVER` e `.rules/`:
+
+```toml
+# .gost/profile.toml
+url = "https://lilya.2lp.in"
+version = "2.4.0"
+languages = ["rust"]
+locales = ["pt-br", "en"]
+```
+
+### Provisionamento e Compilação em Cascata
+1. **Dia Zero (`gossnab new`):** O comando `gossnab new <slug>` cria a anatomia completa (`.gost/profile.toml`, `.gost/metadata.json`, `.gost/delivery.toml`, `.cccprc`, `VERSION`, `CHANGELOG.md`, `LICENSE`, `README.md`, `site/` e `.forgejo/workflows/ci.yml`).
+2. **Montagem Local (`cccp gost setup` / `cccp profile assemble`):** Compila `.gost/GOST.md` e `.gost/rules.toml` em cascata (`GOST 3.2.0 -> GOSPLAN 1.2.0 -> Kollontai 2.4.0 -> Lilya 2.4.0`) somando `CUSTOM.md` e `custom-rules.toml` locais.
+3. **Auditoria (`cccp check --strict`):** Executa as regras declarativas compiladas (Kollontai + Lilya) sem leitura de manifestos legados.
+
+---
+
+## 9. Conformidade Operacional de Interfaces CLI (*Post-Build*)
+
+Todo utilitário CLI ou ferramenta de linha de comando voltada a desenvolvedores e usuárias finais, quando submetido à validação no escopo canônico `post-build`, DEVE:
+1. **Flag de Ajuda Informativa (`--help`):** Responder com código 0 e texto estruturado de instruções mínimas de operação.
+2. **Fidelidade Canônica de Versão (`--version`):** Responder com código 0 e texto contendo a versão exata do manifesto `VERSION` ou `Cargo.toml`.
+3. **Ciclo de Vida e Atualização:** Quando aplicável ao canal de distribuição, manter subcomando canônico de verificação ou atualização (`update` / `self-update`) integrado aos canais da Banca.
+
+
+---
+
+## 10. Portarias Operacionais da Fábrica Tulipa (LILYA-001 a LILYA-009)
+
+O perfil Lilya consolida as regras operacionais idiossincráticas da fábrica de software Tulipa, subordinadas aos decretos da Kollontai e às diretrizes do GOSPLAN:
+
+| ID | Nome Canônico | Escopo | Severidade | Descrição Sumária |
+| :--- | :--- | :--- | :--- | :--- |
+| **LILYA-001** | `VERSION-NO-V-PREFIX` | `project` | `error` | Proíbe estritamente o uso do prefixo 'v' no arquivo canônico `VERSION`. |
+| **LILYA-002** | `TRANSFEMINIST-IDENTITY-REQUIRED` | `project` | `warn` | Exige a afirmação de identidade transfeminista (`travesti`, `lumen.pink`) na documentação ou site. |
+| **LILYA-003** | `PRIMARY-FORGE-GAMBI-CANONICAL` | `project` | `error` | Declaração mandatória da forja canônica Tulipa `gambi.2lp.in` em `.cccprc`. |
+| **LILYA-004** | `CCCPRC-FILE-REQUIRED` | `project` | `error` | Presença e configuração obrigatória do arquivo `.cccprc` na raiz do repositório. |
+| **LILYA-005** | `STATIC-MANIFESTS-PROHIBITED` | `project` | `error` | Proibição estrita de manifestos estáticos `catalog.json` e `kombinat.toml`. |
+| **LILYA-006** | `STRICT-COMPOSE-YAML-EXTENSION` | `project` | `warn` | Proibição de `.yml` e `docker-compose.yml`, exigindo estritamente `compose.yaml`. |
+| **LILYA-007** | `METADATA-MANIFEST-SCHEMA` | `project` | `error` | Validação de schema do manifesto canônico de metadados Gossnab `.gost/metadata.json`. |
+| **LILYA-008** | `CLI-HELP-INFORMATIVE-POST-BUILD` | `post-build` | `error` | Validação pós-compilação de texto informativo e estruturado via flag `--help`. |
+| **LILYA-009** | `CLI-VERSION-METADATA-PARITY-POST-BUILD` | `post-build` | `error` | Validação pós-compilação de paridade exata da saída de `--version` com o arquivo `VERSION`. |
+
+### 10.1 Severidades em Camadas do Catálogo
+
+As severidades do catálogo aplicam a diretriz em camadas da GOST (§17): `error` é reservado ao estrutural — (a) integridade do ciclo DD-TDD e da rastreabilidade, (b) anatomia mínima e metadados canônicos, (c) segurança, (d) contrato com outra camada ou consumidor. Não atendendo a nenhum desses critérios, a regra é `warn`, com bloqueio **somente em auditoria periódica** (escopos `git-history` e `post-build`), nunca como portão de todo commit. **Toda** regra do catálogo tem severidade declarada. Nenhuma regra herdada de camada superior foi rebaixada: LILYA-001..009 são regras próprias da camada operacional, classificadas pelos critérios da diretriz, como ela manda. Reclassificação registrada (antes: todas constavam como `error`):
+
+| ID | Antes | Depois | Justificativa de camada |
+| :--- | :--- | :--- | :--- |
+| **LILYA-001** | `error` | `error` | (b)+(d) O formato do `VERSION` é metadado canônico (GOST §4.1) e contrato de leitura do rito de release e dos consumidores — prefixo `v` quebra a paridade tag × `VERSION`. |
+| **LILYA-002** | `error` | **`warn`** | Forma e apresentação documental: a afirmação de identidade é conteúdo editorial da documentação; a ausência não quebra ciclo, anatomia, segurança nem contrato técnico. |
+| **LILYA-003** | `error` | `error` | (d) A declaração da forja primária no `.cccprc` é o contrato de roteamento que Maestro e Gossnab consomem para operar sobre o repositório. |
+| **LILYA-004** | `error` | `error` | (b) A presença do `.cccprc` na raiz é anatomia mínima e configuração canônica do repositório. |
+| **LILYA-005** | `error` | `error` | (d) Manifesto estático cria fonte concorrente contra o contrato de fonte única via API do Gossnab (inventário e estado de dependências); a dessincronia quebra os consumidores. |
+| **LILYA-006** | `error` | **`warn`** | Forma e nomenclatura: a unicidade canônica da extensão (`.yaml`, GOST §2.4) é padronização de forma — o orquestrador lê ambas as extensões e a divergência não quebra ciclo, segurança nem contrato. |
+| **LILYA-007** | `error` | `error` | (b)+(d) O `.gost/metadata.json` é o manifesto de metadados canônico (GOST-26) e o seu schema é consumido pelo Gossnab. |
+| **LILYA-008** | `error` | `error` | (d) O `--help` informativo é a interface canônica do artefato entregue (§9); binário que não responde à própria interface rompe o contrato de entrega no escopo `post-build`. |
+| **LILYA-009** | `error` | `error` | (a)+(d) A paridade `--version` × `VERSION` é rastreabilidade da entrega: artefato cuja versão diverge do manifesto quebra a cadeia tag × `VERSION` × binário que os consumidores verificam. |
+
+---
+
+
+
+<!-- ===================================================================== -->
+<!-- ESPECIFICAÇÃO TÁTICA DA STACK: SHELL -->
+<!-- ===================================================================== -->
+
+# GOST Language Specification: POSIX Shell
+**Identificador da Stack:** `shell`  
+**Padrão Base:** GOST `2.0.0`
+
+---
+
+## 1. Visão Geral e Filosofia
+Esta especificação define os requisitos de engenharia, ferramentas e padrões para desenvolvimento de scripts e utilitários de sistema em **POSIX Shell** e **Bash** no ecossistema GOST.
+
+O padrão universal e prioritário é **POSIX Shell estrito (`/bin/sh`)** visando máxima portabilidade e execução determinística em contêineres e distribuições minimalistas (Alpine, Debian, BusyBox). Quando recursos avançados de interpretador forem indispensáveis (como arrays associativos ou manipulação robusta de descritores), adota-se **Bash 5.2+** como baseline canônico do estado da arte, com shebang explícita `#!/usr/bin/env bash`.
+
+---
+
+## 2. Ferramental Mandatório de Testes & Qualidade
+
+| Requisito GOST | Ferramenta Padrão | Comando de Validação no CI |
+|---|---|---|
+| **Test Runner** | **ShellSpec** (BDD Framework) | `shellspec` |
+| **Cobertura (≥ 90%)** | **kcov** integrado | `shellspec --kcov` |
+| **Linter (Zero Warnings)** | **ShellCheck** | `shellcheck -s sh *.sh lib/*.sh` (ou `-s bash`) |
+| **Formatação Determinística** | **shfmt** | `shfmt -d -i 2 -ci -bn .` |
+
+---
+
+## 3. Diretrizes de Codificação & Robustez
+1. **Portabilidade POSIX:** Scripts de utilidade geral devem priorizar compatibilidade com `/bin/sh` estrito, evitando *bashismos* desnecessários a menos que explicitamente exigido e indicado na shebang (`#!/usr/bin/env bash`).
+2. **Defensiva Estrita:**
+   Todo script executável **DEVE** declarar tratamento defensivo de erros:
+   ```sh
+   set -eu
+   # Em bash:
+   set -euo pipefail
+   ```
+3. **Citações Obrigatórias:** Todas as expansões de variáveis devem ser envolvidas em aspas duplas (`"$VAR"`), prevenindo *word splitting* e *globbing* acidental.
+4. **Funções Puras e Modulares:** Lógica reutilizável isolada em funções com variáveis locais (`local var="val"` em bash, ou convenções de namespace em sh).
+
+---
+
+## 4. Pureza Arquitetural & Core em `lib/core.sh` (Regra GOST-27)
+1. **Core de Funções Puras:** A lógica central de cálculo, manipulação de texto e regras de negócio deve residir em `lib/core.sh`.
+2. **Isolamento de I/O:** Em conformidade com a Regra `GOST-27`, funções contidas em `lib/core.sh` não devem invocar comandos de rede, versionamento ou bancos externos (`curl`, `wget`, `git`, `sqlite3`, `ssh`). Operações de I/O são realizadas na borda (`bin/` ou adaptadores de entrada) e passadas como argumentos ou via stdin para as funções do core.
+
+---
+
+## 5. Integração com Sistema e XDG
+1. **Resolução de Diretórios XDG com Fallbacks:**
+   ```sh
+   APP_NAME="meu-util"
+   CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/$APP_NAME"
+   DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/$APP_NAME"
+   STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/$APP_NAME"
+   CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/$APP_NAME"
+   RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$APP_NAME"
+   ```
+2. **Sanitização de Loaders de Configuração:**
+   Para prevenir execução acidental de código arbitrário ao carregar arquivos `KEY=VAL`:
+   ```sh
+   if [ -f "$CONFIG_FILE" ]; then
+       while IFS='=' read -r key val || [ -n "$key" ]; do
+           # Ignora comentários e linhas vazias
+           case "$key" in
+               \#*|"") continue ;;
+           esac
+           # Valida formato estrito de identificador
+           if echo "$key" | grep -Eq '^[A-Za-z_][A-Za-z0-9_]*$'; then
+               # Remove aspas envolventes se presentes
+               clean_val="$(echo "$val" | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//")"
+               export "$key=$clean_val"
+           fi
+       done < "$CONFIG_FILE"
+   fi
+   ```
+
+---
+
+## 6. Streams Unix, NO_COLOR & Exit Codes
+1. **Segregação de Saída:**
+   ```sh
+   # Saída de dados (pipeable):
+   printf '%s\n' "$data"
+   
+   # Logs e mensagens para o usuário (stderr):
+   printf '[INFO] Processando %s...\n' "$item" >&2
+   ```
+2. **Respeito a NO_COLOR:**
+   ```sh
+   if [ -z "${NO_COLOR:-}" ] && [ -t 1 ]; then
+       RED='\033[0;31m'
+       NC='\033[0m'
+   else
+       RED=''
+       NC=''
+   fi
+   ```
+3. **Exit Codes Semânticos:**
+   - `0`: Sucesso
+   - `1`: Erro geral de execução
+   - `2`: Erro de sintaxe nos argumentos
+   - `130`: Interrompido por SIGINT (Ctrl+C)
