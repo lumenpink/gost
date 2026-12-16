@@ -1,5 +1,62 @@
 # Changelog
 
+## [1.7.1] - 2026-12-16
+
+### Bug Fixes
+- higiene de terminologia na secao de crates (ref #63 - ph8)
+
+### Documentation
+- criterios e ordem normativa do dia zero (closes #59 - ph9)
+- criterios e ordem normativa de criacao de repo novo dia zero (ref #59 - ph3)
+- camada de artefatos compilados no novo fluxo (closes #66 - ph9)
+- camada de artefatos compilados no novo fluxo (ref #66 - ph3)
+- pacotes publicos sem auth e imagens de ci fora do registro local (closes #65 - ph9)
+- pacotes publicos sem auth e imagens de ci fora do registro local (ref #65 - ph3)
+- convencao de nomes de crates no crates.io prefixo gost- (closes #64 - ph9)
+- convencao de nomes de crates no crates.io prefixo gost- (ref #64 - ph3)
+- publicacao dupla de crates e descomissionamento do crates.2lp.in (closes #63 - ph9)
+- publicacao dupla de crates e descomissionamento do crates.2lp.in (ref #63 - ph3)
+- ci de checks fora da forja e ci.yml nos dois caminhos (closes #62 - ph9)
+- ci de checks fora da forja e ci.yml nos dois caminhos (ref #62 - ph3)
+- publicacao dos repos normativos somente por tag (closes #57 - ph9)
+- publicacao dos repos normativos somente por tag (ref #57 - ph3)
+- merge exclusivo da forja na norma de fluxo (closes #67 - ph9)
+- merge exclusivo da forja na norma de fluxo (ref #67 - ph3)
+- waiver exige referencia ao ticket que dispensou (closes #60 - ph9)
+- waiver exige referencia ao ticket que dispensou (ref #60 - ph3)
+- detalhar epicos branches permanentes e tickets secundarios (closes #56 - ph9)
+- detalhar epicos branches permanentes e tickets secundarios (ref #56 - ph3)
+- arquetipos por porte yoju honju e daikaju com criterios (closes #54 - ph9)
+- arquetipos por porte yoju honju e daikaju com criterios (ref #54 - ph3)
+- diretriz de severidades em camadas para as regras (closes #53 - ph9)
+- diretriz de severidades em camadas para as regras (ref #53 - ph3)
+- fase 7 obrigatoria para fix e dominio e prova de vermelho (closes #52 - ph9)
+- fase 7 obrigatoria para fix e dominio e prova de vermelho (ref #52 - ph3)
+- formalizar a excecao chore/ci/build na clausula 7 (closes #51 - ph9)
+- formalizar a excecao chore/ci/build na clausula 7 (ref #51 - ph3)
+- definicoes formais dos tipos de ticket (closes #58 - ph9)
+- definicoes formais dos tipos de ticket (ref #58 - ph3)
+
+### Maintenance
+- cascata de versões — GOST 3.2.0 (elo GOST do lumen/gost#55)' (#83) from chore/55-cascata-de-versoes-da-revisao-2026-12-com-upgrade-md-encadeado into main
+- atualizar testes de versao para GOST 3.2.0 (ref #55 - ph8)
+- cascata de versoes: GOST 3.2.0 com snapshot site/3.2.0 e UPGRADE.md encadeado (ref #55)
+- critérios e ordem normativa de criação de repo novo — Dia Zero (closes #59)' (#82) from docs/59-criterios-e-ordem-normativa-de-criacao-de-repo-novo-dia-zero into main
+- camada de artefatos compilados (closes #66)' (#81) from docs/66-camada-de-artefatos-compilados-no-novo-fluxo-actions-compila-release-no-github-kombinat-redistribui into main
+- pacotes públicos e imagens no GHCR (closes #65)' (#80) from docs/65-pacotes-publicos-sem-auth-e-imagens-de-ci-fora-do-registro-local into main
+- convenção de nomes no crates.io, prefixo gost- (closes #64)' (#79) from docs/64-convencao-de-nomes-de-crates-no-crates-io-prefixo-gost into main
+- publicação dupla de crates (closes #63)' (#78) from docs/63-publicacao-dupla-de-crates-e-descomissionamento-do-crates-2lp-in into main
+- checks fora, publica em casa (closes #62)' (#77) from docs/62-ci-de-checks-fora-da-forja-e-ci-yml-nos-dois-caminhos-forgejo-e-github into main
+- publicação dos normativos somente por tag (closes #57)' (#76) from docs/57-publicacao-dos-repos-normativos-somente-por-tag-ou-edic into main
+- merge exclusivo da forja (closes #67)' (#75) from docs/67-merge-exclusivo-da-forja-na-norma-de-fluxo into main
+- waiver (§14.2) exige referência ao ticket; agente proibido (closes #60)' (#74) from docs/60-waiver-14-2-exige-referencia-ao-ticket-que-dispensou-agente-proibido into main
+- detalhar épicos, branches permanentes e secundários (closes #56)' (#73) from docs/56-detalhar-epicos-branches-permanentes-e-tickets-secunda into main
+- arquétipos por porte Yoju, Honju e Daikaju (closes #54)' (#72) from docs/54-arquetipos-por-porte-yoju-honju-e-daikaju-com-crite into main
+- diretriz de severidades em camadas (closes #53)' (#71) from docs/53-diretriz-de-severidades-em-camadas-para-as-regras into main
+- fase 7 obrigatória para fix e domínio, prova de vermelho (closes #52)' (#70) from docs/52-fase-7-obrigatoria-para-fix-e-dominio-e-prova-de-vermelho-como-porta into main
+- formalizar a exceção chore/ci/build na cláusula 7 (closes #51)' (#69) from docs/51-formalizar-a-excecao-chore-na-clausula-de-commit-direto-5-1 into main
+- definições formais dos tipos de ticket (closes #58)' (#68) from docs/58-definicoes-formais-dos-tipos-de-ticket-atomico-agregador-secunda into main
+
 ## [Unreleased]
 
 ### Documentation
