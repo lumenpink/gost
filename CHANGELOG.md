@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Documentation
+- **spec:** exceção chore da cláusula 7 do §5.1 ajustada para repos com branch protection — rota branch curta + PR sem ticket e merge pela forja; fronteira com a cláusula 10 atualizada (closes #85)
+
 ## [1.7.1] - 2026-12-16
 
 ### Bug Fixes
