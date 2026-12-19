@@ -202,6 +202,12 @@ Every GOST repository **MUST** maintain the following minimal baseline in its ro
 ### 4.1 `VERSION` File
 * The repository **MUST** maintain a `VERSION` file in the root containing strictly the current project version in UTF-8 plain text with a trailing newline.
 * The version format **MUST** adhere strictly to [Semantic Versioning 2.0.0](https://semver.org/) (`MAJOR.MINOR.PATCH[-PRERELEASE]`).
+* **Distributed Artifact Version Identity:** The version embedded in any distributed artifact (APK, binary, package) is a manifest of the canonical version and **MUST** match it.
+  - **Single stamp:** Every distributed artifact **MUST** carry exactly the canonical version of the commit it was built from — the version calculated by the Maestro (cccp) and recorded in the `VERSION` file on `main` at that commit. There is no second version: neither the index's, nor the storefront's, nor the one embedded in the app **MAY** diverge from it.
+  - **Derived, monotonic `versionCode`:** On platforms with a numeric version code (Android), the `versionCode` **MUST** derive from the pre-release (`dev`) counter of the canonical version, be monotonic, and never be reused.
+  - **Version is identity, not a label:** Republishing different content under the same version is forbidden. If the content changed, the version **MUST** change — no exceptions, not even for a small fix.
+  - **Pipeline check (fail-fast, §2.3):** The CI of each repository that distributes an artifact **MUST** check the artifact's stamp against the commit's `VERSION` and **MUST** fail on divergence: version desynchronization is a pipeline error, never a production surprise.
+  *(Exemplary local mechanism: lauda#233 — automatic version bump on forge merge, so that `VERSION` on `main` never freezes; the rule is general and each repository that distributes an artifact adapts its own mechanism through its own ticket. Evidence: Lauda — new APK published under a frozen `0.6.0-dev.262` while the installed app displayed `dev.267`; Quati — new content republished under the same `dev.39`; Mocambo/Pratilera — displayed version diverging from the APK's canonical version.)*
 
 ### 4.2 `CHANGELOG.md` File
 * The repository **MUST** maintain a human-readable changelog following [Keep a Changelog](https://keepachangelog.com/).

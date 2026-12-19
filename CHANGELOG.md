@@ -4,6 +4,7 @@
 
 ### Documentation
 - **spec:** exceção chore da cláusula 7 do §5.1 ajustada para repos com branch protection — rota branch curta + PR sem ticket e merge pela forja; fronteira com a cláusula 10 atualizada (closes #85)
+- **spec:** identidade de versão dos artefatos distribuídos no §4.1 — versão de app e APK é a versão canônica: carimbo único, `versionCode` derivado e monotônico, proibida republicação de conteúdo diferente sob a mesma versão e conferência artefato × `VERSION` na CI (closes #87)
 
 ## [1.7.1] - 2026-12-16
 
