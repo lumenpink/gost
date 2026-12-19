@@ -221,6 +221,12 @@ O arquivo `.gost/metadata.json` é a autoridade central (SSOT) para identidade, 
   - *Versão Short:* `v{MAJOR}.{MINOR}.{PATCH}` (truncada antes do `-` ou `+`) para cabeçalhos, banners e títulos.
   - *Versão Long:* String integral idêntica ao arquivo `VERSION` para rodapés e CLI `--version`.
 * **Sincronia Multi-Arquivo Mandatória:** A versão base declarada em `VERSION` deve coincidir rigorosamente com a versão declarada no topo do `CHANGELOG.md`, no arquivo `site/index.html` e nos manifestos de pacotes correspondentes (`Cargo.toml`, `package.json`, `composer.json`, `DESCRIPTION`).
+* **Identidade de Versão dos Artefatos Distribuídos:** A sincronia multi-arquivo estende-se ao artefato construído: a versão embutida em qualquer artefato distribuído (APK, binário, pacote) é um manifesto da versão canônica e **DEVE** coincidir com ela.
+  - **Carimbo único:** Todo artefato distribuído **DEVE** carregar exatamente a versão canônica do commit de onde foi construído — a calculada pelo Maestro (cccp) e registrada no arquivo `VERSION` da `main` naquele commit. Não existe segunda versão: nem a do índice, nem a da vitrine, nem a embutida no app **PODEM** divergir dela.
+  - **`versionCode` derivado e monotônico:** Em plataformas com código numérico de versão (Android), o `versionCode` **DEVE** derivar do contador de pré-lançamento (`dev`) da versão canônica, ser monotônico e nunca ser reutilizado.
+  - **Versão é identidade, não rótulo:** É proibido republicar conteúdo diferente sob a mesma versão. Mudou o conteúdo, a versão **DEVE** mudar — sem exceção, nem para correção pequena.
+  - **Conferência na esteira (fail-fast, §2.3):** A CI de cada repositório que distribui artefato **DEVE** conferir o carimbo do artefato contra o `VERSION` do commit e **DEVE** falhar em caso de divergência: dessincronismo de versão é erro de esteira, nunca surpresa em produção.
+  *(Mecanismo local exemplar: lauda#233 — bump automático da versão no merge pela forja, para que o `VERSION` da `main` nunca congele; a regra é geral e cada repositório que distribui artefato adequa o seu mecanismo por ticket próprio. Evidências: Lauda — APK novo publicado sob o `0.6.0-dev.262` congelado enquanto o app instalado exibia `dev.267`; Quati — conteúdo novo republicado sob a mesma `dev.39`; Mocambo/Pratilera — versão exibida divergente da canônica do APK.)*
 
 ### 4.2 Arquivo `CHANGELOG.md`
 * O repositório **DEVE** manter um histórico de modificações legível por humanos e baseado no padrão [Keep a Changelog](https://keepachangelog.com/).
