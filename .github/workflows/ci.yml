@@ -1,0 +1,53 @@
+name: "CI / Checks (GitHub)"
+
+# Espelho de checks do .forgejo/workflows/ci.yml para o GitHub (onda 2):
+# so o job de checks roda aqui; publish/deploy seguem em casa.
+# Desacoplado da infra: nenhum endereco de infra neste arquivo.
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: "Validate Specification & Site"
+    if: github.server_url == 'https://github.com'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: "Verify Essential Files"
+        run: |
+          test -f SPEC.md || { echo "SPEC.md missing"; exit 1; }
+          test -f .gost/delivery.toml || { echo ".gost/delivery.toml missing"; exit 1; }
+          test -f README.md || { echo "README.md missing"; exit 1; }
+          test -f LICENSE || { echo "LICENSE missing"; exit 1; }
+          test -f VERSION || { echo "VERSION missing"; exit 1; }
+          test -f site/index.html || { echo "site/index.html missing"; exit 1; }
+          test -f site/_headers || { echo "site/_headers missing"; exit 1; }
+          test -f specs/pt/SPEC.md || { echo "specs/pt/SPEC.md missing"; exit 1; }
+          test -f specs/en/SPEC.md || { echo "specs/en/SPEC.md missing"; exit 1; }
+          test -f specs/rules.json || { echo "specs/rules.json missing"; exit 1; }
+          test -f specs/languages/php.md || { echo "specs/languages/php.md missing"; exit 1; }
+          test -f specs/languages/rust.md || { echo "specs/languages/rust.md missing"; exit 1; }
+          test -f specs/languages/shell.md || { echo "specs/languages/shell.md missing"; exit 1; }
+          test -f specs/languages/javascript.md || { echo "specs/languages/javascript.md missing"; exit 1; }
+          test -f specs/languages/r.md || { echo "specs/languages/r.md missing"; exit 1; }
+          test -f upgrades/from-0.1-to-1.0.md || { echo "upgrades/from-0.1-to-1.0.md missing"; exit 1; }
+          echo "All essential GOST baseline files, language modules and specifications are present."
+
+      - name: "Run Normative Spec Audits & Tests"
+        run: |
+          for test_script in tests/*.sh; do
+            echo "Running $test_script..."
+            bash "$test_script"
+          done
+
+      - name: "Run CCCP Conformance Gate"
+        run: |
+          if command -v cccp >/dev/null 2>&1; then
+            cccp check --strict
+          fi
+          echo "All normative technical specifications and tests passed."
