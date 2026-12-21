@@ -8,10 +8,10 @@ O **GOST** (General Open Source Standard) é uma especificação aberta que esta
 
 ## 📑 Navegação e Especificações
 
-* **[Norma Técnica Canônica (`SPEC.md`)](./SPEC.md)**: Metanorma Fundamental (`3.2.0`) — [Portal](https://gost.2lp.in/3.2.0/RULES.md).
-* **[Regras Determinísticas (`specs/rules.toml`)](./specs/rules.toml)**: Catálogo auditável em Lua ([`3.2.0/RULES.toml`](https://gost.2lp.in/3.2.0/RULES.toml)) e [documentação](./docs/rules/).
+* **[Norma Técnica Canônica (`SPEC.md`)](./SPEC.md)**: Metanorma Fundamental (`3.3.0`) — [Portal](https://gost.2lp.in/3.3.0/RULES.md).
+* **[Regras Determinísticas (`specs/rules.toml`)](./specs/rules.toml)**: Catálogo auditável em Lua ([`3.3.0/RULES.toml`](https://gost.2lp.in/3.3.0/RULES.toml)) e [documentação](./docs/rules/).
 * **[Contrato de Migração (`upgrades/TEMPLATE.md`)](./upgrades/TEMPLATE.md)**: Encadeamento linear `UPGRADE.md` e catálogo `versions.json`.
-* **[Vitrine Web (`site/`)](./site/index.html)**: Portal versionado e artefatos públicos (`3.0.0`, `3.1.0`, `3.2.0`).
+* **[Vitrine Web (`site/`)](./site/index.html)**: Portal versionado e artefatos públicos (`3.0.0`, `3.1.0`, `3.2.0`, `3.3.0`).
 
 ---
 

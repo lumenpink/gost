@@ -63,7 +63,7 @@ assert ".rules/profile.toml" not in rules["GOST-001"]["script"], "GOST-001 não 
 assert "GOSTVER" not in rules["GOST-001"]["script"], "GOST-001 não deve conter fallback para GOSTVER (postura fail-fast)"
 assert "has_gostver" not in rules["GOST-001"]["script"], "GOST-001 não deve declarar variável has_gostver"
 for rid, r in rules.items():
-    assert "https://gost.2lp.in/3.2.0/rules/" in r.get("docs_url", ""), f"{rid} deve apontar docs_url para 3.2.0"
+    assert "https://gost.2lp.in/3.3.0/rules/" in r.get("docs_url", ""), f"{rid} deve apontar docs_url para 3.3.0"
 '
 
 check "4. Verificando paridade de chaves no catálogo de tradução pt-br.toml" python3 -c '

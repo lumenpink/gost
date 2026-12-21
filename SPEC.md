@@ -1,14 +1,14 @@
 ---
 standard: "gost"
 tier: "fundamental"
-version: "3.2.0"
+version: "3.3.0"
 locale: "pt-br"
 authority: "Standards Committee"
-published_at: "2026-12-16"
+published_at: "2026-12-21"
 ---
 
 # GOST — Metanorma Fundamental para Repositórios Abertos
-**Versão da Norma:** `3.2.0`  
+**Versão da Norma:** `3.3.0`  
 **Status:** Oficial / Metanorma Fundamental  
 **Referência:** ГОСТ (Государственный Стандарт / General Open Source Standard)
 

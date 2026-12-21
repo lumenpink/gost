@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Documentation
+- **spec:** cascata de versões — GOST 3.3.0: emendas do §4.1 publicadas (versionCode monotônico, gost#101; bump canônico com ERR_BUMP_PUSH, gost#89), snapshot `site/3.3.0`, `UPGRADE.md` encadeado (`replaces` 3.2.0, `valid_since` 3.0.0) (ref #106)
 - **spec:** exceção chore da cláusula 7 do §5.1 ajustada para repos com branch protection — rota branch curta + PR sem ticket e merge pela forja; fronteira com a cláusula 10 atualizada (closes #85)
 - **spec:** identidade de versão dos artefatos distribuídos no §4.1 — versão de app e APK é a versão canônica: carimbo único, `versionCode` derivado e monotônico, proibida republicação de conteúdo diferente sob a mesma versão e conferência artefato × `VERSION` na CI (closes #87)
 - **spec:** emenda ao ponto 2 do §4.1 — `versionCode` monotônico sobre todo o histórico de publicação do pacote: contagem total de commits da `main`, sem zerar em tag estável e sem offset de transição; adoção em pacote com código histórico maior exige reinstalação manual uma única vez (closes #101)
@@ -14,6 +15,7 @@
 - higiene de terminologia na secao de crates (ref #63 - ph8)
 
 ### Documentation
+- **spec:** cascata de versões — GOST 3.3.0: emendas do §4.1 publicadas (versionCode monotônico, gost#101; bump canônico com ERR_BUMP_PUSH, gost#89), snapshot `site/3.3.0`, `UPGRADE.md` encadeado (`replaces` 3.2.0, `valid_since` 3.0.0) (ref #106)
 - criterios e ordem normativa do dia zero (closes #59 - ph9)
 - criterios e ordem normativa de criacao de repo novo dia zero (ref #59 - ph3)
 - camada de artefatos compilados no novo fluxo (closes #66 - ph9)
@@ -68,6 +70,7 @@
 ## [Unreleased]
 
 ### Documentation
+- **spec:** cascata de versões — GOST 3.3.0: emendas do §4.1 publicadas (versionCode monotônico, gost#101; bump canônico com ERR_BUMP_PUSH, gost#89), snapshot `site/3.3.0`, `UPGRADE.md` encadeado (`replaces` 3.2.0, `valid_since` 3.0.0) (ref #106)
 - **spec:** cascata de versões da revisão 2026-12 — GOST 3.2.0: snapshot `site/3.2.0`, `UPGRADE.md` encadeado (`replaces` 3.1.0, `valid_since` 3.0.0) e pins de versão atualizados (closes #55)
 - **spec:** Dia Zero normativo — critérios de repo próprio, ordem em 3 passos, execução pelo gossnab new com verificação do ticket de inauguração e conteúdo mínimo do ticket #1 (nova §5.5) (closes #59)
 - **spec:** camada de artefatos compilados (Actions compila, release no GitHub, Kombinat redistribui) na nova §10.8 (closes #66)
@@ -145,6 +148,7 @@
 - especificar 5 regras fundamentais GOST 3.0 (ref #37 - ph3)
 
 ### Documentation
+- **spec:** cascata de versões — GOST 3.3.0: emendas do §4.1 publicadas (versionCode monotônico, gost#101; bump canônico com ERR_BUMP_PUSH, gost#89), snapshot `site/3.3.0`, `UPGRADE.md` encadeado (`replaces` 3.2.0, `valid_since` 3.0.0) (ref #106)
 - **spec:** formalizar .gost/profile.toml na GOST 3.1.0 (ref #48 - ph3)
 - formalizar papeis abstratos de cd e fronteira (closes #40 - ph9)
 - atualizar papeis abstratos na norma (closes #39 - ph9)
@@ -243,6 +247,7 @@
 - especificar 5 regras fundamentais GOST 3.0 (ref #37 - ph3)
 
 ### Documentation
+- **spec:** cascata de versões — GOST 3.3.0: emendas do §4.1 publicadas (versionCode monotônico, gost#101; bump canônico com ERR_BUMP_PUSH, gost#89), snapshot `site/3.3.0`, `UPGRADE.md` encadeado (`replaces` 3.2.0, `valid_since` 3.0.0) (ref #106)
 - **spec:** formalizar .gost/profile.toml na GOST 3.1.0 (ref #48 - ph3)
 - formalizar papeis abstratos de cd e fronteira (closes #40 - ph9)
 - atualizar papeis abstratos na norma (closes #39 - ph9)
@@ -287,6 +292,7 @@
 - **spec:** formalizar `.gost/profile.toml` como SSOT na GOST `3.1.0`, publicar `site/3.1.0/` e arquivar `3.0.0` (closes #48)
 
 ### Documentation
+- **spec:** cascata de versões — GOST 3.3.0: emendas do §4.1 publicadas (versionCode monotônico, gost#101; bump canônico com ERR_BUMP_PUSH, gost#89), snapshot `site/3.3.0`, `UPGRADE.md` encadeado (`replaces` 3.2.0, `valid_since` 3.0.0) (ref #106)
 - **docs:** migrar specs efemeras de `docs/specs/` para a forja e purgar diretorio conforme `GOSPLAN-005` (closes #49)
 - **spec:** adicionar campo valid_since ao contrato upgrade.md (closes #42)
 - **spec:** principio do encadeamento linear de migracao e contrato upgrade.md (closes #41)
@@ -305,6 +311,7 @@
 - **spec:** formalizar taxonomia de escopos de regras (commit-msg, project, pre-push) (closes #35)
 
 ### Documentation
+- **spec:** cascata de versões — GOST 3.3.0: emendas do §4.1 publicadas (versionCode monotônico, gost#101; bump canônico com ERR_BUMP_PUSH, gost#89), snapshot `site/3.3.0`, `UPGRADE.md` encadeado (`replaces` 3.2.0, `valid_since` 3.0.0) (ref #106)
 - **rules:** documentar casos praticos de erro e solucao para o catalogo base (closes #34)
 - **rules:** formalizar padrao rules.toml tridigital e runtime lua com interface gost (closes #33)
 - **spec:** normatizar camada fundamental gost v3.0.0 com hierarquia e frontmatter (closes #32)
@@ -345,6 +352,7 @@
 - **rust:** padronizar perfil profile.release e linking estatico crt-static musl (closes #28)
 
 ### Documentation
+- **spec:** cascata de versões — GOST 3.3.0: emendas do §4.1 publicadas (versionCode monotônico, gost#101; bump canônico com ERR_BUMP_PUSH, gost#89), snapshot `site/3.3.0`, `UPGRADE.md` encadeado (`replaces` 3.2.0, `valid_since` 3.0.0) (ref #106)
 - **copy:** reescrever descricoes do catalog.json eliminando jargoes tecnicos e preservando anti-design (closes #25)
 - **profiles:** adicionar documentacao canônica de profiles/border.md
 
@@ -366,6 +374,7 @@
 - align english spec with pipeline build norm (ref #25)
 
 ### Documentation
+- **spec:** cascata de versões — GOST 3.3.0: emendas do §4.1 publicadas (versionCode monotônico, gost#101; bump canônico com ERR_BUMP_PUSH, gost#89), snapshot `site/3.3.0`, `UPGRADE.md` encadeado (`replaces` 3.2.0, `valid_since` 3.0.0) (ref #106)
 - finalize docs and changelog (closes #25)
 - specify esteira compilation and banca distribution (ref #25)
 - **norma:** specify site_type and cascading rules merge (closes #23)
@@ -392,6 +401,7 @@
 - align english spec with pipeline build norm (ref #25)
 
 ### Documentation
+- **spec:** cascata de versões — GOST 3.3.0: emendas do §4.1 publicadas (versionCode monotônico, gost#101; bump canônico com ERR_BUMP_PUSH, gost#89), snapshot `site/3.3.0`, `UPGRADE.md` encadeado (`replaces` 3.2.0, `valid_since` 3.0.0) (ref #106)
 - finalize docs and changelog (closes #25)
 - specify esteira compilation and banca distribution (ref #25)
 - **norma:** specify site_type and cascading rules merge (closes #23)
