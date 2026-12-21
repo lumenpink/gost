@@ -1,5 +1,30 @@
 # Changelog
 
+## [1.7.2] - 2026-12-21
+
+### Documentation
+- bump canonico no 4.1: ator e a esteira do repo, ERR_BUMP_PUSH (closes #89 - ph9)
+- **norma:** bump canonico no 4.1: ator e a esteira do repo, ERR_BUMP_PUSH (ref #89 - ph3)
+- emenda ao ponto 2 do 4.1: versionCode sobre o historico de publicacao (closes #101 - ph9)
+- **norma:** emenda ao ponto 2 do 4.1: versionCode sobre o historico de publicacao (ref #101 - ph3)
+- versao de app e APK e a versao canonica: identidade no 4.1 (closes #87 - ph9)
+- versao de app e APK e a versao canonica: carimbo unico no 4.1 (ref #87 - ph3)
+- excecao chore em repo com branch protection: rota branch curta e PR (closes #85 - ph9)
+- excecao chore em repo com branch protection: rota branch curta e PR sem ticket (ref #85 - ph3)
+
+### Maintenance
+- cascata de versões — GOST 3.3.0 (elo GOST do lumen/gost#106)' (#107) from chore/106-cascata-de-versoes-gost-3-3-0-emendas-4-1-dos-101-89-cadeia-gost-gosplan-kollontai-lilya into main
+- atualizar testes de versao para GOST 3.3.0 (ref #106 - ph8)
+- cascata de versoes: GOST 3.3.0 com snapshot site/3.3.0 e UPGRADE.md encadeado (ref #106)
+- bump canonico no 4.1: ator e a esteira do repo, ERR_BUMP_PUSH (closes #89)' (#105) from docs/89-bump-de-versao-canonico-ator-e-a-esteira-do-repo-err-bump-push-barulhento-e-publicac into main
+- emenda ao ponto 2 do 4.1: versionCode sobre o historico de publicacao (closes #101)' (#104) from docs/101-emenda-ao-ponto-2-do-4-1-versioncode-monotonico-sobre-o-histo into main
+- espelho de checks no GitHub para o repo da norma (ref #101)
+- versao de app e APK e a versao canonica (closes #87)' (#88) from docs/87-versao-de-app-e-apk-e-a-versao-canonica into main
+- excecao chore em repo com branch protection (closes #85)' (#86) from docs/85-excecao-chore-em-repo-com-branch-protection into main
+- remontar .gost/GOST.md compilado na cadeia nova (fecha o resíduo do #67, ref #55)' (#84) from chore/gost55-remontar-gost-compilado into main
+- remontar .gost/GOST.md na cadeia 3.2.0/1.2.0/2.4.0/2.4.0 via cccp profile assemble; catalogo .gost/rules.toml mantido na propria camada (ref lumen/gost#55)
+- declarar .gost/profile.toml pinando Lilya 2.4.0 (ref lumen/gost#55)
+
 ## [Unreleased]
 
 ### Documentation
